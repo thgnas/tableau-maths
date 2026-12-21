@@ -1657,7 +1657,12 @@ const M_ALIAS={'<=':'≤','>=':'≥','=<':'≤','=>':'⇒','==>':'⇒','<=>':'�
 const M_ONE=/^[0-9a-zA-Z+\-=()<>,.\/|\[\]{}:!%'×÷≤≥≠±π√∞θαβΔλ≈⇒⇔→]$/;
 function symLab(c){c=c.replace(/\s+/g,'');if(!c)return null;if(M_ALIAS[c])return M_ALIAS[c];return M_ONE.test(c)?c:null;}
 const DIG=/^[0-9]$/,OPS=/^[+\-=<>≤≥≠±×÷≈⇒⇔→:]$/;
-function prior(l){if(DIG.test(l))return 1;if(l==='x')return 1.05;if(OPS.test(l)||l==='('||l===')')return 1;
+/* niveau « collège » (par défaut) : chiffres, x, opérations, fractions ; le reste devient très peu probable */
+const COLLEGE=()=>typeof opt==='undefined'||opt.mathLevel!=='lycee';
+function priorC(l){if(DIG.test(l))return 1;if(l==='x')return 1.1;if(/^[+\-=×÷()]$/.test(l))return 1;if(l===','||l==='.')return .8;
+  if(l==='/'||l===':')return .5;if(/^[<>≤≥]$/.test(l))return .5;if(/^[abyn]$/.test(l))return .6;if(/^[a-z]$/.test(l))return .12;
+  if(l==='π')return .3;if(/^[A-Z]$/.test(l))return .06;return .04;}
+function prior(l){if(COLLEGE())return priorC(l);if(DIG.test(l))return 1;if(l==='x')return 1.05;if(OPS.test(l)||l==='('||l===')')return 1;
   if(l==='t')return .45;if(/^[abnykmuvczp]$/.test(l))return .8;if(/^[a-z]$/.test(l))return .62;if(/^[A-Z]$/.test(l))return .5;
   if(l===','||l==='.')return .75;if(l==='/')return .55;if(l==='π')return .75;if(l==='['||l===']'||l==='|')return .5;if(l==="'")return .35;
   if(/^[θαβΔλ∞]$/.test(l))return .45;return .4;}
@@ -1694,6 +1699,14 @@ async function segment(strokes){
   const res=await hwBatch(G.map(([i,j])=>inkReq(strokes.slice(i,j+1),'en')));
   const cost=new Map();G.forEach(([i,j],k)=>{const c=res[k]||[];let r=c.findIndex(x=>symLab(x));
     cost.set(i+','+j,{c:j===i?(r<0||r>5?3.5:1+.45*r):(r<0||r>3?Infinity:1+1.1*r),res:c});});
+  // signe = : deux traits à peu près horizontaux, l'un sous l'autre, de longueurs voisines (même penchés ou un peu écartés)
+  const hzl=k=>{const b=B[k],P=strokes[k].pts;return b.w>.15*L&&b.h<.55*b.w&&b.h<.45*L&&!STK.has(b)&&!(b.w>1.3*L);};
+  for(let i=0;i+1<n;i++){if(!hzl(i)||!hzl(i+1))continue;const a=B[i],b=B[i+1],o=ov(a.x,a.x+a.w,b.x,b.x+b.w)/Math.min(a.w,b.w),d=Math.abs(mcy(a)-mcy(b));
+    if(o>.4&&d>.1*L&&d<.9*L&&Math.max(a.w,b.w)<2.5*Math.min(a.w,b.w))cost.set(i+','+(i+1),{c:.6,res:['=']});}
+  // signe + : un trait horizontal et un trait vertical qui se croisent vers leur milieu
+  for(let i=0;i+1<n;i++){const p=B[i],q=B[i+1],hz=p.w>=p.h?p:q,vt=hz===p?q:p;if(hz===vt||!(hz.h<.45*hz.w)||!(vt.w<.6*vt.h)||STK.has(hz))continue;
+    const ry=(mcy(hz)-vt.y)/vt.h,rx=(mcx(vt)-hz.x)/hz.w;
+    if(ry>.2&&ry<.8&&rx>.15&&rx<.85&&vt.h>.5*hz.w&&vt.h<2*hz.w&&vt.h<1.3*L)cost.set(i+','+(i+1),{c:.6,res:['+']});}
   const best=[{c:0}];for(let j=0;j<n;j++){let bb=null;
     for(let i=Math.max(0,j-3);i<=j;i++){const e=cost.get(i+','+j);if(!e||!best[i])continue;const c=best[i].c+e.c;if(!bb||c<bb.c)bb={c,i,e};}
     best[j+1]=bb;}
@@ -1738,6 +1751,8 @@ function build(items,L){
     const inX=n=>n!==bar&&mcx(nb(n))>b.x-m&&mcx(nb(n))<b.x+b.w+m&&nb(n).w<b.w*1.25+L*.2&&!(nb(n).y<y-.25*L&&nb(n).y+nb(n).h>y+.25*L);
     const num=list.filter(n=>inX(n)&&mcy(nb(n))<y&&y-(nb(n).y+nb(n).h)<1.6*L),den=list.filter(n=>inX(n)&&mcy(nb(n))>y&&nb(n).y-y<1.6*L);
     if(!num.length||!den.length)continue;
+    const dot=n=>n.k==='sym'&&Math.max(n.g.b.w,n.g.b.h)<.3*L;
+    if(num.length===1&&den.length===1&&dot(num[0])&&dot(den[0])){list=list.filter(n=>n!==bar&&n!==num[0]&&n!==den[0]);list.push({k:'div',b:unionB([b,num[0].g.b,den[0].g.b])});continue;}
     const node={k:'frac',b:unionB([b,...num.map(nb),...den.map(nb)]),num:build(num,L),den:build(den,L),bar:b};
     list=list.filter(n=>n!==bar&&!num.includes(n)&&!den.includes(n));list.push(node);}
   return list.sort((a,b)=>mcx(nb(a))-mcx(nb(b)));}
@@ -1778,13 +1793,14 @@ function readSyms(all,rowsL,res,L){
 function metr(n){const b=nb(n);if(n.k!=='sym')return {bot:n.k==='frac'?n.bar.y+n.bar.h/2+.3*b.h/2:b.y+b.h,H:n.k==='frac'?b.h/2:b.h};
   const c=hcls(n.l);if(c==='xh')return {bot:b.y+b.h,H:b.h/.62};if(c==='desc')return {bot:b.y+b.h*.62,H:b.h};
   if(c==='par')return {bot:b.y+b.h*.88,H:b.h*.85};return {bot:b.y+b.h,H:b.h};}
-const baseable=n=>n.k!=='sym'||!(OPS.test(n.l)||n.l===','||n.l==='.'||n.l==='('||n.l==='['||n.l==='{');
+const baseable=n=>n.k==='div'?false:n.k!=='sym'||!(OPS.test(n.l)||n.l===','||n.l==='.'||n.l==='('||n.l==='['||n.l==='{');
 function rel(base,n){const m=metr(base),b=nb(n),u=(m.bot-mcy(b))/m.H,bu=(m.bot-(b.y+b.h))/m.H,tu=(m.bot-b.y)/m.H;
   if(n.k==='sym'&&(n.l===','||n.l==='.'))return 'main';
   if(n.k==='sym'&&u<.38&&b.w<1.8*b.h&&(Math.max(b.w,b.h)<.2*m.H||b.h<.38*m.H&&b.w<.22*m.H)&&!DIG.test(n.l)){n.l=b.h>1.5*b.w&&b.h>.12*m.H?',':'.';return 'main';}
   const dB=base.k==='sym'&&DIG.test(base.l);
-  if(bu>.28&&u>.72&&b.h<(dB?.8:1.05)*m.H)return 'sup';
-  if(!dB&&tu<.62&&u<.16&&b.h<.92*m.H&&!(n.k==='sym'&&OPS.test(n.l)))return 'sub';
+  const C=COLLEGE();
+  if(bu>(C?.4:.28)&&u>(C?.85:.72)&&b.h<(dB||C?.78:1.05)*m.H)return 'sup';
+  if(!dB&&tu<(C?.4:.62)&&u<(C?-.05:.16)&&b.h<.92*m.H&&!(n.k==='sym'&&OPS.test(n.l)))return 'sub';
   return 'main';}
 function lineOf(list){const out=[];let i=0,depth=0;
   const isS=(n,l)=>n.k==='sym'&&n.l===l,closes=n=>depth>0&&isS(n,')');
@@ -1806,9 +1822,10 @@ function texList(list){const line=lineOf(list);let s='',labs=line.map(e=>e.n.k==
     if(n.k==='sym'){const f=FUNCS.find(f=>labs.slice(i,i+f.length).join('').toLowerCase()===f&&line.slice(i,i+f.length-1).every(x=>!x.sup&&!x.sub));
       if(f){s+='\\'+f+' ';i+=f.length-1;const last=line[i];if(last.sub)s+='_{'+texList(last.sub)+'}';if(last.sup)s+='^{'+texList(last.sup)+'}';continue;}
       let l=n.l;
-      if(l==='x'&&i>0&&i<line.length-1&&DIG.test(labs[i-1]||'')&&DIG.test(labs[i+1]||'')&&!e.sup)l='×';
+      if(l==='x'&&i>0&&i<line.length-1&&/^[0-9)]$/.test(labs[i-1]||'')&&/^[0-9(]$/.test(labs[i+1]||'')&&!e.sup&&!line[i-1].sup)l='×';
       if(l===','&&DIG.test(labs[i-1]||'')&&DIG.test(labs[i+1]||''))s+='{,}';else s+=TEXOF[l]||l;}
     else if(n.k==='frac')s+='\\frac{'+texList(n.num)+'}{'+texList(n.den)+'}';
+    else if(n.k==='div')s+='\\div ';
     else s+=n.idx?'\\sqrt['+texList(n.idx)+']{'+texList(n.rad)+'}':'\\sqrt{'+texList(n.rad)+'}';
     if(e.sub)s+='_{'+texList(e.sub)+'}';if(e.sup)s+='^{'+texList(e.sup)+'}';}
   return s.replace(/\s+$/,'');}
@@ -3082,8 +3099,9 @@ function openSettings(){
     {name:'ink',label:'Type de stylo',type:'select',value:opt.ink||'plume',options:[['plume','Plume (trait vivant, effilé)'],['feutre','Feutre (trait régulier)']]},
     {name:'eraseMode',label:'Gomme',type:'select',value:opt.eraseMode||'objet',options:[['objet','Efface le trait entier'],['precis','Efface seulement la partie touchée']]},
     {name:'showDock',label:'Afficher la trousse de stylos à gauche',type:'check',value:opt.showDock!==false},
+    {name:'mathLevel',label:'Écrit → Maths : niveau des formules',type:'select',value:opt.mathLevel||'college',options:[['college','Collège : nombres, x, fractions, équations (le plus fiable)'],['lycee','Lycée : aussi puissances, indices, racines, lettres grecques']]},
     {name:'hwLang',label:'Langue de l’écriture manuscrite (stylo → texte)',type:'select',value:opt.hwLang||'fr',options:[['fr','Français'],['en','Anglais'],['es','Espagnol'],['de','Allemand'],['it','Italien']]}],
-  v=>{Object.assign(opt,{gridScale:+v.gridScale,pressure:v.pressure,holdShapes:v.holdShapes,showMeasure:v.showMeasure,autoPts:v.autoPts,penOnly:v.penOnly,hwLang:v.hwLang,ink:v.ink,eraseMode:v.eraseMode,showDock:v.showDock});
+  v=>{Object.assign(opt,{gridScale:+v.gridScale,pressure:v.pressure,holdShapes:v.holdShapes,showMeasure:v.showMeasure,autoPts:v.autoPts,penOnly:v.penOnly,hwLang:v.hwLang,mathLevel:v.mathLevel,ink:v.ink,eraseMode:v.eraseMode,showDock:v.showDock});
     saveOpts();syncUI();req(3);toast('Réglages enregistrés');});
 }
 
