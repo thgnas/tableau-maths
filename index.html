@@ -281,7 +281,7 @@ body.focus #toolbar{display:none}
 .hguide:hover{border-color:#c7d2fe;background:#f8faff}
 .hguide svg{width:17px;height:17px}
 @media (max-width:720px){.hguide span{display:none}}
-body.present #toolbar,body.present #dock,body.present #layers,body.present #pagesBar,body.present #zoomBar,body.present #hint,body.present #ctx,body.present #symbols,body.present #focusExit{display:none!important}
+body.present #ribbon,body.present #dock,body.present #layers,body.present #pagesBar,body.present #zoomBar,body.present #hint,body.present #ctx,body.present #symbols,body.present #focusExit{display:none!important}
 #presBar{display:none}
 body.present #presBar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:3px;padding:6px;border-radius:16px;background:rgba(15,23,42,.9);color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.35);max-width:calc(100vw - 16px);overflow-x:auto}
 #presBar button{height:42px;min-width:42px;padding:0 12px;border:0;border-radius:11px;background:transparent;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
@@ -359,6 +359,36 @@ label.inl input[type=number]{height:32px;width:64px;border:1px solid var(--line)
 .phi:hover{border-color:#bfdbfe;background:#f5f8ff}
 .phadd{display:flex;gap:8px;margin-top:10px}.phadd input{flex:1;height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit}
 @media (max-width:760px){.gen{grid-template-columns:1fr}.genmodels{max-height:22vh}.genmain{max-height:none}}
+body.fs #toolbar{display:none!important}
+body.classmode #subtabs{display:none}
+#rtabs{align-items:center;gap:8px;padding:6px 10px 6px}
+.homeb{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text);cursor:pointer;flex:none}
+.homeb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.homeb:hover{border-color:#bfdbfe;background:#f5f8ff}
+.modes{display:inline-flex;padding:3px;background:#e9edf5;border-radius:12px;gap:2px;flex:none}
+.mode{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:#475569;font:600 14px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.mode .mi{font-size:15px}
+.mode:hover{color:#0f172a}
+.mode.on{background:#fff;color:#0f172a;box-shadow:0 1px 4px rgba(15,23,42,.14)}
+.mode[data-mode="class"].on{background:#2563eb;color:#fff}
+.subtabs{display:inline-flex;gap:2px;margin-left:6px;padding-left:10px;border-left:1px solid var(--line)}
+.subtabs[hidden]{display:none!important}
+.subtabs .rtab{border:0;border-radius:8px;margin:0;padding:6px 12px;font:600 13px system-ui,sans-serif}
+.subtabs .rtab.on{background:var(--accent-soft);color:var(--accent);border:0}
+.helpq{width:30px;height:30px;border-radius:50%;border:1px solid #c7d2fe;background:#eef2ff;color:#4338ca;font:700 14px system-ui,sans-serif;cursor:pointer;flex:none}
+.helpq:hover{background:#e0e7ff}
+#rtabs .brand,#rtabs .cloud{padding:0 4px}
+.group[data-label]{position:relative;padding-bottom:15px}
+.group[data-label]::after{content:attr(data-label);position:absolute;left:4px;right:4px;bottom:0;text-align:center;font:700 9.5px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;white-space:nowrap;overflow:hidden}
+#coach{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:9;width:min(560px,calc(100vw - 24px));padding:14px 16px;border-color:#c7d2fe;box-shadow:0 18px 40px -16px rgba(37,99,235,.45)}
+#coach .cth{display:flex;align-items:center;gap:10px;margin-bottom:6px}#coach .cth b{flex:1;font-size:15.5px}
+#coach .cth button{border:0;background:none;font-size:20px;color:var(--muted);cursor:pointer}
+#coach ol{margin:4px 0 10px;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45}
+#coach .cfoot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#coach .cfoot a{font-size:13.5px;font-weight:600;text-decoration:none}
+body.present #coach{top:auto;bottom:90px}
+#presSpace{font-size:13px!important}
+@media (max-width:1000px){.mode{padding:0 10px}.mode .mi{display:none}.subtabs{margin-left:0;padding-left:6px}}
 @media (max-width:1180px){.btn.rb span{display:none}.btn.rb{min-width:34px;height:38px}}
 @media (max-width:700px){#symbols{max-width:calc(100vw - 20px);top:auto;bottom:110px}#pagesBar{max-width:calc(100vw - 160px)}}
 </style>
@@ -367,54 +397,107 @@ label.inl input[type=number]{height:32px;width:64px;border:1px solid var(--line)
 <div id="app">
 <header id="toolbar">
  <nav id="rtabs">
-  <button class="rtab home" id="homeBtn" title="Accueil : tous mes tableaux">⌂ Accueil</button>
-  <button class="rtab" data-tab="board">Tableau blanc</button>
-  <button class="rtab" data-tab="geo">Géométrie</button>
-  <button class="rtab" data-tab="fn">Fonctions &amp; stats</button>
-  <button class="rtab" data-tab="ins">Exercice</button>
-  <button class="rtab" data-tab="class">Classe</button>
-  <button class="rtab" data-tab="page">Page</button>
-  <span class="grow"></span><span id="docTitle" class="brand" title="Nom du tableau (clique pour renommer)">Jomath</span><span id="cloudState" class="cloud"></span><button id="acctBtn" class="acct">Se connecter</button>
+  <button class="homeb" id="homeBtn" title="Accueil : tous mes tableaux"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 01-1 1h-5v-6h-4v6H5a1 1 0 01-1-1z"/></svg></button>
+  <div class="modes" role="tablist" aria-label="Mode">
+   <button class="mode" data-mode="prep" title="Préparer ses cours et ses exercices"><span class="mi">✏️</span>Préparer</button>
+   <button class="mode" data-mode="geo" title="Faire des figures de géométrie (feuille séparée)"><span class="mi">📐</span>Géométrie</button>
+   <button class="mode" data-mode="class" title="Montrer devant les élèves"><span class="mi">🎓</span>En classe</button>
+  </div>
+  <div class="subtabs" id="subtabs">
+   <button class="rtab" data-tab="board">Écrire</button>
+   <button class="rtab" data-tab="ins">Exercice</button>
+   <button class="rtab" data-tab="add">Insérer</button>
+   <button class="rtab" data-tab="fn">Maths</button>
+  </div>
+  <span class="grow"></span>
+  <button class="helpq" id="helpQ" title="Aide pour ce mode">?</button>
+  <span id="docTitle" class="brand" title="Nom du tableau (clique pour renommer)">Jomath</span><span id="cloudState" class="cloud"></span><button id="acctBtn" class="acct">Se connecter</button>
  </nav>
  <div id="ribbon">
  <div id="tools">
-  <div class="group">
+  <div class="group" data-label="Sélection">
     <button class="btn rb" data-tool="select" data-icon="select" title="Sélection (V) – glisse dans le vide pour sélectionner une zone"><span>Sélection</span></button>
     <button class="btn rb" data-tool="lasso" data-icon="lasso" title="Lasso (Q) – entoure à main levée pour sélectionner"><span>Lasso</span></button>
     <button class="btn rb" data-tool="hand" data-icon="hand" title="Se déplacer (H) – ou maintiens Espace"><span>Main</span></button>
   </div>
 
   <div class="panel" data-panel="board">
-   <div class="group">
+   <div class="group" data-label="Stylos">
     <button class="btn rb" data-tool="pen" data-icon="pen" title="Stylo (P) – reste appuyé en fin de tracé pour une forme parfaite"><span>Stylo</span></button>
     <button class="btn rb" data-cmd="ink" id="inkBtn" data-icon="nib" title="Type de stylo : plume (trait qui varie) ou feutre (trait régulier)"><span>Plume</span></button>
     <button class="btn rb" data-tool="hl" data-icon="hl" title="Surligneur (M)"><span>Surligneur</span></button>
     <button class="btn rb" data-tool="eraser" data-icon="eraser" title="Gomme (E)"><span>Gomme</span></button>
     <button class="btn rb" data-cmd="erasemode" id="eraseModeBtn" data-icon="eraser" title="Gomme fine : n'efface que la partie touchée du trait"><span>Gomme fine</span></button>
    </div>
-   <div class="group">
-    <button class="btn rb" data-tool="hw" data-icon="hw" title="Stylo → texte (W) – ton écriture devient du texte"><span>→ Texte</span></button>
-    <button class="btn rb" data-tool="hwm" data-icon="hwm" title="Stylo → maths (Y) – tes calculs deviennent des formules : 3x+1, x², fractions…"><span>→ Maths</span></button>
+   <div class="group" data-label="Texte">
     <button class="btn rb" data-tool="text" data-icon="text" title="Texte au clavier (T)"><span>Texte</span></button>
+    <button class="btn rb" data-tool="hwm" data-icon="hwm" title="Écris une formule à la main : elle devient du texte mathématique (Y)"><span>Écrit → Maths</span></button>
+    <button class="btn rb" data-tool="hw" data-icon="hw" title="Écris à la main : ton écriture devient du texte (W)"><span>Écrit → Texte</span></button>
     <button class="btn rb" data-cmd="formula" data-icon="formula" title="Formule mathématique (fractions, racines, systèmes…)"><span>Formule</span></button>
-    <button class="btn rb" data-cmd="note" data-icon="note" title="Post-it"><span>Post-it</span></button>
    </div>
-   <div class="group">
+   <div class="group" data-label="Fond">
     <button class="btn rb" data-cmd="grid" id="gridBtn" data-icon="bg" title="Afficher / masquer le quadrillage"><span>Quadrillage</span></button>
     <button class="btn rb" id="bgBtn" data-icon="paper" title="Fond : uni, carreaux, Seyès, millimétré, tableau vert…"><span>Fond</span></button>
-    <button class="btn rb" data-cmd="link" data-icon="link" title="Afficher aussi la figure de Géométrie sous le tableau blanc"><span>Lier</span></button>
+   </div>
+  </div>
+
+  <div class="panel" data-panel="ins">
+   <div class="group" data-label="Créer">
+    <button class="btn rb gen" data-cmd="gen" data-icon="spark" title="Générateur d'exercices : même énoncé, prénoms et nombres différents, correction automatique"><span>Générateur</span></button>
+    <button class="btn rb" data-cmd="phr" data-icon="quote" title="Mes phrases types à insérer en un clic"><span>Phrases types</span></button>
+    <button class="btn rb" id="exBtn" title="Titre « Exercice n »"><i>Ex.</i><span>Titre</span></button>
+   </div>
+   <div class="group" data-label="Correction">
+    <button class="btn rb" data-cmd="tpl" data-icon="tpl" title="Crée les calques Énoncé (à verrouiller) et Correction"><span>Énoncé / Corr.</span></button>
+    <button class="btn rb" data-tool="cover" data-icon="cover" title="Cacher une réponse (B) – elle se révèle en classe"><span>Cacher</span></button>
+    <button class="btn rb" data-cmd="revealall" data-icon="eye" title="Révéler toutes les réponses cachées"><span>Tout révéler</span></button>
+    <button class="btn rb" data-cmd="hideall" data-icon="eyeoff" title="Recacher toutes les réponses"><span>Tout cacher</span></button>
+   </div>
+   <div class="group" data-label="Montrer">
+    <button class="btn rb present" data-cmd="classmode" data-icon="present" title="Passer en mode En classe pour montrer l'exercice"><span>Montrer en classe</span></button>
+   </div>
+  </div>
+
+  <div class="panel" data-panel="add">
+   <div class="group" data-label="Importer">
+    <button class="btn rb" id="imgBtn" data-icon="image" title="Image ou photo d'exercice (ou Ctrl+V)"><span>Image</span></button>
+    <button class="btn rb" data-cmd="pdfimp" data-icon="pdf" title="Importer une fiche PDF pour écrire dessus"><span>PDF</span></button>
+    <button class="btn rb" data-cmd="canvaimp" data-icon="canva" title="Importer un design Canva (PowerPoint .pptx : chaque élément devient un calque)"><span>Canva</span></button>
+   </div>
+   <div class="group" data-label="Ajouter">
+    <button class="btn rb" data-cmd="note" data-icon="note" title="Post-it"><span>Post-it</span></button>
+    <button class="btn rb" data-cmd="date" data-icon="date" title="Écrire la date du jour"><span>Date</span></button>
+    <button class="btn rb" data-cmd="table" data-icon="table" title="Tableau"><span>Tableau</span></button>
+    <button class="btn rb" data-cmd="addpage" data-icon="addpage" title="Nouvelle page"><span>Page</span></button>
+   </div>
+  </div>
+
+  <div class="panel" data-panel="fn">
+   <div class="group" data-label="Fonctions">
+    <button class="btn rb" data-tool="repere" data-icon="repere" title="Repère (X)"><span>Repère</span></button>
+    <button class="btn rb" id="fnBtn" title="Tracer une fonction (F)"><i>f(x)</i><span>Fonction</span></button>
+    <button class="btn rb" data-cmd="numline" data-icon="numline" title="Droite graduée"><span>Droite graduée</span></button>
+    <button class="btn rb" data-cmd="calc" data-icon="calc" title="Calculatrice (degrés pour la trigo)"><span>Calculatrice</span></button>
+   </div>
+   <div class="group" data-label="Tableaux">
+    <button class="btn rb" id="tableBtn" data-icon="table" title="Tableau de valeurs"><span>Valeurs</span></button>
+    <button class="btn rb" data-cmd="tsign" data-icon="tsign" title="Tableau de signes"><span>Signes</span></button>
+    <button class="btn rb" data-cmd="tvar" data-icon="tvar" title="Tableau de variations"><span>Variations</span></button>
+    <button class="btn rb" data-cmd="tprop" data-icon="table" title="Tableau de proportionnalité"><span>Proportion.</span></button>
+   </div>
+   <div class="group" data-label="Stats et fractions">
+    <button class="btn rb" data-cmd="chart" data-icon="chart" title="Diagramme en barres ou circulaire"><span>Diagramme</span></button>
+    <button class="btn rb" data-cmd="frac" data-icon="frac" title="Fractions à colorier (disque ou barre)"><span>Fractions</span></button>
    </div>
   </div>
 
   <div class="panel" data-panel="geo">
-   <div class="group">
+   <div class="group" data-label="Tracer">
     <button class="btn rb" data-tool="point" data-icon="point" title="Point (K) – s'accroche aux droites, cercles et intersections"><span>Point</span></button>
     <button class="btn rb" data-tool="line" data-icon="line" title="Segment (L)"><span>Segment</span></button>
     <button class="btn rb" data-tool="dline" data-icon="dline" title="Droite (D)"><span>Droite</span></button>
     <button class="btn rb" data-tool="ray" data-icon="ray" title="Demi-droite (U)"><span>Demi-droite</span></button>
     <button class="btn rb" data-tool="arrow" data-icon="arrow" title="Vecteur / flèche (A)"><span>Vecteur</span></button>
-   </div>
-   <div class="group">
     <button class="btn rb" data-tool="circle" data-icon="circle" title="Compas / cercle (C)"><span>Cercle</span></button>
     <button class="btn rb" data-tool="arc" data-icon="arc" title="Arc de cercle au compas (O)"><span>Arc</span></button>
     <button class="btn rb" data-tool="poly" data-icon="poly" title="Polygone (G)"><span>Polygone</span></button>
@@ -422,113 +505,32 @@ label.inl input[type=number]{height:32px;width:64px;border:1px solid var(--line)
     <select id="sides" title="Nombre de côtés du polygone régulier"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>12</option></select>
     <button class="btn rb" data-tool="rect" data-icon="rect" title="Rectangle (R)"><span>Rectangle</span></button>
    </div>
-   <div class="group">
+   <div class="group" data-label="Mesurer">
     <button class="btn rb" data-tool="angle" data-icon="angle" title="Mesurer un angle (N)"><span>Angle</span></button>
-    <button class="btn rb" data-tool="measure" data-icon="measure" title="Coter une longueur"><span>Mesure</span></button>
+    <button class="btn rb" data-tool="measure" data-icon="measure" title="Coter une longueur"><span>Cote</span></button>
     <button class="btn rb" data-cmd="ruler" id="rulerBtn" data-icon="ruler" title="Règle virtuelle : déplace-la, tourne-la (⟳), trace au stylo le long du bord"><span>Règle</span></button>
     <button class="btn rb" data-cmd="sq" id="sqBtn" data-icon="sq" title="Équerre virtuelle"><span>Équerre</span></button>
     <button class="btn rb" data-cmd="prot" id="protBtn" data-icon="prot" title="Rapporteur virtuel"><span>Rapporteur</span></button>
    </div>
-   <div class="group">
+   <div class="group" data-label="Transformer">
     <button class="btn rb" data-xf="sym" data-icon="xf" title="Symétrie axiale : clique la figure, puis l'axe"><span>Sym. axiale</span></button>
     <button class="btn rb" data-xf="symc" data-icon="symc" title="Symétrie centrale : clique la figure, puis le centre"><span>Sym. centrale</span></button>
     <button class="btn rb" data-xf="trans" data-icon="trans" title="Translation"><span>Translation</span></button>
     <button class="btn rb" data-xf="rot" data-icon="rot" title="Rotation"><span>Rotation</span></button>
     <button class="btn rb" data-xf="hom" data-icon="hom" title="Homothétie"><span>Homothétie</span></button>
    </div>
-   <div class="group">
+   <div class="group" data-label="Réglages">
     <button class="btn rb" id="autoPtsBtn" data-icon="autopts" title="Points automatiques aux extrémités et sommets"><span>Points auto</span></button>
     <button class="btn rb" id="snapBtn" data-icon="magnet" title="Aimanter au quadrillage"><span>Aimant</span></button>
-    <button class="btn rb" data-cmd="grid" data-icon="bg" title="Quadrillage de l'espace Géométrie"><span>Quadrillage</span></button>
-    <button class="btn rb" data-cmd="bgpop" data-icon="paper" title="Fond de l'espace Géométrie"><span>Fond</span></button>
-    <button class="btn rb" data-cmd="link" data-icon="link" title="Afficher aussi ce qui est écrit sur le Tableau blanc"><span>Lier</span></button>
+    <button class="btn rb" data-cmd="grid" data-icon="bg" title="Quadrillage de la feuille de géométrie"><span>Quadrillage</span></button>
+    <button class="btn rb" data-cmd="bgpop" data-icon="paper" title="Fond de la feuille de géométrie"><span>Fond</span></button>
    </div>
   </div>
 
-  <div class="panel" data-panel="fn">
-   <div class="group">
-    <button class="btn rb" data-tool="repere" data-icon="repere" title="Repère (X)"><span>Repère</span></button>
-    <button class="btn rb" id="fnBtn" title="Tracer une fonction (F)"><i>f(x)</i><span>Fonction</span></button>
-    <button class="btn rb" data-cmd="numline" data-icon="numline" title="Droite graduée"><span>Droite graduée</span></button>
-    <button class="btn rb" data-cmd="calc" data-icon="calc" title="Calculatrice (degrés pour la trigo)"><span>Calculatrice</span></button>
-   </div>
-   <div class="group">
-    <button class="btn rb" id="tableBtn" data-icon="table" title="Tableau de valeurs"><span>Tableau</span></button>
-    <button class="btn rb" data-cmd="tsign" data-icon="tsign" title="Tableau de signes"><span>Signes</span></button>
-    <button class="btn rb" data-cmd="tvar" data-icon="tvar" title="Tableau de variations"><span>Variations</span></button>
-    <button class="btn rb" data-cmd="tprop" data-icon="table" title="Tableau de proportionnalité"><span>Proportion.</span></button>
-    <button class="btn rb" data-cmd="chart" data-icon="chart" title="Diagramme en barres ou circulaire"><span>Diagramme</span></button>
-    <button class="btn rb" data-cmd="frac" data-icon="frac" title="Fractions à colorier (disque ou barre)"><span>Fractions</span></button>
-   </div>
-  </div>
-
-  <div class="panel" data-panel="ins">
-   <div class="group">
-    <button class="btn rb gen" data-cmd="gen" data-icon="spark" title="Générateur d'exercices : même énoncé, prénoms et nombres différents, correction automatique"><span>Générateur</span></button>
-    <button class="btn rb" data-cmd="phr" data-icon="quote" title="Mes phrases types à insérer en un clic"><span>Phrases types</span></button>
-   </div>
-   <div class="group">
-    <button class="btn rb" id="exBtn" title="Titre « Exercice n »"><i>Ex.</i><span>Titre</span></button>
-    <button class="btn rb" data-cmd="tpl" data-icon="tpl" title="Crée les calques Énoncé (à verrouiller) et Correction"><span>Énoncé / Corr.</span></button>
-    <button class="btn rb" data-cmd="date" data-icon="date" title="Écrire la date du jour"><span>Date</span></button>
-   </div>
-   <div class="group">
-    <button class="btn rb" data-tool="cover" data-icon="cover" title="Cacher une réponse (B) – elle se révèle en un clic"><span>Cacher</span></button>
-    <button class="btn rb" data-cmd="revealall" data-icon="eye" title="Révéler toutes les réponses cachées"><span>Tout révéler</span></button>
-    <button class="btn rb" data-cmd="hideall" data-icon="eyeoff" title="Recacher toutes les réponses"><span>Tout cacher</span></button>
-   </div>
-   <div class="group">
-    <button class="btn rb" id="imgBtn" data-icon="image" title="Image ou photo d'exercice (ou Ctrl+V)"><span>Image</span></button>
-    <button class="btn rb" data-cmd="pdfimp" data-icon="pdf" title="Importer une fiche PDF pour écrire dessus"><span>PDF</span></button>
-    <button class="btn rb" data-cmd="canvaimp" data-icon="canva" title="Importer un design Canva (PowerPoint .pptx : chaque élément devient un calque)"><span>Canva</span></button>
-   </div>
-   <div class="group">
-    <button class="btn rb present" data-cmd="present" data-icon="present" title="Présenter : plein écran, révéler la correction étape par étape"><span>Présenter</span></button>
-   </div>
-  </div>
-
-  <div class="panel" data-panel="class">
-   <div class="group">
-    <button class="btn rb" data-tool="laser" data-icon="laser" title="Pointeur laser (J)"><span>Laser</span></button>
-    <button class="btn rb" data-cmd="spot" id="spotBtn" data-icon="spot" title="Projecteur : tout s'assombrit sauf autour du pointeur"><span>Projecteur</span></button>
-    <button class="btn rb" data-cmd="curtain" data-icon="curtain" title="Rideau à descendre pour révéler petit à petit"><span>Rideau</span></button>
-   </div>
-   <div class="group">
-    <button class="btn rb" id="timerBtn" data-icon="timer" title="Minuteur"><span>Minuteur</span></button>
-    <button class="btn rb" data-cmd="dice" data-icon="dice" title="Lancer de dé"><span>Dé</span></button>
-    <button class="btn rb" data-cmd="picker" data-icon="picker" title="Tirage au sort d'un élève"><span>Tirage</span></button>
-   </div>
-   <div class="group">
-    <button class="btn rb present" data-cmd="present" data-icon="present" title="Présenter en plein écran"><span>Présenter</span></button>
-   </div>
-  </div>
-
-  <div class="panel" data-panel="page">
-   <div class="group">
-    <button class="btn rb" data-cmd="addpage" data-icon="addpage" title="Nouvelle page"><span>Page +</span></button>
-    <button class="btn rb" data-cmd="present" data-icon="present" title="Présenter en plein écran"><span>Présenter</span></button>
-    <button class="btn rb" data-cmd="focus" data-icon="focus" title="Mode épuré : cache la barre, garde la trousse"><span>Mode épuré</span></button>
-    <button class="btn rb" data-cmd="penonly" id="penBtn" data-icon="pen" title="Mode stylet : seul le stylet écrit, le doigt déplace la page"><span>Mode stylet</span></button>
-   </div>
-   <div class="group">
-    <button class="btn rb" data-cmd="save" data-icon="save" title="Enregistrer sous… : PDF, PowerPoint (Canva), image ou fichier Jomath – Ctrl+S"><span>Enregistrer sous…</span></button>
-    <button class="btn rb" data-cmd="open" data-icon="open" title="Ouvrir un fichier .tableau"><span>Ouvrir</span></button>
-    <button class="btn rb" data-cmd="png" data-icon="image" title="Exporter la page en image"><span>Image</span></button>
-    <button class="btn rb" data-cmd="pdf" data-icon="pdf" title="Exporter toutes les pages en PDF"><span>PDF</span></button>
-    <button class="btn rb" data-cmd="canvaexp" data-icon="canva" title="Exporter pour Canva (PowerPoint .pptx : chaque calque = un élément, les textes restent modifiables)"><span>Pour Canva</span></button>
-    <button class="btn rb" data-cmd="share" data-icon="share" title="Copier un lien de partage de la page"><span>Partager</span></button>
-   </div>
-   <div class="group">
-    <button class="btn rb" data-cmd="boards" data-icon="cloud" title="Accueil : tous mes tableaux"><span>Mes tableaux</span></button>
-    <button class="btn rb" data-cmd="settings" data-icon="gear" title="Réglages"><span>Réglages</span></button>
-    <button class="btn rb" data-cmd="guide" data-icon="help" title="Guide complet"><span>Guide</span></button>
-   </div>
-  </div>
-
-  <div class="group" id="colors">
+  <div class="group" id="colors" data-label="Couleur">
     <label class="sw custom" title="Autre couleur"><input type="color" id="colorPick"></label>
   </div>
-  <div class="group">
+  <div class="group" data-label="Taille et style">
     <input type="range" id="size" min="1" max="20" title="Épaisseur / taille du texte"><span id="sizeVal"></span>
     <button class="btn" id="dashBtn" data-icon="dash" title="Pointillés"></button>
     <button class="btn" id="fillBtn" data-icon="fill" title="Remplissage léger des formes"></button>
@@ -538,7 +540,7 @@ label.inl input[type=number]{height:32px;width:64px;border:1px solid var(--line)
     <button class="btn" id="undoBtn" data-icon="undo" title="Annuler (Ctrl+Z)"></button>
     <button class="btn" id="redoBtn" data-icon="redo" title="Rétablir (Ctrl+Y)"></button>
     <button class="btn" id="layersBtn" data-icon="layers" title="Calques"></button>
-    <button class="btn" id="menuBtn" data-icon="menu" title="Menu"></button>
+    <button class="btn" id="menuBtn" data-icon="menu" title="Fichier : enregistrer sous, ouvrir, partager, réglages…"></button>
  </div>
  </div>
 </header>
@@ -564,9 +566,20 @@ label.inl input[type=number]{height:32px;width:64px;border:1px solid var(--line)
     <button data-pt="hl" title="Surligner"><svg viewBox="0 0 24 24"><path d="M9 14.5L5 19h5.5l2-2"/><path d="M9 14.5l8.5-10.5 3.5 3-8.5 10.5z"/></svg></button>
     <button data-pt="laser" title="Laser"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></button>
     <button data-pt="eraser" title="Gomme"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4.5 15.5l9-9 6 6-7.5 7.5H8.5z"/></svg></button>
+    <button data-p="undo" title="Annuler"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg></button>
     <span class="psep"></span>
-    <button data-p="exit" title="Quitter la présentation (Échap)">Quitter</button>
+    <button id="timerBtn" title="Minuteur"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></button>
+    <button data-c="dice" title="Dé"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/></svg></button>
+    <button data-c="picker" title="Tirage au sort d’un élève"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M18 5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.3 1.3.4-2.6-1.9-1.8 2.6-.4z"/></svg></button>
+    <button data-c="spot" title="Projecteur"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M3 3l4 4M21 3l-4 4M3 21l4-4M21 21l-4-4"/></svg></button>
+    <button data-c="curtain" title="Rideau"><svg viewBox="0 0 24 24"><path d="M3 3h18"/><path d="M5 3v9c0 4 3 5 3 9M19 3v9c0 4-3 5-3 9"/><path d="M5 12c3 0 4-3 7-3s4 3 7 3"/></svg></button>
+    <button data-c="calc" title="Calculatrice"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h1M12 11h1M8 14.5h1M12 14.5h1M8 18h1M12 18h1M16 14v4"/></svg></button>
+    <span class="psep"></span>
+    <button data-c="space" id="presSpace" title="Montrer le tableau ou la feuille de géométrie">✏️ Tableau</button>
+    <button data-c="fs" title="Plein écran (vidéoprojecteur)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
+  <div id="coach" class="card" hidden><div class="cth"><b id="coachT"></b><button id="coachX" title="Fermer">×</button></div><ol id="coachL"></ol>
+    <div class="cfoot"><a id="coachG" href="guide.html" target="_blank" rel="noopener">📘 Voir le guide</a><button id="coachOk" class="gbtn primary">Compris</button></div></div>
   <div id="calc" class="card widget" hidden style="top:20px;left:470px"><div class="wh"><span>Calculatrice</span><button data-close title="Fermer">×</button></div>
     <input id="calcIn" autocomplete="off" spellcheck="false" placeholder="ex : 3,5×(2+4)^2">
     <div id="calcOut">0</div><div id="calcKeys" class="ckeys"></div></div>
@@ -708,6 +721,9 @@ label.inl input[type=number]{height:32px;width:64px;border:1px solid var(--line)
   <button data-m="open">Ouvrir un fichier .tableau…</button>
   <hr>
   <button data-m="selAll">Tout sélectionner (calque actif)</button>
+  <button data-m="share">🔗 Partager un lien vers la page</button>
+  <button data-m="focus">Mode épuré (sans barre)</button>
+  <button data-m="link">Superposer tableau et géométrie</button>
   <button data-m="dupPage">Dupliquer la page</button>
   <button data-m="clearPage">Effacer toute la page</button>
   <hr>
@@ -2175,7 +2191,7 @@ function syncUI(){
   sizeIn.value=opt.size;$('#sizeVal').textContent=opt.size;
   for(const [id,k] of [['#dashBtn','dash'],['#fillBtn','fill'],['#snapBtn','snap'],['#autoPtsBtn','autoPts']])$(id).classList.toggle('on',!!opt[k]);
   $('#layers').hidden=!opt.layersOpen;$('#layersBtn').classList.toggle('on',opt.layersOpen);
-  $('#penOnly').checked=opt.penOnly;$('#penBtn').classList.toggle('on',opt.penOnly);$('#sides').value=String(opt.sides);
+  $('#penOnly').checked=opt.penOnly;if($('#penBtn'))$('#penBtn').classList.toggle('on',opt.penOnly);$('#sides').value=String(opt.sides);
 }
 
 /* ---------- Fonds : sélecteur ---------- */
@@ -2329,6 +2345,9 @@ async function exportPDF(){
 }
 $('#menu').addEventListener('click',e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;closePops();
   if(m==='home')showHome();
+  else if(m==='share')shareLink();
+  else if(m==='focus')toggleFocus();
+  else if(m==='link'){const p=page();p.linked=!p.linked;req(3);scheduleSave();toast(p.linked?'Le tableau et la géométrie sont superposés':'Tableau et géométrie de nouveau séparés');}
   else if(m==='guide')window.open('guide.html','_blank','noopener');
   else if(m==='png')openExport('png');
   else if(m==='pdf')openExport('pdf');
@@ -2438,11 +2457,12 @@ function setBg(p,v){if(isGeoTab())p.bgGeo=v;else p.bg=v;}
 function setTab(t){if(edState)commitText();if(polyPts)finishPoly(false);
   const was=isDark(page());opt.tab=t;
   // Tableau blanc / Insérer = espace tableau ; Géométrie / Fonctions = espace géométrie ; Classe et Page gardent l'espace en cours
-  if(t==='board'||t==='ins')opt.space='board';else if(t==='geo'||t==='fn')opt.space='geo';else if(!opt.space)opt.space='board';sels=[];construct=null;anglePts=null;if(typeof markXf==='function')markXf();
+  if(!['board','ins','add','fn','geo'].includes(t))t=opt.tab=['board','ins','add','fn'].includes(opt.prepTab)?opt.prepTab:'board';
+  if(t==='geo')opt.space='geo';else{opt.space='board';opt.prepTab=t;}sels=[];construct=null;anglePts=null;if(typeof markXf==='function')markXf();
   ensureMode(page());fixActive();renderLayers();updateHint();req(3);const now=isDark(page());
   if(now&&!was&&opt.color==='#1e293b'){opt.color='#ffffff';syncUI();}else if(!now&&was&&opt.color==='#ffffff'){opt.color='#1e293b';syncUI();}document.querySelectorAll('.rtab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
-  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.dataset.panel===t));saveOpts();}
-$('#rtabs').addEventListener('click',e=>{const b=e.target.closest('.rtab');if(b)setTab(b.dataset.tab);});
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.dataset.panel===t));$('#subtabs').hidden=t==='geo';if(typeof markModes==='function')markModes();saveOpts();}
+$('#rtabs').addEventListener('click',e=>{const b=e.target.closest('.rtab[data-tab]');if(!b)return;if(pres)exitClass();setTab(b.dataset.tab);});
 $('#sides').addEventListener('change',e=>{opt.sides=+e.target.value;saveOpts();setTool('regpoly');});
 $('#toolbar').addEventListener('click',e=>{
   const b=e.target.closest('[data-cmd]');if(!b)return;
@@ -2483,6 +2503,7 @@ $('#toolbar').addEventListener('click',e=>{
     case 'calc':{const c=$('#calc');c.hidden=!c.hidden;if(!c.hidden)setTimeout(()=>$('#calcIn').focus(),0);break;}
     case 'pdfimp':$('#filePdf').click();break;
     case 'present':enterPresent();break;
+    case 'classmode':setMode('class');break;
     case 'revealall':setCovers(true);break;
     case 'hideall':setCovers(false);break;
     case 'canvaexp':openExport('pptx');break;
@@ -3081,7 +3102,7 @@ async function showHome(){if(edState)commitText();if(docOpen)await saveNow(true)
   $('#homeDate').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
   renderHome();}
 function hideHome(){$('#home').hidden=true;hideCardMenu();resize();
-  if(!opt.seenWelcome){opt.seenWelcome=true;saveOpts();setTimeout(()=>{if(!document.querySelector('dialog[open]'))$('#welcome').showModal();},350);}}
+  opt.seenWelcome=true;if(typeof showCoachOnce==='function')showCoachOnce(curMode());}
 function syncHomeCtl(){document.querySelectorAll('#homeSort [data-sort]').forEach(b=>b.classList.toggle('on',b.dataset.sort===(opt.homeSort||'recent')));
   document.querySelectorAll('#homeView [data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===(opt.homeView||'grid')));
   $('#homeList').classList.toggle('list',opt.homeView==='list');$('#homeCloudList').classList.toggle('list',opt.homeView==='list');}
@@ -3196,16 +3217,6 @@ function stepPage(d){const j=clamp(doc.current+d,0,doc.pages.length-1);if(j===do
 
 /* ---------- Mode Présentation : plein écran, révéler la correction étape par étape ---------- */
 var pres=null;
-function enterPresent(){
-  if(edState)commitText();sels=[];construct=null;hideCands();
-  pres={stack:[]};document.body.classList.add('present');
-  if(!['pen','laser','hl','eraser'].includes(opt.tool))setTool('pen');
-  try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(()=>{});}catch(e){}
-  setTimeout(()=>{resize();fitView();updatePres();},260);updatePres();
-  toast('Présentation : → ou Espace révèle la suite, ← revient, Échap pour quitter');
-}
-function exitPresent(){if(!pres)return;pres=null;document.body.classList.remove('present');
-  try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}setTimeout(resize,220);}
 function revealables(){const p=page(),covs=[],out=[];
   for(const l of p.layers)if(l.visible)for(const o of l.objects)if(o.type==='cover'&&!o.open)covs.push(o);
   covs.sort((a,b)=>a.y-b.y||a.x-b.x);for(const o of covs)out.push({k:'cover',o});
@@ -3215,9 +3226,10 @@ function presStep(){const r=revealables();if(!r.length){toast('Tout est révél�
 function presBack(){if(!pres)return;const s=pres.stack.pop();if(!s)return;if(s.k==='cover')s.o.open=false;else s.l.visible=false;changed();updatePres();}
 function updatePres(){if(!pres)return;$('#presPage').textContent=(doc.current+1)+' / '+doc.pages.length;const n=revealables().length;
   $('#presStep').innerHTML=svg(ICONS.eye)+(n?'Révéler <small>('+n+')</small>':'Tout est révélé');$('#presStep').classList.toggle('done',!n);
-  $('#presBackBtn').disabled=!pres.stack.length;
+  $('#presBackBtn').disabled=!pres.stack.length;$('#presSpace').textContent=opt.space==='geo'?'✏️ Montrer le tableau':'📐 Montrer la figure';
   document.querySelectorAll('#presBar [data-pt]').forEach(b=>b.classList.toggle('on',b.dataset.pt===opt.tool));}
 $('#presBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.c){classCmd(b.dataset.c,b);return;}if(b.dataset.p==='undo'){undo();return;}
   if(b.dataset.pt){setTool(b.dataset.pt);updatePres();return;}
   const a=b.dataset.p;if(a==='prev')stepPage(-1);else if(a==='next')stepPage(1);else if(a==='step')presStep();else if(a==='back')presBack();else if(a==='exit')exitPresent();});
 function setCovers(open){const p=page();let n=0;for(const l of p.layers)for(const o of l.objects)if(o.type==='cover'&&o.open!==open)n++;
@@ -3229,44 +3241,11 @@ const jsCache={};
 function loadJs(src){return jsCache[src]||(jsCache[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{delete jsCache[src];rej(new Error(src));};document.head.appendChild(s);}));}
 const PPTX_LIB='https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js',JSZIP_LIB='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
 const hex6=c=>{c=String(c||'#000').replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');return /^[0-9a-f]{6}$/i.test(c)?c.toUpperCase():'000000';};
-async function exportCanva(onlyBlob,pagesSel){
-  if(edState)commitText();
-  try{
-    if(!onlyBlob)toast('Préparation du fichier pour Canva…');
-    await loadJs(PPTX_LIB);
-    const imgs=[];for(const p of doc.pages)for(const l of p.layers)for(const o of l.objects)if(o.type==='image')imgs.push(getImg(o));
-    await Promise.all(imgs.map(im=>im.complete?0:new Promise(r=>{im.addEventListener('load',r);im.addEventListener('error',r);})));
-    const pptx=new PptxGenJS(),SW=13.333,SH=7.5;pptx.defineLayout({name:'JOMATH',width:SW,height:SH});pptx.layout='JOMATH';pptx.title=doc.title||'Jomath';
-    const keep=doc.current;
-    for(const pi of (pagesSel||doc.pages.map((_,i)=>i))){
-      const p=doc.pages[pi];doc.current=pi;DARK=isDark(p);
-      let b=contentBounds(p);if(!b){const v=p.view;b={x:-v.ox/v.z,y:-v.oy/v.z,w:W/v.z,h:Hh/v.z};}
-      b={x:b.x-30,y:b.y-30,w:b.w+60,h:b.h+60};
-      const fw=Math.max(b.w,b.h*SW/SH),fh=fw*SH/SW,F={x:b.x-(fw-b.w)/2,y:b.y-(fh-b.h)/2,w:fw,h:fh};
-      const px=Math.min(2.2,1920/F.w),cw=Math.round(F.w*px),ch=Math.round(F.h*px),inch=SW/F.w;
-      const slide=pptx.addSlide();slide.background={color:hex6(paperColor(p))};
-      const layerCanvas=()=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');x.setTransform(px,0,0,px,-F.x*px,-F.y*px);return [c,x];};
-      if(getBg(p)!=='blanc'){const [c,x]=layerCanvas();drawGrid(x,getBg(p),{x0:F.x,y0:F.y,x1:F.x+F.w,y1:F.y+F.h},px,DARK);
-        slide.addImage({data:c.toDataURL('image/png'),x:0,y:0,w:SW,h:SH,altText:'Quadrillage',objectName:'Quadrillage'});}
-      for(const l of p.layers){
-        const [c,x]=layerCanvas();let n=0;const texts=[];x.globalAlpha=l.opacity;
-        for(const o of l.objects){if(o.type==='text'&&!o.note&&!o.ex){texts.push(o);continue;}drawObj(x,o);n++;}
-        if(n)slide.addImage({data:c.toDataURL('image/png'),x:0,y:0,w:SW,h:SH,altText:l.name,objectName:l.name});
-        for(const o of texts){const bb=bbox(o);
-          slide.addText(o.text,{x:(bb.x-F.x)*inch,y:(bb.y-F.y)*inch,w:Math.max(.3,bb.w*inch*1.08),h:Math.max(.3,bb.h*inch),fontSize:Math.max(6,Math.round(tfs(o)*inch*72)),
-            color:hex6(o.color),fontFace:'Cambria Math',margin:0,valign:'top',objectName:l.name+' – texte'});}}
-    }
-    doc.current=keep;DARK=isDark(page());
-    const blob=await pptx.write({outputType:'blob'});if(onlyBlob)return blob;
-    download(blob,fileName(doc.title)+' (pour Canva).pptx');
-    toast('Fichier prêt ✓ Dans Canva : « Importer » ce .pptx – chaque calque devient un élément, les textes restent modifiables');
-  }catch(e){doc.current=Math.min(doc.current,doc.pages.length-1);toast('Export impossible (il faut internet la première fois)');}
-}
 async function importPptx(file){
   try{
     $('#hint').textContent='Import du fichier Canva…';await loadJs(JSZIP_LIB);
     const zip=await JSZip.loadAsync(file),X=async p=>{const f=zip.file(p);return f?new DOMParser().parseFromString(await f.async('text'),'application/xml'):null;};
-    const first=(el,t)=>el?el.getElementsByTagName(t)[0]:null,rels=async p=>{const d=await X(p),m={};if(d)for(const r of d.getElementsByTagName('Relationship'))m[r.getAttribute('Id')]=r.getAttribute('Target');return m;};
+    const first=(el,t)=>el?el.getElementsByTagName(t)[0]:null,kid=(el,t)=>el?[...el.children].find(c=>c.tagName===t)||null:null,rels=async p=>{const d=await X(p),m={};if(d)for(const r of d.getElementsByTagName('Relationship'))m[r.getAttribute('Id')]=r.getAttribute('Target');return m;};
     const resolve=(base,t)=>{if(t.startsWith('/'))return t.slice(1);const parts=base.split('/');parts.pop();for(const s of t.split('/')){if(s==='..')parts.pop();else if(s!=='.')parts.push(s);}return parts.join('/');};
     const pres=await X('ppt/presentation.xml');if(!pres)throw new Error('pptx');
     const sz=first(pres,'p:sldSz'),CX=+sz.getAttribute('cx')||12192000,S=900/CX,prel=await rels('ppt/_rels/presentation.xml.rels');
@@ -3290,18 +3269,23 @@ async function importPptx(file){
         if(tag==='p:sp'){const b=box(ch,T);if(!b)continue;const tb=first(ch,'p:txBody');
           const txt=tb?[...tb.getElementsByTagName('a:p')].map(p=>[...p.getElementsByTagName('a:t')].map(t=>t.textContent).join('')).join('\n').trim():'';
           const nmS=(first(ch,'p:cNvPr')||{getAttribute:()=>null}).getAttribute('name');if(txt){const rp=first(tb,'a:rPr')||first(tb,'a:defRPr'),pt=rp&&rp.getAttribute('sz')?+rp.getAttribute('sz')/100:18,clr=first(tb,'a:srgbClr');
-            const fsW=pt*12700*S;items.push({type:'text',x:b.x,y:b.y,text:txt,color:'#'+(clr?clr.getAttribute('val'):'1E293B').toLowerCase(),_nm:nmS,size:Math.max(1,(fsW-12)/3),_n:'Texte « '+txt.slice(0,18)+(txt.length>18?'…':'')+' »'});continue;}
-          const sp=first(ch,'p:spPr'),geo=first(sp,'a:prstGeom'),fill=first(first(sp,'a:solidFill'),'a:srgbClr'),ln=first(first(first(sp,'a:ln'),'a:solidFill'),'a:srgbClr');
+            const spT=first(ch,'p:spPr'),tFill=first(kid(spT,'a:solidFill'),'a:srgbClr'),tLn=first(kid(kid(spT,'a:ln'),'a:solidFill'),'a:srgbClr');
+            const fsW=pt*12700*S;items.push({type:'text',x:b.x,y:b.y,text:txt,color:'#'+(clr?clr.getAttribute('val'):'1E293B').toLowerCase(),note:!!tFill||undefined,ex:!tFill&&!!tLn||undefined,_nm:nmS,size:Math.max(1,(fsW-12)/3),_n:'Texte « '+txt.slice(0,18)+(txt.length>18?'…':'')+' »'});continue;}
+          const sp=first(ch,'p:spPr'),geo=first(sp,'a:prstGeom'),fill=first(kid(sp,'a:solidFill'),'a:srgbClr'),ln=first(kid(kid(sp,'a:ln'),'a:solidFill'),'a:srgbClr');
           const col='#'+((fill||ln)?(fill||ln).getAttribute('val'):'64748B').toLowerCase(),prst=geo?geo.getAttribute('prst'):'rect';
           if(b.w<1&&b.h<1)continue;
-          if(prst==='ellipse')items.push({type:'ellipse',cx:b.x+b.w/2,cy:b.y+b.h/2,rx:b.w/2,ry:b.h/2,color:col,size:2,fill:!!fill,_n:'Forme'});
-          else if(prst==='line'||prst==='straightConnector1')items.push({type:'line',x1:b.x,y1:b.y,x2:b.x+b.w,y2:b.y+b.h,color:col,size:2,_n:'Trait'});
-          else items.push({type:'rect',x:b.x,y:b.y,w:b.w,h:b.h,color:col,size:2,fill:!!fill,_n:'Forme'});}}};
+          const lnE=first(sp,'a:ln'),lw=lnE&&lnE.getAttribute('w')?Math.max(1,(+lnE.getAttribute('w'))*S):2,pd=first(lnE,'a:prstDash'),dash=!!(pd&&pd.getAttribute('val')&&pd.getAttribute('val')!=='solid');
+          const tail=first(lnE,'a:tailEnd'),arrowEnd=!!(tail&&tail.getAttribute('type')&&tail.getAttribute('type')!=='none');
+          const xf0=first(sp,'a:xfrm'),fh=xf0&&xf0.getAttribute('flipH')==='1',fv=xf0&&xf0.getAttribute('flipV')==='1',lnCol='#'+(ln?ln.getAttribute('val'):(fill?fill.getAttribute('val'):'64748B')).toLowerCase();
+          if(prst==='ellipse')items.push({type:'ellipse',cx:b.x+b.w/2,cy:b.y+b.h/2,rx:b.w/2,ry:b.h/2,color:ln?lnCol:col,size:lw,dash,fill:!!fill,_nm:nmS,_n:'Forme'});
+          else if(prst==='line'||prst==='straightConnector1')items.push({type:arrowEnd?'arrow':'line',x1:fh?b.x+b.w:b.x,y1:fv?b.y+b.h:b.y,x2:fh?b.x:b.x+b.w,y2:fv?b.y:b.y+b.h,color:lnCol,size:lw,dash,_nm:nmS,_n:'Trait'});
+          else if([fill,ln].some(c=>c&&/CBD5E1/i.test(c.getAttribute('val'))))items.push({type:'cover',x:b.x,y:b.y,w:b.w,h:b.h,open:!(fill&&/CBD5E1/i.test(fill.getAttribute('val'))),color:'#94a3b8',size:1,_nm:nmS,_n:'Cache'});
+          else items.push({type:'rect',round:prst==='roundRect'||undefined,x:b.x,y:b.y,w:b.w,h:b.h,color:ln?lnCol:col,size:lw,dash,fill:!!fill,_nm:nmS,_n:'Forme'});}}};
       const tree=first(sx,'p:spTree');if(tree)await walk(tree,(x,y)=>[x,y]);
       const ann=newLayer('Annotations');let layers;
       if(items.length&&items.length<=24){const cnt={};layers=[];let prevKey=null;
-        for(const it of items){const generic=!it._nm||/^(Image|Picture|Text|TextBox|Rectangle|Shape|Forme|Graphic|Google Shape)[ _-]?d*$/i.test(it._nm);
-          const key=generic?null:it._nm.replace(/ – texte$/,'');let L;
+        for(const it of items){const generic=!it._nm||/^(Image|Picture|Text|TextBox|Text Box|Rectangle|Oval|Ellipse|Shape|Forme|Graphic|Google Shape|Straight Connector|Line|Freeform|Group)[ _-]?\d*$/i.test(it._nm);
+          const key=generic?null:it._nm.replace(/ – .*$/,'');let L;
           if(key&&key===prevKey)L=layers[layers.length-1];
           else{const base=it._n;cnt[base]=(cnt[base]||0)+1;L=newLayer(key||(base==='Image'||base==='Forme'||base==='Trait'?base+' '+cnt[base]:base));layers.push(L);}
           prevKey=key;delete it._n;delete it._nm;it.id=uid();L.objects.push(it);}}
@@ -3515,6 +3499,118 @@ $('#phList').addEventListener('click',e=>{const b=e.target.closest('[data-a]');i
 $('#phAdd').addEventListener('click',()=>{const t=$('#phNew').value.trim();if(!t)return;const l=phrases();l.push(t);savePhrases(l);$('#phNew').value='';renderPh();});
 $('#phNew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#phAdd').click();}});
 
+/* ---------- Canva : chaque objet devient un vrai élément (texte, forme, image) ---------- */
+function clipToRect(x1,y1,x2,y2,R,inf,ray){ // segment ou droite prolongée, coupée au cadre R
+  const dx=x2-x1,dy=y2-y1;let t0=inf?-1e9:0,t1=inf||ray?1e9:1;
+  for(const [p,q] of [[-dx,x1-R.x],[dx,R.x+R.w-x1],[-dy,y1-R.y],[dy,R.y+R.h-y1]]){if(p===0){if(q<0)return null;continue;}const r=q/p;if(p<0){if(r>t1)return null;if(r>t0)t0=r;}else{if(r<t0)return null;if(r<t1)t1=r;}}
+  return [x1+t0*dx,y1+t0*dy,x1+t1*dx,y1+t1*dy];}
+async function exportCanva(onlyBlob,pagesSel){
+  if(edState)commitText();
+  try{
+    if(!onlyBlob)toast('Préparation du fichier pour Canva…');
+    await loadJs(PPTX_LIB);const list=pagesSel||doc.pages.map((_,i)=>i);await preloadImages(list.map(i=>doc.pages[i]));
+    const forms=[];for(const i of list)for(const l of doc.pages[i].layers)for(const o of l.objects)if(o.type==='formula')forms.push(o);
+    if(forms.length){loadMathJax();for(let k=0;k<80&&mjState===1;k++)await new Promise(r=>setTimeout(r,100));
+      for(const o of forms){const e=texImg(o);if(e&&!e.ok)await new Promise(r=>{e.img.addEventListener('load',r);e.img.addEventListener('error',r);setTimeout(r,2500);});}}
+    const pptx=new PptxGenJS(),SW=13.333,SH=7.5;pptx.defineLayout({name:'JOMATH',width:SW,height:SH});pptx.layout='JOMATH';pptx.title=doc.title||'Jomath';
+    const keep=doc.current;
+    for(const pi of list){
+      const p=doc.pages[pi];doc.current=pi;DARK=isDark(p);
+      let b=contentBounds(p);if(!b){const v=p.view;b={x:-v.ox/v.z,y:-v.oy/v.z,w:W/v.z,h:Hh/v.z};}
+      b={x:b.x-30,y:b.y-30,w:b.w+60,h:b.h+60};
+      const fw=Math.max(b.w,b.h*SW/SH),fh=fw*SH/SW,F={x:b.x-(fw-b.w)/2,y:b.y-(fh-b.h)/2,w:fw,h:fh};
+      const inch=SW/F.w,px=Math.min(2.5,2400/F.w),X=x=>(x-F.x)*inch,Y=y=>(y-F.y)*inch,Lg=v=>Math.max(.01,v*inch),PT=v=>Math.max(.5,+(v*inch*72).toFixed(2));
+      const slide=pptx.addSlide();slide.background={color:hex6(paperColor(p))};
+      if(getBg(p)!=='blanc'){const c=document.createElement('canvas');c.width=Math.round(F.w*px);c.height=Math.round(F.h*px);const x=c.getContext('2d');x.setTransform(px,0,0,px,-F.x*px,-F.y*px);
+        drawGrid(x,getBg(p),{x0:F.x,y0:F.y,x1:F.x+F.w,y1:F.y+F.h},px,DARK);slide.addImage({data:c.toDataURL('image/png'),x:0,y:0,w:SW,h:SH,altText:'Quadrillage',objectName:'Quadrillage'});}
+      const crop=(objs,name)=>{const bb=unionB(objs.map(bbox));if(!bb)return;const pad=8,bx={x:bb.x-pad,y:bb.y-pad,w:bb.w+2*pad,h:bb.h+2*pad};
+        const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(bx.w*px));c.height=Math.max(1,Math.ceil(bx.h*px));const x=c.getContext('2d');x.setTransform(px,0,0,px,-bx.x*px,-bx.y*px);
+        for(const o of objs)drawObj(x,o);slide.addImage({data:c.toDataURL('image/png'),x:X(bx.x),y:Y(bx.y),w:Lg(bx.w),h:Lg(bx.h),altText:name,objectName:name});};
+      const line=(o,col,nm)=>({color:col,width:PT(o.size),dashType:o.dash?'dash':'solid'});
+      const noFill={color:'FFFFFF',transparency:100};
+      for(const l of p.layers){
+        let ink=[];const nm=t=>l.name+' – '+t;const flush=()=>{if(ink.length){crop(ink,nm('écriture'));ink=[];}};
+        for(const o of l.objects){const col=hex6(o.color),bb=bbox(o);
+          if(o.type==='stroke'){ink.push(o);continue;}
+          flush();
+          switch(o.type){
+            case 'text':
+              if(/\d\/\d|\)\/\(/.test(o.text)){crop([o],nm('texte'));break;}
+              slide.addText(o.text,{x:X(bb.x),y:Y(bb.y),w:Lg(bb.w)*1.1+.06,h:Lg(bb.h),fontSize:PT(tfs(o)),color:col,fontFace:'Cambria Math',bold:!!o.ex,margin:o.note||o.ex?4:0,valign:'top',
+                fill:o.note?{color:'FDE68A'}:undefined,line:o.ex?{color:col,width:1.5}:undefined,objectName:nm(o.note?'post-it':o.ex?'titre':'texte')});break;
+            case 'image':slide.addImage({data:o.src,x:X(o.x),y:Y(o.y),w:Lg(o.w),h:Lg(o.h),objectName:nm('image')});break;
+            case 'rect':slide.addShape(o.round?pptx.ShapeType.roundRect:pptx.ShapeType.rect,{x:X(o.x),y:Y(o.y),w:Lg(o.w),h:Lg(o.h),line:line(o,col),fill:o.fill?{color:col,transparency:82}:noFill,rectRadius:o.round?.12:undefined,objectName:nm(o.round?'cadre':'rectangle')});break;
+            case 'circle':case 'ellipse':slide.addShape(pptx.ShapeType.ellipse,{x:X(bb.x),y:Y(bb.y),w:Lg(bb.w),h:Lg(bb.h),line:line(o,col),fill:o.fill?{color:col,transparency:82}:noFill,objectName:nm(o.type==='circle'?'cercle':'ellipse')});break;
+            case 'line':case 'arrow':{
+              if(o.code||o.mark||o.showLen){crop([o],nm('trait'));break;}
+              const s=clipToRect(o.x1,o.y1,o.x2,o.y2,F,!!o.inf,!!o.ray);if(!s)break;const [a,bq,c2,d]=s;
+              slide.addShape(pptx.ShapeType.line,{x:X(Math.min(a,c2)),y:Y(Math.min(bq,d)),w:Lg(Math.abs(c2-a)),h:Lg(Math.abs(d-bq)),flipH:c2<a,flipV:d<bq,
+                line:{...line(o,col),endArrowType:o.type==='arrow'?'triangle':undefined},objectName:nm(o.type==='arrow'?'flèche':o.inf?'droite':o.ray?'demi-droite':'segment')});break;}
+            case 'cover':slide.addShape(pptx.ShapeType.roundRect,{x:X(o.x),y:Y(o.y),w:Lg(o.w),h:Lg(o.h),fill:o.open?noFill:{color:'CBD5E1'},line:{color:'CBD5E1',width:1,dashType:o.open?'dash':'solid'},rectRadius:.1,objectName:nm(o.open?'cache ouvert':'cache')});break;
+            default:crop([o],nm({poly:'polygone',point:'point '+(o.label||''),angle:'angle',arc:'arc',dim:'cote',repere:'repère',table:'tableau',chart:'diagramme',numline:'droite graduée',frac:'fraction',formula:'formule'}[o.type]||o.type));}
+        }
+        flush();}
+    }
+    doc.current=keep;DARK=isDark(page());
+    const blob=await pptx.write({outputType:'blob'});if(onlyBlob)return blob;
+    download(blob,fileName(doc.title)+'.pptx');toast('Fichier prêt ✓ Dans Canva : « Importer » ce fichier');
+  }catch(e){console.error(e);doc.current=Math.min(doc.current,doc.pages.length-1);DARK=isDark(page());if(onlyBlob)throw e;toast('Export impossible (il faut internet la première fois)');}
+}
+
+/* ---------- Les 3 modes : Préparer, Géométrie, En classe ---------- */
+const COACH={
+  prep:{t:'✏️ Préparer : créer tes cours et tes exercices',a:'exercice',s:['<b>Écrire</b> : stylo, texte, formules. La trousse à gauche change de stylo en un geste.',
+    '<b>Exercice</b> : le <b>Générateur</b> crée des exercices tout prêts ; <b>Cacher</b> masque une réponse.',
+    'Mets la correction sur le calque <b>Correction</b> (Ctrl+Entrée crée un nouveau calque).',
+    'Quand c’est prêt, clique <b>🎓 En classe</b> en haut pour le montrer aux élèves.']},
+  geo:{t:'📐 Géométrie : faire des figures',a:'geometrie',s:['Choisis <b>Segment</b>, <b>Droite</b>, <b>Cercle</b>… et trace : les points se nomment tout seuls.',
+    'Avec <b>Sélection</b>, déplace un point : toute la figure suit.',
+    '<b>Mesurer</b> : règle, équerre, rapporteur. <b>Transformer</b> : symétries, rotation, translation.',
+    'C’est une <b>feuille à part</b> (quadrillée) : rien ne se mélange avec Préparer.']},
+  class:{t:'🎓 En classe : montrer aux élèves',a:'exercice',s:['<b>→</b> ou <b>Révéler</b> montre la suite : les réponses cachées, puis la correction.',
+    'Écris par-dessus avec le <b>stylo</b>, montre avec le <b>laser</b>.',
+    '<b>Minuteur</b>, <b>dé</b>, <b>tirage au sort</b> et <b>projecteur</b> sont dans la barre du bas.',
+    '<b>⛶ Plein écran</b> pour le vidéoprojecteur. Pour modifier, reviens dans <b>✏️ Préparer</b>.']}};
+let lastMode='prep';
+function curMode(){return pres?'class':opt.tab==='geo'?'geo':'prep';}
+function markModes(){const m=curMode();document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));}
+function showCoach(m){const c=COACH[m];if(!c)return;$('#coachT').innerHTML=c.t;$('#coachL').innerHTML=c.s.map(x=>'<li>'+x+'</li>').join('');
+  $('#coachG').href='guide.html#'+c.a;$('#coach').hidden=false;$('#coach').dataset.m=m;}
+function showCoachOnce(m){opt.coach=opt.coach||{};if(opt.coach[m])return;opt.coach[m]=true;saveOpts();setTimeout(()=>showCoach(m),250);}
+$('#coachOk').addEventListener('click',()=>$('#coach').hidden=true);
+$('#coachX').addEventListener('click',()=>$('#coach').hidden=true);
+$('#helpQ').addEventListener('click',()=>{const c=$('#coach');if(!c.hidden&&c.dataset.m===curMode()){c.hidden=true;return;}showCoach(curMode());});
+function setMode(m){
+  $('#coach').hidden=true;
+  if(m==='class'){if(!pres)enterClass(false);return;}
+  if(pres)exitClass();
+  if(m==='geo')setTab('geo');else setTab(['board','ins','add','fn'].includes(opt.prepTab)?opt.prepTab:'board');
+  lastMode=m;markModes();showCoachOnce(m);}
+document.querySelector('#rtabs .modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode);});
+function enterClass(fs){
+  if(edState)commitText();sels=[];construct=null;hideCands();lastMode=opt.tab==='geo'?'geo':'prep';
+  pres={stack:[]};document.body.classList.add('present','classmode');
+  if(!['pen','laser','hl','eraser'].includes(opt.tool))setTool('pen');
+  if(fs)toggleFs(true);markModes();updatePres();
+  setTimeout(()=>{resize();fitView();updatePres();},150);showCoachOnce('class');}
+function exitClass(){pres=null;document.body.classList.remove('present','classmode','fs');
+  try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}setTimeout(resize,150);markModes();}
+function enterPresent(){enterClass(true);}
+function exitPresent(){setMode(lastMode);}
+function toggleFs(on){const want=on===undefined?!document.fullscreenElement:on;document.body.classList.toggle('fs',want);
+  try{const r=want?document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen():document.fullscreenElement&&document.exitFullscreen();if(r&&r.catch)r.catch(()=>{});}catch(e){}
+  setTimeout(()=>{resize();fitView();},260);}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('fs');setTimeout(resize,120);});
+function classCmd(c,b){
+  if(c==='spot'){spot=!spot;b.classList.toggle('on',spot);req(2);}
+  else if(c==='curtain')toggleCurtain();
+  else if(c==='dice'){$('#dice').hidden=false;rollDice();}
+  else if(c==='picker'){$('#picker').hidden=false;if(!names().length)$('#pickList').click();}
+  else if(c==='calc'){const k=$('#calc');k.hidden=!k.hidden;}
+  else if(c==='fs')toggleFs();
+  else if(c==='space'){opt.space=opt.space==='geo'?'board':'geo';ensureMode(page());fixActive();renderLayers();sels=[];req(3);setTimeout(fitView,30);updatePres();
+    toast(opt.space==='geo'?'Tu montres la feuille de géométrie':'Tu montres le tableau');}}
+
 /* ---------- Divers ---------- */
 let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2800);}
@@ -3523,7 +3619,7 @@ addEventListener('resize',resize);
 syncUI();resize();
 let firstRun=true;try{firstRun=!localStorage.getItem(KEY);}catch(e){}
 if(firstRun){const v=V();v.ox=Math.round(W/2/U)*U;v.oy=Math.round(Hh/2/U)*U;}
-setTab(opt.tab||'board');
+setTab(['board','ins','add','fn','geo'].includes(opt.tab)?opt.tab:'board');
 setTool(document.querySelector(`[data-tool="${opt.tool}"]`)?opt.tool:'pen');onPageChange();initCloud();startApp();
 </script>
 </body>
