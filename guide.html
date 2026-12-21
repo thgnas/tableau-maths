@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Guide – Tableau Maths</title>
+<title>Guide – Jomath</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#2563eb">
 <style>
@@ -81,7 +81,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 0 40px}
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="./"><img src="icon.svg" alt="">Tableau Maths <small>· Guide</small></a>
+  <a class="brand" href="./"><img src="icon.svg" alt="">Jomath <small>· Guide</small></a>
   <div class="grow"></div>
   <button class="btn noprint" onclick="print()"><svg viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 18H5a2 2 0 01-2-2v-5a2 2 0 012-2h14a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></svg>Imprimer / PDF</button>
   <a class="btn primary" href="./"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Ouvrir l’appli</a>
@@ -97,23 +97,24 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 0 40px}
   <a href="#geometrie">5. Géométrie</a>
   <a href="#fonctions">6. Fonctions, tableaux, stats</a>
   <a href="#formules">7. Formules et écriture → texte</a>
-  <a href="#inserer">8. Insérer : PDF, images…</a>
-  <a href="#classe">9. En classe</a>
-  <a href="#enregistrer">10. Enregistrer, exporter, hors ligne</a>
-  <a href="#raccourcis">11. Raccourcis clavier</a>
-  <a href="#faq">12. Questions fréquentes</a>
+  <a href="#exercice">8. Présenter un exercice</a>
+  <a href="#canva">9. Canva</a>
+  <a href="#classe">10. En classe</a>
+  <a href="#enregistrer">11. Enregistrer, exporter, hors ligne</a>
+  <a href="#raccourcis">12. Raccourcis clavier</a>
+  <a href="#faq">13. Questions fréquentes</a>
 </nav>
 
 <main>
 <div class="hero">
-  <h1>Le guide de Tableau Maths</h1>
+  <h1>Le guide de Jomath</h1>
   <p>Tout ce qu’il faut savoir pour préparer et faire cours avec le tableau : écrire au stylet, construire des figures qui bougent, tracer des fonctions, gérer les calques et tout retrouver la fois suivante.</p>
   <div class="btns"><a class="btn" href="./">Ouvrir l’appli</a><button class="btn ghost" onclick="print()">Imprimer ce guide</button></div>
 </div>
 
 <section id="demarrer">
   <h2><span class="n">1</span>Démarrer</h2>
-  <p class="lead">L’accueil rassemble tous tes tableaux. Rien à installer, rien à enregistrer à la main.</p>
+  <p class="lead">L’accueil de Jomath rassemble tous tes tableaux. Rien à installer, rien à enregistrer à la main.</p>
   <figure><img src="guide/accueil.jpg" alt="Page d’accueil avec les modèles et les tableaux enregistrés" loading="lazy"><figcaption>L’accueil : en haut les modèles pour créer, en dessous « Mes tableaux » avec leur aperçu.</figcaption></figure>
   <ol class="steps">
     <li>Ouvre <b>thgnas.github.io/tableau-maths</b> (ou l’appli installée).</li>
@@ -121,7 +122,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 0 40px}
     <li>Écris ! Tout est <b>enregistré automatiquement</b> (« ✓ Enregistré » s’affiche en haut à droite).</li>
     <li>Le bouton <b>⌂ Accueil</b> (en haut à gauche) ramène à tous tes tableaux. Le menu <b>⋯</b> d’une carte permet de renommer, dupliquer, télécharger ou supprimer.</li>
   </ol>
-  <div class="tip"><b>💡</b><span>Les onglets en haut de l’écran rangent les outils par thème : <span class="tag">Tableau blanc</span> <span class="tag">Géométrie</span> <span class="tag">Fonctions &amp; stats</span> <span class="tag">Insérer</span> <span class="tag">Classe</span> <span class="tag">Page</span>. Les couleurs, l’épaisseur et la trousse restent toujours visibles.</span></div>
+  <div class="tip"><b>💡</b><span>Les onglets en haut de l’écran rangent les outils par thème : <span class="tag">Tableau blanc</span> <span class="tag">Géométrie</span> <span class="tag">Fonctions &amp; stats</span> <span class="tag">Exercice</span> <span class="tag">Classe</span> <span class="tag">Page</span>. Les couleurs, l’épaisseur et la trousse restent toujours visibles.</span></div>
 </section>
 
 <section id="ecrire">
@@ -149,7 +150,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 0 40px}
   <table>
     <tr><th>Action</th><th>Comment</th></tr>
     <tr><td><b>Créer un calque</b></td><td><kbd>Ctrl</kbd> + <kbd>Entrée</kbd> — ou le <b>+</b> du panneau, ou le <b>+</b> de la trousse. On écrit tout de suite dessus.</td></tr>
-    <tr><td><b>Changer de calque</b></td><td>Clique sur son nom, ou <kbd>Ctrl</kbd> + <kbd>↑</kbd> / <kbd>↓</kbd>.</td></tr>
+    <tr><td><b>Changer de calque</b></td><td>Clique sur son nom, ou <kbd>Ctrl</kbd> + <kbd>↑</kbd> / <kbd>↓</kbd> (sur Mac : <kbd>Alt</kbd> + <kbd>↑</kbd> / <kbd>↓</kbd>). Le bouton calques de la trousse affiche où tu en es (ex. 2/3).</td></tr>
     <tr><td><b>Renommer</b></td><td>Le petit crayon ✎ sur la ligne du calque.</td></tr>
     <tr><td><b>Masquer / afficher</b></td><td>L’œil 👁.</td></tr>
     <tr><td><b>Verrouiller</b></td><td>Le cadenas 🔒 : plus rien ne peut être modifié ni effacé sur ce calque.</td></tr>
@@ -165,7 +166,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 0 40px}
   <h2><span class="n">4</span>Tableau blanc et Géométrie : deux espaces</h2>
   <p class="lead">Chaque page a deux espaces séparés, chacun avec son contenu, ses calques et son fond.</p>
   <ul>
-    <li>Onglets <b>Tableau blanc</b> et <b>Insérer</b> → espace <b>Tableau blanc</b> (fond blanc par défaut).</li>
+    <li>Onglets <b>Tableau blanc</b> et <b>Exercice</b> → espace <b>Tableau blanc</b> (fond blanc par défaut).</li>
     <li>Onglets <b>Géométrie</b> et <b>Fonctions &amp; stats</b> → espace <b>Géométrie</b> (quadrillage par défaut).</li>
     <li>Onglets <b>Classe</b> et <b>Page</b> → on reste dans l’espace en cours.</li>
   </ul>
@@ -218,28 +219,43 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 0 40px}
   <div class="warn"><b>🌐</b><span>La reconnaissance d’écriture et le premier chargement des formules ont besoin d’internet.</span></div>
 </section>
 
-<section id="inserer">
-  <h2><span class="n">8</span>Insérer : PDF, images, post-it…</h2>
-  <ul>
-    <li><b>PDF</b> : chaque page de la fiche devient une page du tableau, sur un calque « Document » verrouillé ; on écrit sur « Annotations ». On peut aussi glisser le fichier sur le tableau.</li>
-    <li><b>Image</b> : bouton Image, glisser-déposer ou <kbd>Ctrl</kbd>+<kbd>V</kbd> (photo d’exercice).</li>
-    <li><b>Exercice</b> (titre « Exercice n »), <b>Post-it</b>, <b>Date du jour</b>, <b>Tableau</b>, <b>Diagramme</b>, <b>Formule</b>.</li>
-  </ul>
+<section id="exercice">
+  <h2><span class="n">8</span>Préparer et présenter un exercice</h2>
+  <p class="lead">L’onglet <b>Exercice</b> sert à écrire un exercice, cacher les réponses, puis le montrer à la classe étape par étape.</p>
+  <figure><img src="guide/presentation.jpg" alt="Mode présentation : plein écran avec la barre Révéler en bas" loading="lazy"><figcaption>Le mode Présentation : tout l’écran pour l’exercice, la barre en bas pour révéler la correction.</figcaption></figure>
+  <ol class="steps">
+    <li><b>Titre</b> ajoute « Exercice 1 », <b>Énoncé / Corr.</b> crée les deux calques (ou le modèle « Exercice + correction » de l’accueil).</li>
+    <li>Écris l’énoncé, verrouille-le 🔒, passe sur <b>Correction</b> et écris la correction. Masque ce calque (œil 👁) pour la garder secrète.</li>
+    <li><b>Cacher</b> : glisse sur une réponse pour la recouvrir d’un cache gris.</li>
+    <li><b>Présenter</b> : plein écran, plus de barres. <kbd>→</kbd> ou <kbd>Espace</kbd> (ou « Révéler ») découvre les caches un par un, puis les calques masqués (la correction). <kbd>←</kbd> revient d’une étape. On peut aussi toucher un cache pour l’ouvrir.</li>
+    <li>Pendant la présentation, la barre du bas propose stylo, surligneur, laser et gomme, et les flèches de pages. <kbd>Échap</kbd> pour quitter.</li>
+  </ol>
+  <p><b>Tout révéler</b> / <b>Tout cacher</b> ouvrent ou referment d’un coup les caches de la page. L’onglet Exercice permet aussi d’insérer une <b>image</b> (ou <kbd>Ctrl</kbd>+<kbd>V</kbd>), une fiche <b>PDF</b> (sur un calque « Document » verrouillé) ou un design <b>Canva</b>.</p>
+</section>
+
+<section id="canva">
+  <h2><span class="n">9</span>Travailler avec Canva</h2>
+  <p class="lead">Le format qui garde les éléments séparés entre Canva et Jomath est <b>PowerPoint (.pptx)</b>. Les calques sont conservés dans les deux sens.</p>
+  <div class="grid2">
+    <div class="mini"><b>De Canva vers Jomath</b><p>Dans Canva : <b>Partager → Télécharger → Type de fichier : PowerPoint (PPTX)</b>. Dans Jomath : accueil → <b>Depuis Canva</b> (ou onglet Exercice → Canva). Chaque diapo devient une page, chaque élément devient un <b>calque</b> ; tu écris sur le calque « Annotations ».</p></div>
+    <div class="mini"><b>De Jomath vers Canva</b><p>Onglet <b>Page → Pour Canva</b> : un fichier .pptx est téléchargé. Dans Canva : <b>Créer un design → Importer un fichier</b> (ou glisse le fichier sur l’accueil de Canva). Chaque calque devient un <b>élément séparé</b> et les textes restent <b>modifiables</b>.</p></div>
+  </div>
+  <div class="tip"><b>💡</b><span>Un design Canva téléchargé en <b>PDF</b> s’importe aussi (bouton PDF), mais chaque page arrive comme une seule image : choisis PowerPoint pour garder les éléments séparés.</span></div>
 </section>
 
 <section id="classe">
-  <h2><span class="n">9</span>En classe</h2>
+  <h2><span class="n">10</span>En classe</h2>
   <figure><img src="guide/classe.jpg" alt="Minuteur, tirage au sort et dé ouverts sur le tableau" loading="lazy"><figcaption>Onglet Classe : minuteur, tirage au sort d’un élève, dé.</figcaption></figure>
   <div class="grid2">
     <div class="mini"><b>Laser et projecteur</b><p>Le laser montre sans laisser de trace ; le projecteur assombrit tout sauf autour du stylet.</p></div>
-    <div class="mini"><b>Cache et rideau</b><p>Le cache masque une réponse (« Révéler » ensuite) ; le rideau se descend pour découvrir petit à petit.</p></div>
+    <div class="mini"><b>Rideau</b><p>Il se descend pour découvrir le tableau petit à petit. (Pour cacher une réponse précise : onglet Exercice → Cacher.)</p></div>
     <div class="mini"><b>Minuteur</b><p>1, 3, 5, 10, 15 min, sonnerie à la fin. Déplaçable.</p></div>
     <div class="mini"><b>Tirage au sort et dé</b><p>Colle la liste de la classe une fois (« Liste… ») ; « sans remise » pour que chacun passe.</p></div>
   </div>
 </section>
 
 <section id="enregistrer">
-  <h2><span class="n">10</span>Enregistrer, exporter, hors ligne</h2>
+  <h2><span class="n">11</span>Enregistrer, exporter, hors ligne</h2>
   <ul>
     <li><b>Automatique</b> : chaque tableau est enregistré sur l’appareil, dans ce navigateur.</li>
     <li><b>Télécharger</b> (onglet Page ou menu ⋯ de l’accueil) : un fichier <b>.tableau</b> à garder, envoyer ou rouvrir sur un autre appareil avec <b>Ouvrir un fichier</b>.</li>
@@ -251,11 +267,12 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 0 40px}
 </section>
 
 <section id="raccourcis">
-  <h2><span class="n">11</span>Raccourcis clavier</h2>
+  <h2><span class="n">12</span>Raccourcis clavier</h2>
   <table>
     <tr><th>Touches</th><th>Action</th></tr>
     <tr><td><kbd>Ctrl</kbd>+<kbd>Entrée</kbd></td><td>Nouveau calque</td></tr>
-    <tr><td><kbd>Ctrl</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd></td><td>Calque du dessus / du dessous</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd> · <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd></td><td>Calque du dessus / du dessous</td></tr>
+    <tr><td><kbd>→</kbd> <kbd>Espace</kbd> · <kbd>←</kbd> · <kbd>Échap</kbd></td><td>En présentation : révéler la suite · revenir · quitter</td></tr>
     <tr><td><kbd>Page ↑</kbd> / <kbd>Page ↓</kbd></td><td>Page précédente / suivante</td></tr>
     <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd></td><td>Annuler / rétablir</td></tr>
     <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>V</kbd> / <kbd>D</kbd> / <kbd>A</kbd></td><td>Copier / coller / dupliquer / tout sélectionner</td></tr>
@@ -271,7 +288,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 0 40px}
 </section>
 
 <section id="faq">
-  <h2><span class="n">12</span>Questions fréquentes</h2>
+  <h2><span class="n">13</span>Questions fréquentes</h2>
   <details><summary>Où sont enregistrés mes tableaux ?</summary><p>Sur l’appareil, dans le navigateur utilisé. Ils réapparaissent sur l’accueil à chaque visite. Pour les avoir ailleurs, utilise « Télécharger » puis « Ouvrir un fichier » sur l’autre appareil.</p></details>
   <details><summary>Je ne retrouve plus un tableau.</summary><p>Vérifie que tu utilises le même appareil et le même navigateur (Chrome, Edge, Safari…) que d’habitude, puis utilise la recherche de l’accueil.</p></details>
   <details><summary>J’ai effacé quelque chose par erreur.</summary><p><kbd>Ctrl</kbd>+<kbd>Z</kbd>, le bouton ↶ en haut à droite ou dans la trousse, ou un tap à 2 doigts.</p></details>
@@ -281,7 +298,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 0 40px}
   <details><summary>Les autres professeurs voient-ils mes tableaux ?</summary><p>Non. Ils sont enregistrés uniquement sur ton appareil. Rien n’est envoyé, sauf si tu partages un lien ou un fichier toi-même.</p></details>
 </section>
 
-<footer>Tableau Maths · <a href="./">Ouvrir l’appli</a> · Guide mis à jour le 21 décembre 2026</footer>
+<footer>Jomath · <a href="./">Ouvrir l’appli</a> · Guide mis à jour le 21 décembre 2026</footer>
 </main>
 </div>
 </body>

@@ -1,4 +1,4 @@
-# Tableau Maths
+# Jomath
 
 Tableau blanc pour professeurs de mathématiques : écriture au stylet, géométrie dynamique, formules, fonctions, PDF, outils de classe.
 
