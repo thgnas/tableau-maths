@@ -300,6 +300,24 @@ body.present #presBar{position:fixed;left:50%;bottom:18px;transform:translateX(-
 .hguidecard small{display:block;color:#5b6476;font-size:13.5px;margin-top:2px}
 .hguidecard .garrow{margin-left:auto;flex:none;font-weight:650;font-size:14px;color:#4338ca;white-space:nowrap}
 @media (max-width:720px){.hguidecard .garrow{display:none}}
+.expopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.expo{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:12px!important;padding:12px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;color:var(--text)!important;transition:.15s}
+.expo:hover{border-color:#bfdbfe}
+.expo:has(input:checked){border-color:var(--accent);background:#f5f8ff;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.expo input{position:absolute;opacity:0;pointer-events:none}
+.expo .ei{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;font:800 12px system-ui,sans-serif;flex:none}
+.expo .et{display:flex;flex-direction:column;gap:2px}
+.expo b{font-size:14.5px}
+.expo small{font-size:12.5px;color:var(--muted);line-height:1.35}
+.exprow{display:flex!important;flex-direction:row!important;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 2px;font-size:14px;color:var(--text)}
+.exprow>span{font-weight:600;min-width:64px}
+.exprow[hidden],.expcanva[hidden]{display:none!important}
+.exprow label{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px;color:var(--text)!important;font-size:14px}
+.expcanva{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:12px;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,#faf5ff,#f3e8ff);border:1px solid #e9d5ff;font-size:13.5px}
+.expcanva b{width:100%;font-size:14px}
+.expcanva span{flex:1;min-width:200px;color:#5b6476}
+.expcanva .hbtn{background:#7c3aed;height:36px;padding:0 14px;border-radius:10px;border:0;color:#fff;font:600 13.5px system-ui,sans-serif;cursor:pointer}
+@media (max-width:640px){.expopts{grid-template-columns:1fr}}
 @media (max-width:1180px){.btn.rb span{display:none}.btn.rb{min-width:34px;height:38px}}
 @media (max-width:700px){#symbols{max-width:calc(100vw - 20px);top:auto;bottom:110px}#pagesBar{max-width:calc(100vw - 160px)}}
 </style>
@@ -628,7 +646,7 @@ body.present #presBar{position:fixed;left:50%;bottom:18px;transform:translateX(-
   <button data-m2="open"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Ouvrir</button>
   <button data-m2="ren"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.8L16 4.4l3.6 3.6L8.8 18.8z"/></svg>Renommer</button>
   <button data-m2="dup"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg>Dupliquer</button>
-  <button data-m2="dl"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Télécharger (.tableau)</button>
+  <button data-m2="dl"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Télécharger (PDF, Canva…)</button>
   <hr>
   <button data-m2="del" class="danger"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Supprimer</button>
  </div>
@@ -636,9 +654,7 @@ body.present #presBar{position:fixed;left:50%;bottom:18px;transform:translateX(-
 
 <div id="menu" class="card pop" hidden>
   <button data-m="home">⌂ Accueil – mes tableaux</button>
-  <button data-m="png">Exporter la page en image (PNG)</button>
-  <button data-m="pdf">Exporter toutes les pages en PDF</button>
-  <button data-m="save">Télécharger le tableau (.tableau)</button>
+  <button data-m="save">⬇ Télécharger (PDF, PowerPoint/Canva, image…)</button>
   <button data-m="open">Ouvrir un fichier .tableau…</button>
   <hr>
   <button data-m="selAll">Tout sélectionner (calque actif)</button>
@@ -699,6 +715,23 @@ body.present #presBar{position:fixed;left:50%;bottom:18px;transform:translateX(-
   </ol>
   <div class="wlinks"><a class="hguide" href="guide.html" target="_blank" rel="noopener">📘 Lire le guide complet</a></div>
   <menu class="rev"><button value="ok" class="primary">C’est parti !</button></menu>
+</form></dialog>
+<dialog id="dlgExport" class="wide"><form method="dialog">
+  <h3>Télécharger « <span id="expTitle"></span> »</h3>
+  <div class="expopts">
+    <label class="expo"><input type="radio" name="fmt" value="pdf" checked><span class="ei" style="background:#fee2e2;color:#b91c1c">PDF</span><span class="et"><b>PDF</b><small>Pour imprimer, envoyer par mail, ouvrir partout (et Canva)</small></span></label>
+    <label class="expo"><input type="radio" name="fmt" value="pptx"><span class="ei" style="background:#ede9fe;color:#6d28d9">PPTX</span><span class="et"><b>PowerPoint</b><small>Pour Canva, PowerPoint, Google Slides : chaque calque reste un élément, les textes restent modifiables</small></span></label>
+    <label class="expo"><input type="radio" name="fmt" value="png"><span class="ei" style="background:#dcfce7;color:#15803d">PNG</span><span class="et"><b>Image</b><small>La page en cours, pour un message, l’ENT ou un diaporama</small></span></label>
+    <label class="expo"><input type="radio" name="fmt" value="tableau"><span class="ei" style="background:#dbeafe;color:#1d4ed8">J</span><span class="et"><b>Fichier Jomath</b><small>Pour rouvrir et continuer plus tard, sur n’importe quel appareil</small></span></label>
+  </div>
+  <div class="exprow" id="expPagesRow"><span>Pages</span>
+    <label><input type="radio" name="pages" value="all" checked> Toutes (<span id="expN"></span>)</label>
+    <label><input type="radio" name="pages" value="cur"> Seulement la page en cours</label></div>
+  <div class="exprow" id="expSizeRow"><span>Format</span>
+    <select id="expSize"><option value="a4l">A4 paysage</option><option value="a4p">A4 portrait</option><option value="fit">Ajusté au contenu</option></select></div>
+  <div class="expcanva" id="expCanva"><b>Ouvrir dans Canva</b><span>Télécharge le fichier puis ouvre Canva : clique « Importer » (ou glisse le fichier) pour retrouver tes calques.</span>
+    <button type="button" id="expCanvaGo" class="hbtn">Télécharger et ouvrir Canva ↗</button></div>
+  <menu class="rev"><button type="button" id="expGo" class="primary">Télécharger</button><button type="button" id="expShare" hidden>Partager…</button><button value="cancel">Annuler</button></menu>
 </form></dialog>
 <dialog id="dlgForm"><form method="dialog">
   <h3 id="formTitle"></h3>
@@ -2084,7 +2117,7 @@ addEventListener('keydown',e=>{
   if(mod&&k==='d'){e.preventDefault();dupSel();return;}
   if(mod&&k==='a'){e.preventDefault();selectAll();return;}
   if(mod&&k==='c'){if(sels.length)clip=ser(sels.map(s=>s.o));return;}
-  if(mod&&k==='s'){e.preventDefault();saveFile();return;}
+  if(mod&&k==='s'){e.preventDefault();openExport();return;}
   if(mod||e.altKey)return;
   if(e.key===' '){e.preventDefault();if(!spaceDown){spaceDown=true;setCursor();}return;}
   if(e.key==='Delete'||e.key==='Backspace'){delSel();return;}
@@ -2203,9 +2236,9 @@ async function exportPDF(){
 $('#menu').addEventListener('click',e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;closePops();
   if(m==='home')showHome();
   else if(m==='guide')window.open('guide.html','_blank','noopener');
-  else if(m==='png')exportPNG();
-  else if(m==='pdf')exportPDF();
-  else if(m==='save')saveFile();
+  else if(m==='png')openExport('png');
+  else if(m==='pdf')openExport('pdf');
+  else if(m==='save')openExport();
   else if(m==='open')$('#fileOpen').click();
   else if(m==='selAll')selectAll();
   else if(m==='dupPage'){const c=JSON.parse(ser(page()));c.id=uid();c.name+=' (copie)';doc.pages.splice(doc.current+1,0,c);doc.current++;onPageChange();scheduleSave();}
@@ -2337,9 +2370,9 @@ $('#toolbar').addEventListener('click',e=>{
     case 'picker':$('#picker').hidden=false;if(!names().length)$('#pickList').click();break;
     case 'tpl':tplLayers();break;
     case 'addpage':$('#addPage').click();break;
-    case 'png':exportPNG();break;
-    case 'pdf':exportPDF();break;
-    case 'save':saveFile();break;
+    case 'png':openExport('png');break;
+    case 'pdf':openExport('pdf');break;
+    case 'save':openExport();break;
     case 'open':$('#fileOpen').click();break;
     case 'share':shareLink();break;
     case 'full':document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();break;
@@ -2358,7 +2391,7 @@ $('#toolbar').addEventListener('click',e=>{
     case 'present':enterPresent();break;
     case 'revealall':setCovers(true);break;
     case 'hideall':setCovers(false);break;
-    case 'canvaexp':exportCanva();break;
+    case 'canvaexp':openExport('pptx');break;
     case 'canvaimp':$('#filePptx').click();break;
     case 'guide':window.open('guide.html','_blank','noopener');break;
     case 'grid':{const p=page(),cb=getBg(p);if(cb==='blanc')setBg(p,opt.lastGrid||'carreaux');else{opt.lastGrid=cb;setBg(p,'blanc');saveOpts();}req(1);scheduleSave();break;}
@@ -3014,7 +3047,7 @@ async function cardAction(a,id){
     await IDB.put('meta',meta);await IDB.put('docs',rec);if(doc.id===id){doc.title=meta.title;updateAcct();}}
   else if(a==='dup'){const nid=uid(),data={...rec.data,id:nid,title:meta.title+' (copie)'};delete data.cloudId;
     await IDB.put('docs',{id:nid,data});await IDB.put('meta',{...meta,id:nid,title:data.title,updated:Date.now()});toast('Tableau dupliqué');}
-  else if(a==='dl'){download(new Blob([JSON.stringify(rec.data)],{type:'application/json'}),fileName(meta.title)+'.tableau');toast('Copie téléchargée');}
+  else if(a==='dl'){if(await openProject(id))openExport();return;}
   else if(a==='del'){if(!confirm('Supprimer définitivement « '+meta.title+' » de cet appareil ?'))return;
     await IDB.del('docs',id);await IDB.del('meta',id);if(doc.id===id){docOpen=false;try{localStorage.removeItem(KEY);}catch(e){}}toast('Tableau supprimé');}
   renderHome();}
@@ -3099,7 +3132,7 @@ const jsCache={};
 function loadJs(src){return jsCache[src]||(jsCache[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{delete jsCache[src];rej(new Error(src));};document.head.appendChild(s);}));}
 const PPTX_LIB='https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js',JSZIP_LIB='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
 const hex6=c=>{c=String(c||'#000').replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');return /^[0-9a-f]{6}$/i.test(c)?c.toUpperCase():'000000';};
-async function exportCanva(onlyBlob){
+async function exportCanva(onlyBlob,pagesSel){
   if(edState)commitText();
   try{
     if(!onlyBlob)toast('Préparation du fichier pour Canva…');
@@ -3108,7 +3141,7 @@ async function exportCanva(onlyBlob){
     await Promise.all(imgs.map(im=>im.complete?0:new Promise(r=>{im.addEventListener('load',r);im.addEventListener('error',r);})));
     const pptx=new PptxGenJS(),SW=13.333,SH=7.5;pptx.defineLayout({name:'JOMATH',width:SW,height:SH});pptx.layout='JOMATH';pptx.title=doc.title||'Jomath';
     const keep=doc.current;
-    for(let pi=0;pi<doc.pages.length;pi++){
+    for(const pi of (pagesSel||doc.pages.map((_,i)=>i))){
       const p=doc.pages[pi];doc.current=pi;DARK=isDark(p);
       let b=contentBounds(p);if(!b){const v=p.view;b={x:-v.ox/v.z,y:-v.oy/v.z,w:W/v.z,h:Hh/v.z};}
       b={x:b.x-30,y:b.y-30,w:b.w+60,h:b.h+60};
@@ -3191,6 +3224,45 @@ function importAny(f){const n=(f.name||'').toLowerCase();
 $('#filePptx').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   if(/\.pptx$/i.test(f.name))importPptx(f);else if(/\.pdf$/i.test(f.name)){if(!docOpen){newProject('pdf-silent').then(()=>importPDF(f));}else importPDF(f);}else importAny(f);});
 stage.addEventListener('drop',e=>{const f=[...e.dataTransfer.files].find(f=>/\.pptx$/i.test(f.name));if(f){e.preventDefault();importPptx(f);}});
+
+/* ---------- Télécharger : PDF, PowerPoint, image, fichier Jomath ---------- */
+const JSPDF_LIB='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+async function preloadImages(list){const imgs=[];for(const p of list)for(const l of p.layers)for(const o of l.objects)if(o.type==='image')imgs.push(getImg(o));
+  await Promise.all(imgs.map(im=>im.complete?0:new Promise(r=>{im.addEventListener('load',r);im.addEventListener('error',r);})));}
+async function makePdf(idx,size){
+  await loadJs(JSPDF_LIB);const {jsPDF}=window.jspdf;let pdf=null;await preloadImages(idx.map(i=>doc.pages[i]));
+  for(const i of idx){const p=doc.pages[i],c=renderPage(p),r=c.width/c.height;
+    let pw,ph;if(size==='a4p'){pw=210;ph=297;}else if(size==='fit'){pw=297;ph=297/r;}else{pw=297;ph=210;}
+    const o=pw>ph?'l':'p';if(!pdf)pdf=new jsPDF({orientation:o,unit:'mm',format:[pw,ph]});else pdf.addPage([pw,ph],o);
+    const m=size==='fit'?0:10,top=size==='fit'?0:14,aw=pw-2*m,ah=ph-top-m;let w=aw,hh=w/r;if(hh>ah){hh=ah;w=hh*r;}
+    if(size!=='fit'){pdf.setFontSize(9);pdf.setTextColor(120);pdf.text((doc.title||'Jomath')+' · '+p.name,m,9);}
+    pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',(pw-w)/2,top+(ah-hh)/2,w,hh,undefined,'FAST');}
+  return pdf.output('blob');}
+async function buildExport(fmt,idx,size){
+  const base=fileName(doc.title);
+  if(fmt==='pdf')return {blob:await makePdf(idx,size),name:base+'.pdf',type:'application/pdf'};
+  if(fmt==='pptx')return {blob:await exportCanva(true,idx),name:base+'.pptx',type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'};
+  if(fmt==='png'){await preloadImages([page()]);const c=renderPage(page());return {blob:await new Promise(r=>c.toBlob(r)),name:base+' – '+page().name.replace(/[\\/:*?"<>|]+/g,'-')+'.png',type:'image/png'};}
+  return {blob:new Blob([ser(doc)],{type:'application/json'}),name:base+'.tableau',type:'application/json'};}
+const dlgExport=$('#dlgExport'),expForm=dlgExport.querySelector('form');
+function expVals(){const fmt=expForm.fmt.value,idx=fmt==='png'?[doc.current]:expForm.pages.value==='cur'?[doc.current]:doc.pages.map((_,i)=>i);return {fmt,idx,size:$('#expSize').value};}
+function syncExport(){const fmt=expForm.fmt.value;$('#expPagesRow').hidden=fmt==='png'||fmt==='tableau'||doc.pages.length<2;$('#expSizeRow').hidden=fmt!=='pdf';
+  $('#expCanva').hidden=!(fmt==='pptx'||fmt==='pdf');}
+function openExport(fmt){if(!docOpen&&!doc.pages)return;if(edState)commitText();closePops();
+  $('#expTitle').textContent=doc.title||'Sans titre';$('#expN').textContent=doc.pages.length;if(fmt)expForm.fmt.value=fmt;
+  try{const t=new File(['x'],'t.pdf',{type:'application/pdf'});$('#expShare').hidden=!(navigator.canShare&&navigator.canShare({files:[t]}));}catch(e){$('#expShare').hidden=true;}
+  syncExport();dlgExport.showModal();}
+expForm.addEventListener('change',syncExport);
+async function runExport(btn,after){const v=expVals(),old=btn.textContent;btn.disabled=true;btn.textContent='Préparation…';
+  try{const r=await buildExport(v.fmt,v.idx,v.size);if(!r.blob)throw new Error('vide');await after(r);}
+  catch(e){if(e&&e.name==='AbortError'){}else toast('Export impossible : vérifie la connexion internet (la première fois) et réessaie');}
+  finally{btn.disabled=false;btn.textContent=old;}}
+$('#expGo').addEventListener('click',e=>runExport(e.currentTarget,async r=>{download(r.blob,r.name);dlgExport.close();toast('« '+r.name+' » téléchargé ✓');}));
+$('#expShare').addEventListener('click',e=>runExport(e.currentTarget,async r=>{const file=new File([r.blob],r.name,{type:r.type});
+  await navigator.share({files:[file],title:doc.title||'Jomath'});dlgExport.close();}));
+$('#expCanvaGo').addEventListener('click',e=>{const w=window.open('about:blank','_blank');
+  runExport(e.currentTarget,async r=>{download(r.blob,r.name);dlgExport.close();
+    if(w)w.location.href='https://www.canva.com/';toast('Fichier téléchargé ✓ Dans Canva : « Importer » puis choisis « '+r.name+' » (ou glisse-le sur Canva)');}).then(()=>{});});
 
 /* ---------- Divers ---------- */
 let toastT;
