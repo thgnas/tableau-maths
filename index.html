@@ -189,32 +189,85 @@ body.focus #toolbar{display:none}
 .ckeys button{height:34px;border:1px solid var(--line);background:#f8fafc;border-radius:7px;cursor:pointer;font:15px "Cambria Math",Georgia,serif}
 .ckeys button.eq{background:var(--accent);color:#fff;border-color:var(--accent)}
 .ckeys button.on{background:var(--accent-soft);color:var(--accent)}
-#home{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;-webkit-user-select:none;user-select:none}
-.hwrap{max-width:1120px;margin:0 auto;padding:18px 16px 60px}
-.hhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-.hlogo{display:flex;align-items:center;gap:10px;font:800 22px system-ui,sans-serif}
-.hlogo img{width:38px;height:38px}
-.hgrow{flex:1}
-.hbtn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:7px 14px;font:600 13px system-ui,sans-serif;cursor:pointer}
-#home h2{font:700 16px system-ui,sans-serif;margin:20px 0 10px}
-.hnewrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-.hcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;cursor:pointer;text-align:left;font:inherit;color:inherit;box-shadow:0 1px 3px rgba(15,23,42,.05)}
-.hcard:hover{border-color:#bfdbfe;box-shadow:0 6px 18px rgba(15,23,42,.08)}
-.hcard b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hthumb{display:grid;place-items:center;height:120px;border-radius:9px;background:#f8fafc;border:1px solid var(--line);overflow:hidden;font:800 24px system-ui,sans-serif;color:#94a3b8}
-.hthumb img{width:100%;height:100%;object-fit:contain;background:#fff}
-.hthumb.blank{background:#fff}
-.hthumb.grid{background-color:#fff;background-image:linear-gradient(#e2e8f0 1px,transparent 1px),linear-gradient(90deg,#e2e8f0 1px,transparent 1px);background-size:14px 14px}
-.hmeta{font-size:12px;color:var(--muted)}
-.hacts{display:flex;flex-wrap:wrap;gap:4px}
-.hacts button{border:1px solid var(--line);background:#f8fafc;border-radius:7px;padding:4px 8px;font:12px system-ui,sans-serif;cursor:pointer;color:var(--text)}
-.hacts .del{color:var(--danger)}
-.hlisthead{display:flex;align-items:center;gap:10px}
-.hlisthead h2{flex:1}
-#homeSearch{height:34px;border:1px solid var(--line);border-radius:999px;padding:0 14px;font:inherit;width:min(260px,50vw)}
-.hempty{color:var(--muted);padding:26px;text-align:center;border:1px dashed var(--line);border-radius:14px;grid-column:1/-1}
-.hfoot{margin-top:26px;text-align:center}
+#home{position:fixed;inset:0;z-index:50;background:#f6f7fb;overflow:auto;-webkit-user-select:none;user-select:none;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:#0f172a}
+#home svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.htop{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:16px;padding:12px max(20px,calc((100% - 1180px)/2));background:rgba(255,255,255,.86);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid #e8ebf2}
+.hbrand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
+.hbrand img{width:32px;height:32px;border-radius:8px}
+.hsearch{flex:1;max-width:460px;margin:0 auto;display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:12px;background:#f1f3f8;border:1px solid transparent;color:#64748b;transition:.15s}
+.hsearch:focus-within{background:#fff;border-color:#c7d2fe;box-shadow:0 0 0 4px rgba(37,99,235,.10)}
+.hsearch svg{width:18px;height:18px;flex:none}
+.hsearch input{flex:1;border:0;background:none;outline:none;font:inherit;font-size:14px;color:#0f172a;min-width:0}
+.hright{display:flex;align-items:center;gap:10px}
+.hbadge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#15803d;background:#ecfdf3;border:1px solid #bbf7d0;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.hbadge.off{color:#b45309;background:#fffbeb;border-color:#fde68a}
+.hbtn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:10px;border:0;background:#2563eb;color:#fff;font:600 13.5px inherit;font-family:inherit;cursor:pointer;box-shadow:0 1px 2px rgba(37,99,235,.3);transition:.15s}
+.hbtn:hover{background:#1d4ed8}
+.hbtn svg{width:17px;height:17px}
+.hmain{max-width:1180px;margin:0 auto;padding:34px 20px 48px}
+.hhero{margin-bottom:24px}
+.hdate{margin:0 0 6px;font-size:13px;font-weight:600;color:#64748b}
+.hdate::first-letter{text-transform:uppercase}
+#homeHello{margin:0;font-size:30px;line-height:1.15;font-weight:750;letter-spacing:-.02em}
+.hsub{margin:6px 0 0;font-size:15px;color:#64748b}
+.htpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:14px;margin-bottom:38px}
+.tpl{display:flex;flex-direction:column;gap:0;padding:0;border:1px solid #e6e9f0;border-radius:16px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit;overflow:hidden;transition:transform .15s,box-shadow .15s,border-color .15s}
+.tpl:hover{transform:translateY(-2px);border-color:#c7d2fe;box-shadow:0 10px 28px -10px rgba(30,41,59,.22)}
+.tpl:focus-visible,.hcard:focus-within{outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.28)}
+.tplart{display:block;height:104px;padding:6px 0}
+#home .tplart svg{width:100%;height:100%;stroke:none;fill:none}
+.t-board{background:linear-gradient(135deg,#eef2ff,#e0e7ff)}
+.t-geo{background:linear-gradient(135deg,#eff6ff,#dbeafe)}
+.t-fn{background:linear-gradient(135deg,#fef2f2,#fee2e2)}
+.t-exo{background:linear-gradient(135deg,#f0fdf4,#dcfce7)}
+.t-pdf{background:linear-gradient(135deg,#fff7ed,#ffedd5)}
+.t-file{background:linear-gradient(135deg,#f8fafc,#e2e8f0)}
+.tpltxt{display:flex;flex-direction:column;gap:2px;padding:12px 14px 14px}
+.tpltxt b{font-size:14.5px;font-weight:650}
+.tpltxt small{font-size:12.5px;color:#64748b;line-height:1.35}
+.hsec{margin-bottom:34px}
+.hsechead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.hsechead h2{flex:1;margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.hcount{font-size:12px;font-weight:700;color:#475569;background:#e9edf5;border-radius:999px;padding:2px 8px}
+.hseg{display:inline-flex;padding:3px;background:#eceff5;border-radius:10px}
+.hseg button{border:0;background:none;height:30px;min-width:34px;padding:0 10px;border-radius:8px;font:600 12.5px inherit;font-family:inherit;color:#475569;cursor:pointer;display:grid;place-items:center}
+.hseg button svg{width:17px;height:17px}
+.hseg button.on{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.hcard{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid #e6e9f0;border-radius:16px;overflow:hidden;transition:transform .15s,box-shadow .15s,border-color .15s}
+.hcard:hover{transform:translateY(-2px);border-color:#d7ddea;box-shadow:0 12px 30px -12px rgba(30,41,59,.25)}
+.hthumb{display:block;width:100%;height:158px;overflow:hidden;border:0;border-bottom:1px solid #eef0f5;padding:10px;background:#fbfcfe;cursor:pointer}
+.hthumb img{width:100%;height:100%;object-fit:contain;display:block}
+.hthumb .ph{display:grid;place-items:center;width:100%;height:100%;color:#cbd5e1}
+.hthumb .ph svg{width:44px;height:44px}
+.hinfo{padding:12px 46px 14px 14px;cursor:pointer;min-width:0}
+.htitle{font-size:14.5px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hmeta{margin-top:3px;font-size:12.5px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hmore{position:absolute;right:8px;bottom:10px;width:32px;height:32px;border:0;border-radius:9px;background:transparent;color:#64748b;cursor:pointer;display:grid;place-items:center;opacity:.0;transition:.15s}
+.hmore svg{width:20px;height:20px}
+.hcard:hover .hmore,.hmore:focus-visible,.hmore.on{opacity:1}
+.hmore:hover,.hmore.on{background:#f1f3f8;color:#0f172a}
+@media (hover:none){.hmore{opacity:1}}
+.hgrid.list{grid-template-columns:1fr;gap:8px}
+.hgrid.list .hcard{flex-direction:row;align-items:center;border-radius:12px}
+.hgrid.list .hcard:hover{transform:none}
+.hgrid.list .hthumb{width:120px;height:75px;flex:none;padding:4px;border-bottom:0;border-right:1px solid #eef0f5}
+.hgrid.list .hinfo{flex:1;padding:10px 56px 10px 16px}
+.hgrid.list .hmore{top:50%;bottom:auto;transform:translateY(-50%);opacity:1}
+.hempty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:46px 20px;text-align:center;border:1.5px dashed #d7ddea;border-radius:18px;background:#fff;color:#64748b}
+.hempty svg{width:64px;height:64px;color:#c7d2fe}
+.hempty b{color:#0f172a;font-size:15.5px}
+.hmenu{position:fixed;z-index:60;min-width:210px;padding:6px;background:#fff;border:1px solid #e6e9f0;border-radius:12px;box-shadow:0 18px 40px -12px rgba(15,23,42,.3)}
+.hmenu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 10px;border-radius:8px;font:500 13.5px inherit;font-family:inherit;color:#0f172a;cursor:pointer;text-align:left}
+.hmenu button svg{width:17px;height:17px;color:#64748b}
+.hmenu button:hover{background:#f1f3f8}
+.hmenu .danger,.hmenu .danger svg{color:#dc2626}
+.hmenu hr{border:0;border-top:1px solid #eef0f5;margin:5px 2px}
+.hfoot{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;padding-top:22px;border-top:1px solid #e8ebf2;font-size:12.5px;color:#64748b}
+.hfoot span{display:inline-flex;align-items:center;gap:7px}
+.hfoot svg{width:16px;height:16px}
+#home .acct{height:36px;border-radius:10px;margin:0}
+@media (max-width:720px){.hbrand span{display:none}.htop{gap:10px;padding:10px 14px}.hmain{padding:22px 14px 40px}#homeHello{font-size:24px}.htpls{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:14px;gap:10px;margin:0 -14px 30px;padding:2px 14px 8px;scrollbar-width:none}.htpls::-webkit-scrollbar{display:none}.tpl{flex:0 0 150px;scroll-snap-align:start}.tplart{height:80px}.hsechead{flex-wrap:wrap}.hsechead h2{flex:1 1 100%}.hgrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.hbtn{padding:0 10px}.hbtn{font-size:0}.hbtn svg{margin:0}.hbadge{display:none}}
 .rtab.home{color:var(--text)}
 @media (max-width:1180px){.btn.rb span{display:none}.btn.rb{min-width:34px;height:38px}}
 @media (max-width:700px){#symbols{max-width:calc(100vw - 20px);top:auto;bottom:110px}#pagesBar{max-width:calc(100vw - 160px)}}
@@ -443,26 +496,93 @@ body.focus #toolbar{display:none}
 </div>
 
 <div id="home" hidden>
- <div class="hwrap">
-  <header class="hhead">
-    <div class="hlogo"><img src="icon.svg" alt="">Tableau Maths</div><div class="hgrow"></div>
-    <span id="offState" class="muted"></span>
-    <button id="installBtn" class="hbtn" hidden>⬇ Installer l’appli</button>
-    <button id="homeAcct" class="acct">Se connecter</button>
-  </header>
-  <h2>Nouveau</h2>
-  <div class="hnewrow">
-    <button class="hcard new" data-new="board"><span class="hthumb blank">✎</span><b>Tableau blanc</b><span class="hmeta">Fond blanc, stylo prêt</span></button>
-    <button class="hcard new" data-new="geo"><span class="hthumb grid"></span><b>Géométrie</b><span class="hmeta">Quadrillage, figures dynamiques</span></button>
-    <button class="hcard new" data-new="pdf"><span class="hthumb">PDF</span><b>Depuis un PDF</b><span class="hmeta">Annoter une fiche d’exercices</span></button>
-    <button class="hcard new" data-new="file"><span class="hthumb">⇪</span><b>Ouvrir un fichier</b><span class="hmeta">Un tableau .tableau téléchargé</span></button>
+ <header class="htop">
+  <div class="hbrand"><img src="icon.svg" alt=""><span>Tableau Maths</span></div>
+  <label class="hsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="homeSearch" placeholder="Rechercher un tableau" autocomplete="off"></label>
+  <div class="hright">
+   <span id="offState" class="hbadge" hidden></span>
+   <button id="installBtn" class="hbtn" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Installer l’appli</button>
+   <button id="homeAcct" class="acct">Se connecter</button>
   </div>
-  <div class="hlisthead"><h2>Mes tableaux</h2><input id="homeSearch" placeholder="Rechercher…" autocomplete="off"></div>
-  <div id="homeList" class="hgrid"></div>
-  <div id="homeCloud" hidden><h2>Dans mon compte (en ligne)</h2><div id="homeCloudList" class="hgrid"></div></div>
-  <p class="muted hfoot">Tes tableaux sont enregistrés automatiquement sur cet appareil. « Télécharger » en garde une copie (fichier .tableau) que tu peux rouvrir partout, même sans internet.</p>
+ </header>
+ <main class="hmain">
+  <section class="hhero">
+   <p class="hdate" id="homeDate"></p>
+   <h1 id="homeHello">Bonjour</h1>
+   <p class="hsub">Que veux-tu préparer aujourd’hui ?</p>
+  </section>
+
+  <section class="htpls hnewrow" aria-label="Créer un tableau">
+   <button class="tpl" data-new="board"><span class="tplart t-board"><svg viewBox="0 0 160 96">
+     <rect x="14" y="10" width="132" height="76" rx="6" fill="#fff"/>
+     <path d="M30 60c10-26 22-26 28-6s18 22 30-8" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+     <path d="M98 34h28M98 46h20" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+     <path d="M96 64l8 8 16-18" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+     <span class="tpltxt"><b>Tableau blanc</b><small>Page blanche, stylo prêt</small></span></button>
+   <button class="tpl" data-new="geo"><span class="tplart t-geo"><svg viewBox="0 0 160 96">
+     <defs><pattern id="hg" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#c7d2fe" stroke-width="1"/></pattern></defs>
+     <rect x="14" y="10" width="132" height="76" rx="6" fill="#fff"/><rect x="14" y="10" width="132" height="76" rx="6" fill="url(#hg)"/>
+     <path d="M44 72L80 22l38 50z" fill="rgba(37,99,235,.12)" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+     <circle cx="80" cy="56" r="16" fill="none" stroke="#7c3aed" stroke-width="2.5"/>
+     <g stroke="#1e293b" stroke-width="2.5"><path d="M40 68l8 8M48 68l-8 8M76 18l8 8M84 18l-8 8M114 68l8 8M122 68l-8 8"/></g></svg></span>
+     <span class="tpltxt"><b>Géométrie</b><small>Quadrillage, figures dynamiques</small></span></button>
+   <button class="tpl" data-new="fn"><span class="tplart t-fn"><svg viewBox="0 0 160 96">
+     <rect x="14" y="10" width="132" height="76" rx="6" fill="#fff"/>
+     <path d="M24 66h112M80 18v62" stroke="#334155" stroke-width="2"/><path d="M132 62l5 4-5 4M76 22l4-5 4 5" fill="none" stroke="#334155" stroke-width="2"/>
+     <path d="M40 24c14 50 26 50 40 42s26-30 44-44" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>
+     <path d="M30 78L130 26" stroke="#2563eb" stroke-width="3" stroke-linecap="round" opacity=".85"/></svg></span>
+     <span class="tpltxt"><b>Fonctions</b><small>Repère et courbes</small></span></button>
+   <button class="tpl" data-new="exo"><span class="tplart t-exo"><svg viewBox="0 0 160 96">
+     <rect x="30" y="16" width="100" height="70" rx="6" fill="#fff" transform="rotate(-4 80 50)"/>
+     <rect x="30" y="12" width="100" height="72" rx="6" fill="#fff" stroke="#e2e8f0"/>
+     <rect x="40" y="22" width="44" height="9" rx="3" fill="#2563eb"/>
+     <path d="M40 42h76M40 52h60M40 62h68" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+     <path d="M96 66l7 7 16-18" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+     <span class="tpltxt"><b>Exercice + correction</b><small>Énoncé verrouillable, correction à part</small></span></button>
+   <button class="tpl" data-new="pdf"><span class="tplart t-pdf"><svg viewBox="0 0 160 96">
+     <path d="M54 10h40l18 18v58H54z" fill="#fff" stroke="#e2e8f0" stroke-width="2"/><path d="M94 10v18h18" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="2"/>
+     <path d="M64 44h38M64 54h30M64 64h34" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+     <rect x="40" y="58" width="40" height="20" rx="4" fill="#dc2626"/><text x="60" y="72.5" font-family="system-ui,sans-serif" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">PDF</text>
+     <path d="M100 74c6-6 12-10 20-12" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/></svg></span>
+     <span class="tpltxt"><b>Depuis un PDF</b><small>Annoter une fiche d’exercices</small></span></button>
+   <button class="tpl" data-new="file"><span class="tplart t-file"><svg viewBox="0 0 160 96">
+     <path d="M34 26a6 6 0 016-6h22l8 8h50a6 6 0 016 6v42a6 6 0 01-6 6H40a6 6 0 01-6-6z" fill="#fff" stroke="#e2e8f0" stroke-width="2"/>
+     <path d="M80 70V42M68 54l12-12 12 12" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+     <span class="tpltxt"><b>Ouvrir un fichier</b><small>Un tableau .tableau enregistré</small></span></button>
+  </section>
+
+  <section class="hsec">
+   <div class="hsechead">
+    <h2>Mes tableaux <span id="homeCount" class="hcount"></span></h2>
+    <div class="hseg" id="homeSort"><button data-sort="recent">Récents</button><button data-sort="name">Nom</button></div>
+    <div class="hseg" id="homeView">
+     <button data-view="grid" title="Grille"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button>
+     <button data-view="list" title="Liste"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="5" cy="6" r="1" fill="currentColor"/><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="5" cy="18" r="1" fill="currentColor"/></svg></button>
+    </div>
+   </div>
+   <div id="homeList" class="hgrid"></div>
+  </section>
+
+  <section class="hsec" id="homeCloud" hidden>
+   <div class="hsechead"><h2>Dans mon compte</h2></div>
+   <div id="homeCloudList" class="hgrid"></div>
+  </section>
+
+  <footer class="hfoot">
+   <span><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>Enregistrement automatique sur cet appareil</span>
+   <span><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>« Télécharger » garde une copie à rouvrir partout</span>
+  </footer>
+ </main>
+ <div id="cardMenu" class="hmenu" hidden>
+  <button data-m2="open"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Ouvrir</button>
+  <button data-m2="ren"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.8L16 4.4l3.6 3.6L8.8 18.8z"/></svg>Renommer</button>
+  <button data-m2="dup"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg>Dupliquer</button>
+  <button data-m2="dl"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Télécharger (.tableau)</button>
+  <hr>
+  <button data-m2="del" class="danger"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Supprimer</button>
  </div>
 </div>
+
 <div id="menu" class="card pop" hidden>
   <button data-m="home">⌂ Accueil – mes tableaux</button>
   <button data-m="png">Exporter la page en image (PNG)</button>
@@ -2732,38 +2852,55 @@ async function migrateLocal(){
 /* ---------- Accueil ---------- */
 const relDate=t=>{const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   if(d.toDateString()===n.toDateString())return 'aujourd’hui à '+hm;const y=new Date(n);y.setDate(n.getDate()-1);if(d.toDateString()===y.toDateString())return 'hier à '+hm;
-  return d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'});};
-async function showHome(){if(edState)commitText();if(docOpen)await saveNow(true);closePops();$('#home').hidden=false;renderHome();}
-function hideHome(){$('#home').hidden=true;resize();}
+  return 'le '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'});};
+const HSVG={more:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>',
+  doc:'<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>',
+  cloud:'<svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 00.6-8 6 6 0 00-11.5 1.5A3.3 3.3 0 007 18z"/></svg>',
+  empty:'<svg viewBox="0 0 64 64"><rect x="8" y="12" width="48" height="36" rx="5"/><path d="M16 38c5-12 10-12 13-3s9 10 14-6"/><path d="M24 54h16"/></svg>'};
+async function showHome(){if(edState)commitText();if(docOpen)await saveNow(true);closePops();$('#home').hidden=false;
+  const hr=new Date().getHours();$('#homeHello').textContent=hr>=18||hr<5?'Bonsoir':'Bonjour';
+  $('#homeDate').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  renderHome();}
+function hideHome(){$('#home').hidden=true;hideCardMenu();resize();}
+function syncHomeCtl(){document.querySelectorAll('#homeSort [data-sort]').forEach(b=>b.classList.toggle('on',b.dataset.sort===(opt.homeSort||'recent')));
+  document.querySelectorAll('#homeView [data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===(opt.homeView||'grid')));
+  $('#homeList').classList.toggle('list',opt.homeView==='list');$('#homeCloudList').classList.toggle('list',opt.homeView==='list');}
 async function renderHome(){
-  let metas=[];try{metas=await IDB.all('meta');}catch(e){}
-  const q=$('#homeSearch').value.trim().toLowerCase();
-  metas=metas.filter(m=>!q||(m.title||'').toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
-  $('#homeList').innerHTML=metas.length?metas.map(m=>`<div class="hcard" data-id="${esc(m.id)}">
-      <span class="hthumb" data-h="open">${m.thumb?`<img src="${m.thumb}" alt="">`:'✎'}</span>
-      <b data-h="open">${esc(m.title||'Sans titre')}</b><span class="hmeta">${m.pages||1} page${(m.pages||1)>1?'s':''} · modifié ${relDate(m.updated)}</span>
-      <div class="hacts"><button data-h="open">Ouvrir</button><button data-h="ren">Renommer</button><button data-h="dup">Dupliquer</button><button data-h="dl">Télécharger</button><button data-h="del" class="del">Supprimer</button></div></div>`).join('')
-    :`<div class="hempty">${q?'Aucun tableau ne correspond à « '+esc(q)+' »':'Pas encore de tableau : choisis « Tableau blanc » ou « Géométrie » ci-dessus pour commencer.'}</div>`;
+  syncHomeCtl();let metas=[];try{metas=await IDB.all('meta');}catch(e){}
+  const q=$('#homeSearch').value.trim().toLowerCase(),total=metas.length;
+  metas=metas.filter(m=>!q||(m.title||'').toLowerCase().includes(q));
+  metas.sort(opt.homeSort==='name'?(a,b)=>(a.title||'').localeCompare(b.title||'','fr',{sensitivity:'base'}):(a,b)=>b.updated-a.updated);
+  $('#homeCount').textContent=total||'';
+  $('#homeList').innerHTML=metas.length?metas.map(m=>`<article class="hcard" data-id="${esc(m.id)}">
+      <button class="hthumb" data-h="open" aria-label="Ouvrir ${esc(m.title||'Sans titre')}">${m.thumb?`<img src="${m.thumb}" alt="" loading="lazy">`:`<span class="ph">${HSVG.doc}</span>`}</button>
+      <div class="hinfo" data-h="open"><div class="htitle">${esc(m.title||'Sans titre')}</div><div class="hmeta">Modifié ${relDate(m.updated)} · ${m.pages||1} page${(m.pages||1)>1?'s':''}</div></div>
+      <button class="hmore" data-h="menu" aria-label="Plus d’actions" title="Plus d’actions">${HSVG.more}</button></article>`).join('')
+    :q?`<div class="hempty">${HSVG.empty}<b>Aucun résultat</b><span>Aucun tableau ne contient « ${esc(q)} ».</span></div>`
+     :`<div class="hempty">${HSVG.empty}<b>Aucun tableau pour l’instant</b><span>Choisis un modèle ci-dessus pour commencer : il s’enregistre tout seul.</span><button class="hbtn" data-new="board">Créer un tableau blanc</button></div>`;
   renderHomeCloud();
 }
 async function renderHomeCloud(){const box=$('#homeCloud');if(!sb||!user){box.hidden=true;return;}
   const {data,error}=await sb.from('boards').select('id,title,updated_at').order('updated_at',{ascending:false});
   if(error||!data){box.hidden=true;return;}box.hidden=false;
-  $('#homeCloudList').innerHTML=data.length?data.map(b=>`<div class="hcard" data-cloud="${esc(b.id)}"><span class="hthumb" data-c="open">☁</span><b data-c="open">${esc(b.title||'Sans titre')}</b>
-    <span class="hmeta">modifié ${relDate(Date.parse(b.updated_at))}</span><div class="hacts"><button data-c="open">Ouvrir</button></div></div>`).join('')
-    :'<div class="hempty">Rien dans ton compte pour l’instant.</div>';}
+  $('#homeCloudList').innerHTML=data.length?data.map(b=>`<article class="hcard" data-cloud="${esc(b.id)}"><button class="hthumb" data-c="open"><span class="ph">${HSVG.cloud}</span></button>
+    <div class="hinfo" data-c="open"><div class="htitle">${esc(b.title||'Sans titre')}</div><div class="hmeta">En ligne · modifié ${relDate(Date.parse(b.updated_at))}</div></div></article>`).join('')
+    :`<div class="hempty">${HSVG.cloud}<b>Rien dans ton compte</b><span>Tes tableaux s’y ajoutent quand tu es connecté.</span></div>`;}
 async function openProject(id){let rec=null;try{rec=await IDB.get('docs',id);}catch(e){}
   if(!rec||!rec.data||!Array.isArray(rec.data.pages))return false;
   if(docOpen&&doc.id!==id)await saveNow(true);
   loadDoc(rec.data);hideHome();setTab(opt.tab||'board');return true;}
 async function newProject(kind){
-  const def=kind==='geo'?'Géométrie':kind==='pdf'?'Fiche annotée':'Cours du '+new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
-  const t=kind==='file'?null:prompt('Nom du nouveau tableau :',def);if(kind!=='file'&&t===null)return;
   if(kind==='file'){$('#fileOpen').click();return;}
+  const day=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+  const def={geo:'Géométrie',fn:'Fonctions',exo:'Exercice du '+day,pdf:'Fiche annotée'}[kind]||'Cours du '+day;
+  const t=prompt('Nom du nouveau tableau :',def);if(t===null)return;
   if(docOpen)await saveNow(true);
   const d={id:uid(),title:(t.trim()||def).slice(0,80),pages:[newPage(1)],current:0};
+  if(kind==='exo'){const p=d.pages[0],e=newLayer('Énoncé'),c=newLayer('Correction');p.layers=[e,c];p.active=e.id;}
   loadDoc(d);doc._fresh=true;hideHome();
-  if(kind==='geo'){setTab('geo');setTool('select');}else{setTab('board');setTool('pen');}
+  if(kind==='geo'||kind==='fn'){setTab(kind);setTool('select');}else{setTab('board');setTool('pen');}
+  if(kind==='fn'){const r=newRepere(toW({x:W/2,y:Hh/2}));layer().objects.push(r);changed();openFnDialog();}
+  if(kind==='exo'){opt.layersOpen=true;syncUI();toast('Écris l’énoncé, verrouille-le 🔒, puis passe sur le calque « Correction »');}
   if(kind==='pdf')$('#filePdf').click();
   saveNow(true);
 }
@@ -2772,22 +2909,34 @@ async function importProjectFile(f){
   if(docOpen)await saveNow(true);
   d.id=uid();d.title=(d.title&&d.title!=='Sans titre'?d.title:f.name.replace(/\.(tableau|json)$/i,'')).slice(0,80);delete d.cloudId;delete d.owner;
   loadDoc(d);hideHome();saveNow(true);toast('« '+d.title+' » ouvert ✓ Il est maintenant dans « Mes tableaux »');}
-$('#homeBtn').addEventListener('click',showHome);
-$('#homeSearch').addEventListener('input',renderHome);
-$('#homeAcct').addEventListener('click',()=>$('#acctBtn').click());
-document.querySelector('#home .hnewrow').addEventListener('click',e=>{const b=e.target.closest('[data-new]');if(b)newProject(b.dataset.new);});
-$('#homeList').addEventListener('click',async e=>{
-  const b=e.target.closest('[data-h]');if(!b)return;const id=b.closest('.hcard').dataset.id,a=b.dataset.h;
+let menuFor=null;
+function hideCardMenu(){$('#cardMenu').hidden=true;document.querySelectorAll('.hmore.on').forEach(b=>b.classList.remove('on'));menuFor=null;}
+function showCardMenu(btn,id){const m=$('#cardMenu');if(menuFor===id&&!m.hidden){hideCardMenu();return;}hideCardMenu();menuFor=id;btn.classList.add('on');m.hidden=false;
+  const r=btn.getBoundingClientRect(),w=m.offsetWidth,hh=m.offsetHeight;
+  m.style.left=clamp(r.right-w,8,innerWidth-w-8)+'px';m.style.top=(r.bottom+6+hh>innerHeight?r.top-hh-6:r.bottom+6)+'px';}
+async function cardAction(a,id){
   if(a==='open'){if(!(await openProject(id)))toast('Impossible d’ouvrir ce tableau');return;}
   const meta=await IDB.get('meta',id),rec=await IDB.get('docs',id);if(!meta||!rec)return;
   if(a==='ren'){const t=prompt('Nom du tableau :',meta.title);if(!t||!t.trim())return;meta.title=rec.data.title=t.trim().slice(0,80);
     await IDB.put('meta',meta);await IDB.put('docs',rec);if(doc.id===id){doc.title=meta.title;updateAcct();}}
   else if(a==='dup'){const nid=uid(),data={...rec.data,id:nid,title:meta.title+' (copie)'};delete data.cloudId;
-    await IDB.put('docs',{id:nid,data});await IDB.put('meta',{...meta,id:nid,title:data.title,updated:Date.now()});}
-  else if(a==='dl'){download(new Blob([JSON.stringify(rec.data)],{type:'application/json'}),fileName(meta.title)+'.tableau');}
+    await IDB.put('docs',{id:nid,data});await IDB.put('meta',{...meta,id:nid,title:data.title,updated:Date.now()});toast('Tableau dupliqué');}
+  else if(a==='dl'){download(new Blob([JSON.stringify(rec.data)],{type:'application/json'}),fileName(meta.title)+'.tableau');toast('Copie téléchargée');}
   else if(a==='del'){if(!confirm('Supprimer définitivement « '+meta.title+' » de cet appareil ?'))return;
-    await IDB.del('docs',id);await IDB.del('meta',id);if(doc.id===id){docOpen=false;try{localStorage.removeItem(KEY);}catch(e){}}}
-  renderHome();});
+    await IDB.del('docs',id);await IDB.del('meta',id);if(doc.id===id){docOpen=false;try{localStorage.removeItem(KEY);}catch(e){}}toast('Tableau supprimé');}
+  renderHome();}
+$('#homeBtn').addEventListener('click',showHome);
+$('#homeSearch').addEventListener('input',renderHome);
+$('#homeAcct').addEventListener('click',()=>$('#acctBtn').click());
+$('#home').addEventListener('click',e=>{const b=e.target.closest('[data-new]');if(b)newProject(b.dataset.new);});
+$('#homeSort').addEventListener('click',e=>{const b=e.target.closest('[data-sort]');if(!b)return;opt.homeSort=b.dataset.sort;saveOpts();renderHome();});
+$('#homeView').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;opt.homeView=b.dataset.view;saveOpts();syncHomeCtl();});
+$('#homeList').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const id=b.closest('.hcard').dataset.id;
+  if(b.dataset.h==='menu'){e.stopPropagation();showCardMenu(b,id);}else cardAction('open',id);});
+$('#homeList').addEventListener('contextmenu',e=>{const c=e.target.closest('.hcard');if(!c)return;e.preventDefault();showCardMenu(c.querySelector('.hmore'),c.dataset.id);});
+$('#cardMenu').addEventListener('click',e=>{const b=e.target.closest('[data-m2]');if(!b||!menuFor)return;const id=menuFor;hideCardMenu();cardAction(b.dataset.m2,id);});
+document.addEventListener('pointerdown',e=>{if(!$('#cardMenu').hidden&&!e.target.closest('#cardMenu,.hmore'))hideCardMenu();});
+$('#home').addEventListener('scroll',hideCardMenu);
 $('#homeCloudList').addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b||!sb)return;const id=b.closest('.hcard').dataset.cloud;
   const {data,error}=await sb.from('boards').select('data,title').eq('id',id).single();if(error||!data||!data.data){toast('Impossible d’ouvrir ce tableau');return;}
   if(docOpen)await saveNow(true);const d=data.data;d.cloudId=id;d.title=data.title;if(!d.id)d.id=uid();loadDoc(d);hideHome();});
@@ -2801,8 +2950,8 @@ if(isIOS&&!standalone&&location.protocol.startsWith('http'))$('#installBtn').hid
 $('#installBtn').addEventListener('click',async()=>{
   if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('#installBtn').hidden=true;return;}
   if(isIOS)toast('Sur iPad / iPhone : touche le bouton Partager ⬆ puis « Sur l’écran d’accueil »');});
-function updateOff(){const s=$('#offState');if(!navigator.onLine)s.textContent='Hors ligne : tes tableaux restent accessibles';
-  else s.textContent=navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ Fonctionne aussi hors ligne':'';}
+function updateOff(){const s=$('#offState'),off=!navigator.onLine,ready=navigator.serviceWorker&&navigator.serviceWorker.controller;
+  s.textContent=off?'Hors ligne · tes tableaux restent accessibles':ready?'✓ Disponible hors ligne':'';s.classList.toggle('off',off);s.hidden=!off&&!ready;}
 addEventListener('online',updateOff);addEventListener('offline',updateOff);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))
   navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(updateOff).catch(()=>{});
