@@ -37,12 +37,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #stage{position:relative;flex:1;overflow:hidden;touch-action:none;background:#fff}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 18px rgba(15,23,42,.10)}
-#layers{position:absolute;top:10px;right:10px;width:min(250px,calc(100vw - 32px));padding:8px;z-index:5}
+#layers{position:absolute;top:10px;right:10px;width:min(300px,calc(100vw - 32px));padding:8px;z-index:5}
 .lh{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 6px}
 .lrow{display:flex;align-items:center;gap:1px;padding:3px;border-radius:8px;cursor:pointer;border:1px solid transparent}
 .lrow:hover{background:#f8fafc}
 .lrow.on{background:var(--accent-soft);border-color:#bfdbfe}
-.lrow .lname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+.lrow .lname{flex:1;min-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px;font-weight:500}
+.lrow .btn.sm{width:25px;height:26px}
+.lrow .btn.sm svg{width:15px;height:15px}
 .lrow .cnt{font-size:11px;color:var(--muted);padding:0 4px}
 .lrow .off{color:#94a3b8}
 .lf{border-top:1px solid var(--line);margin-top:6px;padding:8px 4px 2px;display:flex;flex-direction:column;gap:6px}
@@ -84,7 +86,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .tile{border:1px solid var(--line);border-radius:9px;background:#fff;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font:12px system-ui,sans-serif;color:var(--text)}
 .tile canvas{width:100%;height:44px;border-radius:5px;display:block}
 .tile.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
-#timer{position:absolute;top:10px;left:10px;z-index:7;padding:8px 10px;touch-action:none}
+#timer{position:absolute;top:10px;left:68px;z-index:7;padding:8px 10px;touch-action:none}
 #tdisp{font:700 44px/1 ui-monospace,Consolas,monospace;text-align:center;padding:4px 0 8px;cursor:move;font-variant-numeric:tabular-nums}
 .trow{display:flex;gap:4px;justify-content:center;margin-top:4px}
 .trow button{border:1px solid var(--line);background:#f8fafc;border-radius:7px;min-width:34px;height:30px;cursor:pointer;font:600 13px system-ui,sans-serif}
@@ -269,6 +271,14 @@ body.focus #toolbar{display:none}
 #home .acct{height:36px;border-radius:10px;margin:0}
 @media (max-width:720px){.hbrand span{display:none}.htop{gap:10px;padding:10px 14px}.hmain{padding:22px 14px 40px}#homeHello{font-size:24px}.htpls{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:14px;gap:10px;margin:0 -14px 30px;padding:2px 14px 8px;scrollbar-width:none}.htpls::-webkit-scrollbar{display:none}.tpl{flex:0 0 150px;scroll-snap-align:start}.tplart{height:80px}.hsechead{flex-wrap:wrap}.hsechead h2{flex:1 1 100%}.hgrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.hbtn{padding:0 10px}.hbtn{font-size:0}.hbtn svg{margin:0}.hbadge{display:none}}
 .rtab.home{color:var(--text)}
+.slot .bd{position:absolute;right:-5px;top:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--accent);color:#fff;font:700 9.5px/16px system-ui,sans-serif;font-style:normal;box-shadow:0 0 0 2px #fff}
+#welcome ol{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:9px;font-size:14px;line-height:1.45}
+#welcome ol b{color:var(--accent)}
+#welcome .wlinks{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.hguide{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;color:#0f172a;font:600 13.5px inherit;font-family:inherit;text-decoration:none}
+.hguide:hover{border-color:#c7d2fe;background:#f8faff}
+.hguide svg{width:17px;height:17px}
+@media (max-width:720px){.hguide span{display:none}}
 @media (max-width:1180px){.btn.rb span{display:none}.btn.rb{min-width:34px;height:38px}}
 @media (max-width:700px){#symbols{max-width:calc(100vw - 20px);top:auto;bottom:110px}#pagesBar{max-width:calc(100vw - 160px)}}
 </style>
@@ -465,7 +475,7 @@ body.focus #toolbar{display:none}
     <div id="calcOut">0</div><div id="calcKeys" class="ckeys"></div></div>
   <button id="focusExit" class="acct" hidden>Quitter le mode épuré</button>
   <div id="curtain" hidden><button class="cx">Fermer</button><div class="ch">⇕ Tire pour révéler</div></div>
-  <div id="dice" class="card widget" hidden style="top:230px;left:10px"><div class="wh"><span>Dé</span><button data-close title="Fermer">×</button></div><div id="diceFaces">⚀</div>
+  <div id="dice" class="card widget" hidden style="top:230px;left:68px"><div class="wh"><span>Dé</span><button data-close title="Fermer">×</button></div><div id="diceFaces">⚀</div>
     <div class="trow"><button id="diceRoll">Lancer</button><button id="diceN">2 dés</button></div></div>
   <div id="picker" class="card widget" hidden style="top:20px;left:240px"><div class="wh"><span>Tirage au sort</span><button data-close title="Fermer">×</button></div><div id="pickName">—</div>
     <div class="trow"><button id="pickGo">Tirer</button><button id="pickList">Liste…</button><label style="font-size:12px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="pickNoRep" checked>sans remise</label></div></div>
@@ -502,6 +512,7 @@ body.focus #toolbar{display:none}
   <div class="hright">
    <span id="offState" class="hbadge" hidden></span>
    <button id="installBtn" class="hbtn" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Installer l’appli</button>
+   <a class="hguide" href="guide.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M8 7h7"/></svg><span>Guide</span></a>
    <button id="homeAcct" class="acct">Se connecter</button>
   </div>
  </header>
@@ -598,6 +609,7 @@ body.focus #toolbar{display:none}
   <button data-m="full">Plein écran</button>
   <button data-m="settings">Réglages</button>
   <button data-m="help">Raccourcis et astuces</button>
+  <button data-m="guide">📘 Guide complet</button>
 </div>
 <div id="bgPop" class="card pop" hidden>
   <div class="poptitle">Motif <span id="bgFor" style="text-transform:none;letter-spacing:0;font-weight:500"></span></div><div class="tiles" id="bgTiles"></div>
@@ -634,6 +646,19 @@ body.focus #toolbar{display:none}
   <div class="chips" id="texEx"></div>
   <div id="texPrev" class="texprev"></div>
   <menu class="rev"><button value="ok" class="primary">OK</button><button value="cancel">Annuler</button></menu>
+</form></dialog>
+<dialog id="welcome"><form method="dialog">
+  <h3>Bienvenue sur Tableau Maths 👋</h3>
+  <p class="muted" style="margin-top:-6px">Les 5 choses à savoir pour bien démarrer :</p>
+  <ol>
+    <li><b>Écris</b> directement au stylet ou au doigt. La <b>trousse</b> à gauche change de stylo en un geste.</li>
+    <li>Reste appuyé à la fin d’un trait : il devient une <b>forme parfaite</b> (cercle, triangle, segment…).</li>
+    <li><b>Ctrl+Entrée</b> crée un nouveau <b>calque</b> : idéal pour séparer l’énoncé de la correction.</li>
+    <li>Les onglets en haut rangent les outils : <b>Tableau blanc</b>, <b>Géométrie</b>, <b>Fonctions</b>, <b>Classe</b>…</li>
+    <li>Tout est <b>enregistré automatiquement</b>. Le bouton ⌂ Accueil ramène à tous tes tableaux.</li>
+  </ol>
+  <div class="wlinks"><a class="hguide" href="guide.html" target="_blank" rel="noopener">📘 Lire le guide complet</a></div>
+  <menu class="rev"><button value="ok" class="primary">C’est parti !</button></menu>
 </form></dialog>
 <dialog id="dlgForm"><form method="dialog">
   <h3 id="formTitle"></h3>
@@ -683,6 +708,7 @@ body.focus #toolbar{display:none}
 
 <dialog id="dlgHelp"><form method="dialog">
   <h3>Raccourcis et astuces</h3>
+  <p class="muted" style="margin:-6px 0 12px">Tout est expliqué en détail, avec des images, dans le <a href="guide.html" target="_blank" rel="noopener">guide complet ↗</a>.</p>
   <div class="keys">
     <b>V Q H</b><span>Sélection (glisse dans le vide = zone), lasso, main</span>
     <b>P W M E J</b><span>Stylo, stylo → texte, surligneur, gomme, laser</span>
@@ -698,6 +724,9 @@ body.focus #toolbar{display:none}
     <b>Sélection</b><span>◯ Entourer, ▭ Encadrer, Cacher, ✍ Convertir en texte</span>
     <b>Maj</b><span>Segments à 15°, rectangle → carré, ajouter à la sélection</span>
     <b>Espace</b><span>Maintenir pour se déplacer</span>
+    <b>Ctrl+Entrée</b><span>Nouveau calque (on écrit tout de suite dessus)</span>
+    <b>Ctrl+↑ / ↓</b><span>Passer au calque du dessus / du dessous</span>
+    <b>Page ↑ / ↓</b><span>Page précédente / suivante</span>
     <b>Ctrl+Z / Y</b><span>Annuler / rétablir</span>
     <b>Ctrl+A / C / V / D</b><span>Tout sélectionner, copier, coller, dupliquer</span>
     <b>Flèches</b><span>Déplacer la sélection (Maj = ×10)</span>
@@ -1998,6 +2027,9 @@ let clip=null;
 addEventListener('keydown',e=>{
   if(e.target.closest&&e.target.closest('input,textarea,select,dialog'))return;
   const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+  if(mod&&e.key==='Enter'){e.preventDefault();newLayerQuick();return;}
+  if(mod&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();stepLayer(e.key==='ArrowUp'?1:-1);return;}
+  if(!mod&&(e.key==='PageDown'||e.key==='PageUp')){e.preventDefault();stepPage(e.key==='PageDown'?1:-1);return;}
   if(mod&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return;}
   if(mod&&k==='y'){e.preventDefault();redo();return;}
   if(mod&&k==='d'){e.preventDefault();dupSel();return;}
@@ -2057,7 +2089,7 @@ function renderLayers(){
     <button class="btn sm" data-act="up" title="Monter">${svg(ICONS.up)}</button>
     <button class="btn sm" data-act="down" title="Descendre">${svg(ICONS.down)}</button>
     <button class="btn sm" data-act="del" title="Supprimer le calque">${svg(ICONS.trash)}</button></div>`).join('');
-  $('#opac').value=Math.round(act.opacity*100);
+  $('#opac').value=Math.round(act.opacity*100);if(typeof renderDock==='function')renderDock();
 }
 $('#layerList').addEventListener('click',e=>{
   const row=e.target.closest('.lrow');if(!row)return;
@@ -2121,6 +2153,7 @@ async function exportPDF(){
 }
 $('#menu').addEventListener('click',e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;closePops();
   if(m==='home')showHome();
+  else if(m==='guide')window.open('guide.html','_blank','noopener');
   else if(m==='png')exportPNG();
   else if(m==='pdf')exportPDF();
   else if(m==='save')saveFile();
@@ -2669,7 +2702,8 @@ function renderDock(){
     else{const z=Math.max(6,Math.min(22,4+d.s*2.4));inner=`<span class="ink ${d.k}" style="width:${z}px;height:${z}px;background:${d.c};${d.c==='#ffffff'?'box-shadow:0 0 0 1px #94a3b8':''}"></span>`;}
     const name=d.t==='eraser'?'Gomme':d.t==='hl'?'Surligneur':(d.k==='feutre'?'Feutre':'Plume');
     return `<button class="slot ${slotOn(d)?'on':''}" data-slot="${i}" title="${name} – appui long : enregistrer le stylo actuel ici">${inner}</button>`;}).join('')
-    +'<div class="dsep"></div>'+`<button class="slot" data-dk="undo" title="Annuler">${svg(ICONS.undo)}</button><button class="slot" data-dk="redo" title="Rétablir">${svg(ICONS.redo)}</button><button class="slot" data-dk="focus" title="Mode épuré">${svg(ICONS.focus)}</button>`;
+    +'<div class="dsep"></div>'+`<button class="slot" data-dk="undo" title="Annuler">${svg(ICONS.undo)}</button><button class="slot" data-dk="redo" title="Rétablir">${svg(ICONS.redo)}</button><button class="slot" data-dk="focus" title="Mode épuré">${svg(ICONS.focus)}</button>`
+    +'<div class="dsep"></div>'+`<button class="slot" data-dk="newlayer" title="Nouveau calque (Ctrl+Entrée)">${svg(ICONS.plus)}</button><button class="slot" data-dk="layers" title="Calques : ${esc(layer().name)}">${svg(ICONS.layers)}<i class="bd">${page().layers.indexOf(layer())+1}/${page().layers.length}</i></button>`;
 }
 (()=>{const el=$('#dock');let lp=0,long=false;
   el.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-slot]');long=false;if(!b)return;
@@ -2678,7 +2712,7 @@ function renderDock(){
   for(const ev of ['pointerup','pointerleave','pointercancel'])el.addEventListener(ev,()=>clearTimeout(lp));
   el.addEventListener('contextmenu',e=>e.preventDefault());
   el.addEventListener('click',e=>{if(long){long=false;return;}
-    const k=e.target.closest('[data-dk]');if(k){if(k.dataset.dk==='undo')undo();else if(k.dataset.dk==='redo')redo();else toggleFocus();return;}
+    const k=e.target.closest('[data-dk]');if(k){const dk=k.dataset.dk;if(dk==='undo')undo();else if(dk==='redo')redo();else if(dk==='newlayer')newLayerQuick();else if(dk==='layers'){opt.layersOpen=!opt.layersOpen;syncUI();saveOpts();}else toggleFocus();return;}
     const b=e.target.closest('[data-slot]');if(!b)return;const d=dockSlots()[+b.dataset.slot];
     if(d.c)opt.color=d.c;opt.size=d.s;if(d.k)opt.ink=d.k;setTool(d.t);syncUI();saveOpts();});})();
 function toggleFocus(){const on=document.body.classList.toggle('focus');$('#focusExit').hidden=!on;if(on&&opt.showDock===false){opt.showDock=true;renderDock();}resize();}
@@ -2838,6 +2872,7 @@ async function saveIDB(force){
     const old=thumb?null:await IDB.get('meta',doc.id);
     await IDB.put('docs',{id:doc.id,data});
     await IDB.put('meta',{id:doc.id,title:doc.title,updated:Date.now(),pages:doc.pages.length,thumb:thumb||(old&&old.thumb)||null});
+    if(!user){setCloud('✓ Enregistré');clearTimeout(saveIDB.t);saveIDB.t=setTimeout(()=>{if(!user)setCloud('');},2500);}
   }catch(e){if(!saveIDB.warned){saveIDB.warned=true;toast('Enregistrement impossible sur cet appareil : télécharge le tableau (onglet Page)');}}}
 async function migrateLocal(){
   const ls=load();if(!ls)return;
@@ -2861,7 +2896,8 @@ async function showHome(){if(edState)commitText();if(docOpen)await saveNow(true)
   const hr=new Date().getHours();$('#homeHello').textContent=hr>=18||hr<5?'Bonsoir':'Bonjour';
   $('#homeDate').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
   renderHome();}
-function hideHome(){$('#home').hidden=true;hideCardMenu();resize();}
+function hideHome(){$('#home').hidden=true;hideCardMenu();resize();
+  if(!opt.seenWelcome){opt.seenWelcome=true;saveOpts();setTimeout(()=>{if(!document.querySelector('dialog[open]'))$('#welcome').showModal();},350);}}
 function syncHomeCtl(){document.querySelectorAll('#homeSort [data-sort]').forEach(b=>b.classList.toggle('on',b.dataset.sort===(opt.homeSort||'recent')));
   document.querySelectorAll('#homeView [data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===(opt.homeView||'grid')));
   $('#homeList').classList.toggle('list',opt.homeView==='list');$('#homeCloudList').classList.toggle('list',opt.homeView==='list');}
@@ -2898,6 +2934,7 @@ async function newProject(kind){
   const d={id:uid(),title:(t.trim()||def).slice(0,80),pages:[newPage(1)],current:0};
   if(kind==='exo'){const p=d.pages[0],e=newLayer('Énoncé'),c=newLayer('Correction');p.layers=[e,c];p.active=e.id;}
   loadDoc(d);doc._fresh=true;hideHome();
+  {const v=V();v.ox=Math.round(W/2/U)*U;v.oy=Math.round(Hh/2/U)*U;v.z=1;req(3);} // le centre du tableau au milieu de l'écran
   if(kind==='geo'||kind==='fn'){setTab(kind);setTool('select');}else{setTab('board');setTool('pen');}
   if(kind==='fn'){const r=newRepere(toW({x:W/2,y:Hh/2}));layer().objects.push(r);changed();openFnDialog();}
   if(kind==='exo'){opt.layersOpen=true;syncUI();toast('Écris l’énoncé, verrouille-le 🔒, puis passe sur le calque « Correction »');}
@@ -2963,6 +3000,13 @@ async function startApp(){
   const q=new URLSearchParams(location.search).get('doc');if(q&&await openProject(q))return;
   showHome();
 }
+
+/* ---------- Calques et pages au clavier ---------- */
+function newLayerQuick(){if(edState)commitText();const p=page(),i=p.layers.indexOf(layer()),l=newLayer('Calque '+(p.layers.length+1));
+  checkpoint();p.layers.splice(i+1,0,l);p.active=l.id;sels=[];changed();toast('Nouveau calque « '+l.name+' » ✓ Tu écris maintenant dessus (Ctrl+Entrée)');}
+function stepLayer(d){const p=page(),i=p.layers.indexOf(layer()),j=clamp(i+d,0,p.layers.length-1);if(i===j)return;
+  p.active=p.layers[j].id;sels=[];changed();toast('Calque actif : « '+p.layers[j].name+' »'+(p.layers[j].locked?' 🔒':''));}
+function stepPage(d){const j=clamp(doc.current+d,0,doc.pages.length-1);if(j===doc.current)return;if(edState)commitText();doc.current=j;onPageChange();scheduleSave();}
 
 /* ---------- Divers ---------- */
 let toastT;

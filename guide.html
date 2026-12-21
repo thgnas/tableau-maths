@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guide – Tableau Maths</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#2563eb">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--line:#e6e9f0;--text:#0f172a;--muted:#5b6476;--accent:#2563eb;--accent-soft:#eef3ff;--green:#15803d;--amber:#b45309}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+a{color:var(--accent)}
+svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:12px max(20px,calc((100% - 1180px)/2));background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;text-decoration:none;color:var(--text)}
+.brand img{width:32px;height:32px;border-radius:8px}
+.brand small{font-weight:600;color:var(--muted);font-size:14px}
+.grow{flex:1}
+.btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--text);font:600 14px inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+.btn svg{width:17px;height:17px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:240px 1fr;gap:48px}
+nav.toc{position:sticky;top:84px;align-self:start;padding:28px 0;max-height:calc(100vh - 90px);overflow:auto}
+nav.toc p{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+nav.toc a{display:block;padding:6px 10px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:14.5px}
+nav.toc a:hover{background:#eceff6;color:var(--text)}
+main{padding:34px 0 80px;min-width:0}
+.hero{padding:30px;border-radius:20px;background:linear-gradient(135deg,#1d4ed8,#2563eb 45%,#7c3aed);color:#fff;margin-bottom:34px;box-shadow:0 20px 40px -24px rgba(37,99,235,.7)}
+.hero h1{margin:0 0 8px;font-size:34px;line-height:1.15;letter-spacing:-.02em}
+.hero p{margin:0;max-width:640px;opacity:.92;font-size:17px}
+.hero .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.hero .btn{border-color:transparent}
+.hero .btn.ghost{background:rgba(255,255,255,.16);color:#fff}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 30px;margin-bottom:22px}
+section h2{display:flex;align-items:center;gap:12px;margin:0 0 6px;font-size:23px;letter-spacing:-.01em}
+section h2 .n{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:15px;flex:none}
+section>.lead{margin:0 0 16px;color:var(--muted)}
+h3{font-size:17px;margin:22px 0 6px}
+figure{margin:18px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fbfcfe}
+figure img{display:block;width:100%;height:auto}
+figure figcaption{padding:10px 14px;font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);background:#fff}
+figure.small{max-width:420px}
+ul,ol{padding-left:22px;margin:8px 0}
+li{margin:5px 0}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding-left:40px;margin:12px 0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+kbd{display:inline-block;min-width:24px;padding:1px 7px;border:1px solid #cfd6e4;border-bottom-width:2px;border-radius:6px;background:#f8fafc;font:600 13px ui-monospace,Consolas,monospace;color:var(--text);text-align:center}
+.tag{display:inline-block;padding:1px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:600}
+.tip,.warn{display:flex;gap:12px;padding:14px 16px;border-radius:12px;margin:16px 0;font-size:15px}
+.tip{background:#f0fdf4;border:1px solid #bbf7d0}
+.warn{background:#fffbeb;border:1px solid #fde68a}
+.tip b:first-child,.warn b:first-child{flex:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.mini{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fbfcfe}
+.mini>b{display:block;margin-bottom:4px}
+.mini p{margin:0;font-size:14.5px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td:first-child{white-space:nowrap;width:1%}
+details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0;background:#fbfcfe}
+details summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0 2px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 0 40px}
+@media (max-width:900px){.wrap{grid-template-columns:1fr;gap:0}nav.toc{display:none}.grid2{grid-template-columns:1fr}section{padding:22px 18px}.hero{padding:24px}.hero h1{font-size:27px}.brand small{display:none}}
+@media print{
+  .top,nav.toc,.hero .btns,.noprint{display:none!important}
+  body{background:#fff;font-size:12.5pt}
+  .wrap{display:block;padding:0}
+  main{padding:0}
+  .hero{background:none;color:var(--text);box-shadow:none;padding:0 0 10px;border-bottom:2px solid var(--accent);border-radius:0}
+  section{border:0;padding:12px 0;break-inside:auto}
+  section h2{break-after:avoid}
+  figure{break-inside:avoid}
+  a{color:var(--text);text-decoration:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="icon.svg" alt="">Tableau Maths <small>· Guide</small></a>
+  <div class="grow"></div>
+  <button class="btn noprint" onclick="print()"><svg viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 18H5a2 2 0 01-2-2v-5a2 2 0 012-2h14a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></svg>Imprimer / PDF</button>
+  <a class="btn primary" href="./"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Ouvrir l’appli</a>
+</header>
+
+<div class="wrap">
+<nav class="toc">
+  <p>Sommaire</p>
+  <a href="#demarrer">1. Démarrer</a>
+  <a href="#ecrire">2. Écrire au stylet</a>
+  <a href="#calques">3. Les calques</a>
+  <a href="#espaces">4. Tableau blanc et Géométrie</a>
+  <a href="#geometrie">5. Géométrie</a>
+  <a href="#fonctions">6. Fonctions, tableaux, stats</a>
+  <a href="#formules">7. Formules et écriture → texte</a>
+  <a href="#inserer">8. Insérer : PDF, images…</a>
+  <a href="#classe">9. En classe</a>
+  <a href="#enregistrer">10. Enregistrer, exporter, hors ligne</a>
+  <a href="#raccourcis">11. Raccourcis clavier</a>
+  <a href="#faq">12. Questions fréquentes</a>
+</nav>
+
+<main>
+<div class="hero">
+  <h1>Le guide de Tableau Maths</h1>
+  <p>Tout ce qu’il faut savoir pour préparer et faire cours avec le tableau : écrire au stylet, construire des figures qui bougent, tracer des fonctions, gérer les calques et tout retrouver la fois suivante.</p>
+  <div class="btns"><a class="btn" href="./">Ouvrir l’appli</a><button class="btn ghost" onclick="print()">Imprimer ce guide</button></div>
+</div>
+
+<section id="demarrer">
+  <h2><span class="n">1</span>Démarrer</h2>
+  <p class="lead">L’accueil rassemble tous tes tableaux. Rien à installer, rien à enregistrer à la main.</p>
+  <figure><img src="guide/accueil.jpg" alt="Page d’accueil avec les modèles et les tableaux enregistrés" loading="lazy"><figcaption>L’accueil : en haut les modèles pour créer, en dessous « Mes tableaux » avec leur aperçu.</figcaption></figure>
+  <ol class="steps">
+    <li>Ouvre <b>thgnas.github.io/tableau-maths</b> (ou l’appli installée).</li>
+    <li>Choisis un modèle : <b>Tableau blanc</b>, <b>Géométrie</b>, <b>Fonctions</b>, <b>Exercice + correction</b>, <b>Depuis un PDF</b>… et donne-lui un nom.</li>
+    <li>Écris ! Tout est <b>enregistré automatiquement</b> (« ✓ Enregistré » s’affiche en haut à droite).</li>
+    <li>Le bouton <b>⌂ Accueil</b> (en haut à gauche) ramène à tous tes tableaux. Le menu <b>⋯</b> d’une carte permet de renommer, dupliquer, télécharger ou supprimer.</li>
+  </ol>
+  <div class="tip"><b>💡</b><span>Les onglets en haut de l’écran rangent les outils par thème : <span class="tag">Tableau blanc</span> <span class="tag">Géométrie</span> <span class="tag">Fonctions &amp; stats</span> <span class="tag">Insérer</span> <span class="tag">Classe</span> <span class="tag">Page</span>. Les couleurs, l’épaisseur et la trousse restent toujours visibles.</span></div>
+</section>
+
+<section id="ecrire">
+  <h2><span class="n">2</span>Écrire au stylet</h2>
+  <p class="lead">Le trait suit la pression du stylet comme une vraie plume. Au doigt ou à la souris, la vitesse fait varier l’épaisseur.</p>
+  <figure><img src="guide/tableau.jpg" alt="Tableau blanc avec un exercice, une formule, un post-it et la trousse à gauche" loading="lazy"><figcaption>Le tableau blanc : la trousse à gauche, les outils en haut, les calques à droite.</figcaption></figure>
+  <div class="grid2">
+    <div class="mini"><b>La trousse (à gauche)</b><p>6 stylos prêts : noir, bleu, rouge, feutre vert, surligneur, gomme. <b>Appui long</b> sur une case pour y ranger le stylo actuel.</p></div>
+    <div class="mini"><b>Plume ou feutre</b><p>Bouton « Plume » : trait vivant et effilé. « Feutre » : épaisseur régulière.</p></div>
+    <div class="mini"><b>Formes parfaites</b><p>Trace un cercle, un triangle ou un trait à main levée et <b>reste appuyé</b> à la fin : il devient parfait.</p></div>
+    <div class="mini"><b>Gomme et gomme fine</b><p>La gomme efface le trait entier ; la <b>gomme fine</b> n’efface que la partie touchée. Le bout gomme du stylet marche aussi.</p></div>
+    <div class="mini"><b>La main ne gêne pas</b><p>Dès qu’un stylet est détecté, le doigt sert à se déplacer et zoomer. La paume posée sur l’écran est ignorée.</p></div>
+    <div class="mini"><b>Gestes</b><p>Tap à <b>2 doigts</b> = annuler · tap à <b>3 doigts</b> = rétablir · pincer = zoomer.</p></div>
+  </div>
+  <h3>Entourer, encadrer, déplacer</h3>
+  <p>Prends le <b>Lasso</b>, entoure un exercice : une barre apparaît avec <b>◯ Entourer</b>, <b>▭ Encadrer</b>, <b>Cacher</b>, <b>Dupliquer</b>… Tu peux aussi le faire glisser ailleurs.</p>
+  <h3>Mode épuré</h3>
+  <p>Onglet <b>Page → Mode épuré</b> (ou le bouton ⛶ de la trousse) : la barre d’outils disparaît, il reste toute la surface pour écrire.</p>
+</section>
+
+<section id="calques">
+  <h2><span class="n">3</span>Les calques</h2>
+  <p class="lead">Les calques sont des feuilles transparentes posées les unes sur les autres. Idéal pour séparer l’énoncé de la correction.</p>
+  <figure class="small"><img src="guide/calques.jpg" alt="Panneau des calques : Remarques, Correction, Énoncé verrouillé" loading="lazy"><figcaption>Trois calques : l’énoncé est verrouillé 🔒, on écrit sur les autres.</figcaption></figure>
+  <table>
+    <tr><th>Action</th><th>Comment</th></tr>
+    <tr><td><b>Créer un calque</b></td><td><kbd>Ctrl</kbd> + <kbd>Entrée</kbd> — ou le <b>+</b> du panneau, ou le <b>+</b> de la trousse. On écrit tout de suite dessus.</td></tr>
+    <tr><td><b>Changer de calque</b></td><td>Clique sur son nom, ou <kbd>Ctrl</kbd> + <kbd>↑</kbd> / <kbd>↓</kbd>.</td></tr>
+    <tr><td><b>Renommer</b></td><td>Le petit crayon ✎ sur la ligne du calque.</td></tr>
+    <tr><td><b>Masquer / afficher</b></td><td>L’œil 👁.</td></tr>
+    <tr><td><b>Verrouiller</b></td><td>Le cadenas 🔒 : plus rien ne peut être modifié ni effacé sur ce calque.</td></tr>
+    <tr><td><b>Ordre</b></td><td>Flèches ↑ ↓ sur la ligne.</td></tr>
+    <tr><td><b>Dupliquer, fusionner, afficher seul</b></td><td>Les liens en bas du panneau.</td></tr>
+    <tr><td><b>Vider</b></td><td>« Vider ce calque » efface son contenu sans toucher aux autres.</td></tr>
+  </table>
+  <div class="tip"><b>💡</b><span>Recette de cours : modèle <b>Exercice + correction</b> → écris l’énoncé → verrouille-le 🔒 → passe sur « Correction ». En fin d’heure, « Vider ce calque » efface la correction et l’énoncé reste prêt pour la classe suivante.</span></div>
+  <p>Le bouton <b>Calques</b> (en haut à droite, ou dans la trousse) ouvre ou ferme le panneau.</p>
+</section>
+
+<section id="espaces">
+  <h2><span class="n">4</span>Tableau blanc et Géométrie : deux espaces</h2>
+  <p class="lead">Chaque page a deux espaces séparés, chacun avec son contenu, ses calques et son fond.</p>
+  <ul>
+    <li>Onglets <b>Tableau blanc</b> et <b>Insérer</b> → espace <b>Tableau blanc</b> (fond blanc par défaut).</li>
+    <li>Onglets <b>Géométrie</b> et <b>Fonctions &amp; stats</b> → espace <b>Géométrie</b> (quadrillage par défaut).</li>
+    <li>Onglets <b>Classe</b> et <b>Page</b> → on reste dans l’espace en cours.</li>
+  </ul>
+  <p>Le bouton <b>Lier</b> affiche l’autre espace en dessous (sans pouvoir le modifier). Les boutons <b>Quadrillage</b> et <b>Fond</b> règlent le fond de chaque espace : uni, carreaux, petits carreaux, Seyès, millimétré, points, isométrique ; blanc, crème, tableau vert ou noir.</p>
+</section>
+
+<section id="geometrie">
+  <h2><span class="n">5</span>Géométrie</h2>
+  <p class="lead">Les figures sont <b>dynamiques</b> : déplace un point, toute la figure suit.</p>
+  <figure><img src="guide/geometrie.jpg" alt="Triangle ABC, médiatrice de [AB], cercle de centre A et règle virtuelle" loading="lazy"><figcaption>Triangle ABC, médiatrice de [AB] codée, cercle de centre A passant par B, règle virtuelle.</figcaption></figure>
+  <h3>Tracer</h3>
+  <ul>
+    <li><b>Point, Segment, Droite, Demi-droite, Vecteur, Cercle, Arc, Polygone, Polygone régulier, Rectangle</b>.</li>
+    <li>Les extrémités reçoivent leurs <b>noms automatiquement</b> (A, B, C…) — bouton « Points auto ».</li>
+    <li>Les tracés <b>s’accrochent</b> (rond vert) aux points, aux droites, aux cercles et aux <b>intersections</b>.</li>
+    <li>Longueur et angle s’affichent pendant le tracé (1 carreau = 1 cm).</li>
+  </ul>
+  <h3>Construire (sélectionne un segment)</h3>
+  <p><b>Milieu</b>, <b>Médiatrice</b>, <b>Parallèle</b>, <b>Perpendiculaire</b> (clique ensuite le point de passage), <b>→ Droite / Demi-droite</b>, <b>Codage</b>, <b>Longueur</b>. Sur un angle : <b>Bissectrice</b>. Sur un cercle : <b>Centre</b>.</p>
+  <h3>Transformer</h3>
+  <ol class="steps">
+    <li>Clique <b>Sym. axiale</b> (ou Sym. centrale, Translation, Rotation, Homothétie).</li>
+    <li>Clique la figure (ou entoure-la).</li>
+    <li>Clique la droite servant d’axe — ou deux points pour la tracer. L’image apparaît avec A’, B’, C’…</li>
+  </ol>
+  <h3>Instruments</h3>
+  <p><b>Règle</b>, <b>Équerre</b> et <b>Rapporteur</b> : déplace-les, tourne-les avec ⟳. Un trait au stylo le long du bord gradué est parfaitement droit. <b>Angle</b> mesure un angle en 3 clics, <b>Mesure</b> pose une cote.</p>
+</section>
+
+<section id="fonctions">
+  <h2><span class="n">6</span>Fonctions, tableaux, statistiques</h2>
+  <figure><img src="guide/fonctions.jpg" alt="Repère avec deux courbes et leur tableau de valeurs" loading="lazy"><figcaption>Deux fonctions dans un repère et le tableau de valeurs créé en un clic.</figcaption></figure>
+  <ul>
+    <li><b>Fonction</b> : écris <i>2x+1</i>, <i>x^2-3</i>, <i>sin(x)</i>, <i>sqrt(x)</i>, <i>1/x</i>… La courbe se trace dans le repère.</li>
+    <li>Sur un repère sélectionné : <b>+ Fonction</b>, <b>Point (x ; y)</b>, <b>Tableau de valeurs</b>, <b>Régler</b> (bornes, unité, quadrillage).</li>
+    <li><b>Tableaux</b> prêts : valeurs, <b>signes</b>, <b>variations</b>, <b>proportionnalité</b>.</li>
+    <li><b>Droite graduée</b> avec sous-graduations et points placés (A=2 ; B=−1,5).</li>
+    <li><b>Diagramme</b> en barres ou circulaire, <b>Fractions</b> à colorier (disque ou barre), <b>Calculatrice</b> (en degrés pour la trigo).</li>
+  </ul>
+</section>
+
+<section id="formules">
+  <h2><span class="n">7</span>Formules et écriture → texte</h2>
+  <div class="grid2">
+    <div class="mini"><b>Formule</b><p>Bouton « Formule » : fractions, racines, puissances, systèmes, vecteurs, Σ, ∫… avec aperçu en direct et exemples tout faits.</p></div>
+    <div class="mini"><b>Stylo → Maths</b><p>Écris <i>3x² + ½</i> à la main : il devient du texte mathématique (fractions et exposants compris). D’autres propositions s’affichent dessous.</p></div>
+    <div class="mini"><b>Stylo → Texte</b><p>Pour les phrases : ton écriture devient du texte tapé.</p></div>
+    <div class="mini"><b>Texte</b><p>Au clavier : <i>sqrt</i> → √, <i>pi</i> → π, <i>x^2</i> → x², <i>3/4</i> → fraction. Une palette de symboles s’affiche.</p></div>
+  </div>
+  <div class="warn"><b>🌐</b><span>La reconnaissance d’écriture et le premier chargement des formules ont besoin d’internet.</span></div>
+</section>
+
+<section id="inserer">
+  <h2><span class="n">8</span>Insérer : PDF, images, post-it…</h2>
+  <ul>
+    <li><b>PDF</b> : chaque page de la fiche devient une page du tableau, sur un calque « Document » verrouillé ; on écrit sur « Annotations ». On peut aussi glisser le fichier sur le tableau.</li>
+    <li><b>Image</b> : bouton Image, glisser-déposer ou <kbd>Ctrl</kbd>+<kbd>V</kbd> (photo d’exercice).</li>
+    <li><b>Exercice</b> (titre « Exercice n »), <b>Post-it</b>, <b>Date du jour</b>, <b>Tableau</b>, <b>Diagramme</b>, <b>Formule</b>.</li>
+  </ul>
+</section>
+
+<section id="classe">
+  <h2><span class="n">9</span>En classe</h2>
+  <figure><img src="guide/classe.jpg" alt="Minuteur, tirage au sort et dé ouverts sur le tableau" loading="lazy"><figcaption>Onglet Classe : minuteur, tirage au sort d’un élève, dé.</figcaption></figure>
+  <div class="grid2">
+    <div class="mini"><b>Laser et projecteur</b><p>Le laser montre sans laisser de trace ; le projecteur assombrit tout sauf autour du stylet.</p></div>
+    <div class="mini"><b>Cache et rideau</b><p>Le cache masque une réponse (« Révéler » ensuite) ; le rideau se descend pour découvrir petit à petit.</p></div>
+    <div class="mini"><b>Minuteur</b><p>1, 3, 5, 10, 15 min, sonnerie à la fin. Déplaçable.</p></div>
+    <div class="mini"><b>Tirage au sort et dé</b><p>Colle la liste de la classe une fois (« Liste… ») ; « sans remise » pour que chacun passe.</p></div>
+  </div>
+</section>
+
+<section id="enregistrer">
+  <h2><span class="n">10</span>Enregistrer, exporter, hors ligne</h2>
+  <ul>
+    <li><b>Automatique</b> : chaque tableau est enregistré sur l’appareil, dans ce navigateur.</li>
+    <li><b>Télécharger</b> (onglet Page ou menu ⋯ de l’accueil) : un fichier <b>.tableau</b> à garder, envoyer ou rouvrir sur un autre appareil avec <b>Ouvrir un fichier</b>.</li>
+    <li><b>Exporter</b> : la page en image (PNG) ou toutes les pages en <b>PDF</b>.</li>
+    <li><b>Partager</b> : un lien qui ouvre une copie de la page.</li>
+    <li><b>Installer l’appli</b> (bouton sur l’accueil) : elle s’ouvre comme une vraie application et <b>marche sans internet</b>. Sur iPad : Partager ⬆ puis « Sur l’écran d’accueil ».</li>
+  </ul>
+  <div class="warn"><b>⚠️</b><span>Les tableaux sont gardés <b>dans le navigateur</b>. « Effacer les données de navigation » les supprime : télécharge de temps en temps une copie <b>.tableau</b> de tes tableaux importants.</span></div>
+</section>
+
+<section id="raccourcis">
+  <h2><span class="n">11</span>Raccourcis clavier</h2>
+  <table>
+    <tr><th>Touches</th><th>Action</th></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Entrée</kbd></td><td>Nouveau calque</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd></td><td>Calque du dessus / du dessous</td></tr>
+    <tr><td><kbd>Page ↑</kbd> / <kbd>Page ↓</kbd></td><td>Page précédente / suivante</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd></td><td>Annuler / rétablir</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>V</kbd> / <kbd>D</kbd> / <kbd>A</kbd></td><td>Copier / coller / dupliquer / tout sélectionner</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Télécharger une copie .tableau</td></tr>
+    <tr><td><kbd>Suppr</kbd> · <kbd>Échap</kbd></td><td>Supprimer la sélection · annuler l’action en cours</td></tr>
+    <tr><td><kbd>Espace</kbd> (maintenu)</td><td>Se déplacer</td></tr>
+    <tr><td><kbd>P</kbd> <kbd>M</kbd> <kbd>E</kbd> <kbd>W</kbd> <kbd>Y</kbd> <kbd>J</kbd></td><td>Stylo, surligneur, gomme, stylo → texte, stylo → maths, laser</td></tr>
+    <tr><td><kbd>V</kbd> <kbd>Q</kbd> <kbd>H</kbd> <kbd>T</kbd></td><td>Sélection, lasso, main, texte</td></tr>
+    <tr><td><kbd>K</kbd> <kbd>L</kbd> <kbd>D</kbd> <kbd>U</kbd> <kbd>A</kbd></td><td>Point, segment, droite, demi-droite, vecteur</td></tr>
+    <tr><td><kbd>C</kbd> <kbd>O</kbd> <kbd>G</kbd> <kbd>R</kbd> <kbd>N</kbd></td><td>Cercle, arc, polygone, rectangle, angle</td></tr>
+    <tr><td><kbd>X</kbd> <kbd>F</kbd> <kbd>B</kbd></td><td>Repère, fonction, cache</td></tr>
+  </table>
+</section>
+
+<section id="faq">
+  <h2><span class="n">12</span>Questions fréquentes</h2>
+  <details><summary>Où sont enregistrés mes tableaux ?</summary><p>Sur l’appareil, dans le navigateur utilisé. Ils réapparaissent sur l’accueil à chaque visite. Pour les avoir ailleurs, utilise « Télécharger » puis « Ouvrir un fichier » sur l’autre appareil.</p></details>
+  <details><summary>Je ne retrouve plus un tableau.</summary><p>Vérifie que tu utilises le même appareil et le même navigateur (Chrome, Edge, Safari…) que d’habitude, puis utilise la recherche de l’accueil.</p></details>
+  <details><summary>J’ai effacé quelque chose par erreur.</summary><p><kbd>Ctrl</kbd>+<kbd>Z</kbd>, le bouton ↶ en haut à droite ou dans la trousse, ou un tap à 2 doigts.</p></details>
+  <details><summary>Le stylet n’écrit pas, ou le doigt dessine au lieu de déplacer.</summary><p>Onglet Page → <b>Mode stylet</b> (ou Réglages) : activé, seul le stylet écrit et le doigt déplace la page.</p></details>
+  <details><summary>Je ne peux pas écrire sur un calque.</summary><p>Il est sans doute verrouillé 🔒 ou masqué 👁 : clique le cadenas ou l’œil dans le panneau des calques, ou crée un nouveau calque avec <kbd>Ctrl</kbd>+<kbd>Entrée</kbd>.</p></details>
+  <details><summary>Est-ce que ça marche sans internet ?</summary><p>Oui une fois l’appli ouverte une première fois (ou installée) : tableaux, stylos, géométrie, fonctions… Seules la reconnaissance d’écriture et l’import de PDF demandent une connexion.</p></details>
+  <details><summary>Les autres professeurs voient-ils mes tableaux ?</summary><p>Non. Ils sont enregistrés uniquement sur ton appareil. Rien n’est envoyé, sauf si tu partages un lien ou un fichier toi-même.</p></details>
+</section>
+
+<footer>Tableau Maths · <a href="./">Ouvrir l’appli</a> · Guide mis à jour le 21 décembre 2026</footer>
+</main>
+</div>
+</body>
+</html>
