@@ -74,6 +74,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #cands{position:absolute;z-index:7;display:flex;flex-wrap:wrap;gap:4px;padding:6px;max-width:min(480px,calc(100vw - 16px))}
 #cands button{border:1px solid var(--line);background:#f8fafc;border-radius:8px;padding:5px 10px;cursor:pointer;font:16px "Cambria Math",Georgia,serif}
 #cands button:first-child{background:var(--accent-soft);border-color:#bfdbfe}
+#cands button[data-tex]{background:#fff;min-height:34px;display:inline-flex;align-items:center}
 #cands .lbl{font-size:12px;color:var(--muted);width:100%;padding:0 2px}
 .pop{position:fixed;z-index:20;padding:8px}
 #menu{top:54px;right:8px;width:300px;padding:6px;display:flex;flex-direction:column}
@@ -292,6 +293,22 @@ body.present #presBar{position:fixed;left:50%;bottom:18px;transform:translateX(-
 #presBar .pmain small{opacity:.8;font-weight:500}
 #presBar svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #presBar .psep{width:1px;height:26px;background:rgba(255,255,255,.2);margin:0 4px;flex:none}
+#presLayers{display:none}
+body.present #presLayers:not([hidden]){position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:41;display:block;width:min(340px,calc(100vw - 32px));max-height:min(60vh,460px);overflow:auto;padding:8px;border-radius:16px;background:rgba(15,23,42,.94);color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.4);font:500 14px system-ui,sans-serif}
+#presLayers .plh{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 8px;font-weight:700;font-size:13px;opacity:.85}
+#presLayers .plh button{background:transparent;border:0;color:#fff;font-size:20px;cursor:pointer;line-height:1;padding:0 4px}
+#presLayers .plr{display:flex;align-items:center;gap:6px;padding:3px;border-radius:11px;cursor:pointer}
+#presLayers .plr:hover{background:rgba(255,255,255,.08)}
+#presLayers .plr.on{background:rgba(37,99,235,.45)}
+#presLayers .plr.hid .pln{opacity:.45;text-decoration:line-through}
+#presLayers .pleye{flex:none;width:42px;height:38px;border:0;border-radius:9px;background:rgba(255,255,255,.12);display:grid;place-items:center;cursor:pointer}
+#presLayers .plr.hid .pleye{background:transparent;outline:1px dashed rgba(255,255,255,.35)}
+#presLayers .pleye svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#presLayers .pln{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#presLayers .plw{flex:none;font-size:12px;opacity:.9;padding-right:6px}
+#presLayers .pladd{width:100%;margin-top:6px;height:38px;border:1px dashed rgba(255,255,255,.35);border-radius:10px;background:transparent;color:#fff;font:600 13.5px system-ui,sans-serif;cursor:pointer}
+#presLayers .pladd:hover{background:rgba(255,255,255,.08)}
+#presLayers .plf{font-size:11.5px;opacity:.6;padding:6px 6px 2px}
 #presPage{font:600 13px system-ui,sans-serif;padding:0 6px;opacity:.85;font-variant-numeric:tabular-nums;white-space:nowrap}
 .btn.rb.present{color:var(--accent)}
 .hguidecard{display:flex;align-items:center;gap:16px;margin:0 0 30px;padding:16px 20px;border-radius:16px;text-decoration:none;color:#0f172a;background:linear-gradient(135deg,#eef3ff,#f5f0ff);border:1px solid #dbe4ff;transition:.15s}
@@ -628,6 +645,7 @@ body.present #coach{top:auto;bottom:90px}
     <span class="psep"></span>
     <button data-p="back" id="presBackBtn" title="Revenir d’une étape (←)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg></button>
     <button data-p="step" id="presStep" class="pmain" title="Révéler la suite (→ ou Espace)">Révéler</button>
+    <button data-c="layers" id="presLayBtn" title="Calques : montrer, cacher, choisir où écrire (touches 1 à 9)"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>Calques</button>
     <span class="psep"></span>
     <button data-pt="pen" title="Écrire"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.8L16 4.4l3.6 3.6L8.8 18.8z"/></svg></button>
     <button data-pt="hl" title="Surligner"><svg viewBox="0 0 24 24"><path d="M9 14.5L5 19h5.5l2-2"/><path d="M9 14.5l8.5-10.5 3.5 3-8.5 10.5z"/></svg></button>
@@ -646,6 +664,7 @@ body.present #coach{top:auto;bottom:90px}
     <button data-c="fit" title="Recentrer : voir tout le travail">⌖</button>
     <button data-c="fs" title="Plein écran (vidéoprojecteur)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
+  <div id="presLayers" hidden></div>
   <button id="lostPill" hidden>⌖ Ton travail est hors de l’écran · <b>Recentrer</b></button>
   <div id="coach" class="card" hidden><div class="cth"><b id="coachT"></b><button id="coachX" title="Fermer">×</button></div><ol id="coachL"></ol>
     <div class="cfoot"><a id="coachG" href="guide.html" target="_blank" rel="noopener">📘 Voir le guide</a><button id="coachOk" class="gbtn primary">Compris</button></div></div>
@@ -1617,56 +1636,208 @@ async function recognizeInk(strokes){
   }catch(e){}}
   return null;
 }
-/* Maths : on choisit la proposition la plus « mathématique » */
-const MATH_OK=/^[0-9a-zA-Z+\-−=×÷/().,;:<>≤≥≠%²³√π|^]+$/;
-const mathNorm=s=>s.replace(/\s+/g,'').replace(/[хХ]/g,'x').replace(/[Зз]/g,'3').replace(/[оО]/g,'0').replace(/\*/g,'×').replace(/[—–]/g,'-');
-function mathPick(c){const n=c.map(mathNorm).filter(Boolean);return n.find(s=>MATH_OK.test(s))||n[0]||'';}
-/* Maths : analyse de la mise en page (fractions, exposants) puis reconnaissance de chaque morceau */
-async function mathRecognize(strokes){
-  if(!strokes.length)return '';
-  const B=new Map(strokes.map(s=>[s,bbox(s)])),bb=s=>B.get(s),flatS=q=>q.h<q.w*.35&&q.h<14;
-  const isBar=s=>{const b=bb(s);if(b.w<18||b.h>b.w*.22)return false;
-    const inX=o=>{const q=bb(o),c=q.x+q.w/2;return o!==s&&c>b.x-4&&c<b.x+b.w+4&&!flatS(q);};
-    return strokes.some(o=>inX(o)&&bb(o).y+bb(o).h/2<b.y+b.h/2-3)&&strokes.some(o=>inX(o)&&bb(o).y+bb(o).h/2>b.y+b.h/2+3);};
-  const used=new Set(),items=[];
-  for(const bar of strokes.filter(isBar).sort((p,q)=>bb(q).w-bb(p).w)){if(used.has(bar))continue;const b=bb(bar),num=[],den=[];
-    for(const o of strokes){if(o===bar||used.has(o))continue;const q=bb(o),c=q.x+q.w/2;if(c<b.x-4||c>b.x+b.w+4)continue;(q.y+q.h/2<b.y+b.h/2?num:den).push(o);}
-    if(!num.length||!den.length)continue;[bar,...num,...den].forEach(o=>used.add(o));items.push({k:'frac',x:b.x,num,den});}
-  const groups=[];
-  for(const s of strokes.filter(o=>!used.has(o)).sort((p,q)=>bb(p).x-bb(q).x)){const r=bb(s),g=groups[groups.length-1];
-    if(g&&r.x<g.x1-Math.min(r.w,g.x1-g.x0)*.25){g.s.push(s);g.x1=Math.max(g.x1,r.x+r.w);g.y0=Math.min(g.y0,r.y);g.y1=Math.max(g.y1,r.y+r.h);}
-    else groups.push({s:[s],x0:r.x,x1:r.x+r.w,y0:r.y,y1:r.y+r.h});}
-  const flat=g=>(g.y1-g.y0)<(g.x1-g.x0)*.35&&(g.y1-g.y0)<14,tall=groups.filter(g=>!flat(g));
-  const med=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:0;};
-  // hauteur de ligne = plus grand symbole posé sur la ligne de base (les exposants et les signes au milieu ne comptent pas)
-  const Hm=med(tall.map(g=>g.y1-g.y0))||1,base=med(tall.map(g=>g.y1));
-  const H=Math.max(1,...tall.filter(g=>Math.abs(g.y1-base)<.3*Hm).map(g=>g.y1-g.y0));let run=null;
-  groups.forEach((g,i)=>{const hh=g.y1-g.y0,sup=i>0&&tall.length>1&&!flat(g)&&hh<.8*H&&(g.y0+g.y1)/2<base-.62*H&&g.y1<base-.3*H,k=sup?'sup':'run';
-    if(run&&run.k===k)run.s.push(...g.s);else{run={k,x:g.x0,s:[...g.s]};items.push(run);}});
-  items.sort((p,q)=>p.x-q.x);
-  const parts=await Promise.all(items.map(async it=>{
-    if(it.k==='frac'){const [n,d]=await Promise.all([mathRecognize(it.num),mathRecognize(it.den)]);return '('+n+')/('+d+')';}
-    const c=await hwRequest(it.s,'en');if(!c)throw new Error('hors ligne');const t=mathPick(c);return it.k==='sup'?'^('+t+')':t;}));
-  return parts.join('');
-}
+/* ---------- Écrit → Maths : symboles, mise en page 2D (fractions, racines, exposants, indices), puis LaTeX ---------- */
+const HW_URL='https://inputtools.google.com/request?ime=handwriting&app=mobilesearch&cs=1&oe=UTF-8';
+const rawB=s=>ptsB(s.pts,0);
+function inkReq(strokes,lang,F){const b=F||unionB(strokes.map(rawB));let t0=0;
+  return {writing_guide:{writing_area_width:Math.max(1,Math.round(b.w)),writing_area_height:Math.max(1,Math.round(b.h))},language:lang,
+    ink:strokes.map(s=>{const xs=[],ys=[],ts=[];s.pts.forEach((p,i)=>{xs.push(Math.round(p[0]-b.x));ys.push(Math.round(p[1]-b.y));ts.push(t0+i*12);});t0+=s.pts.length*12+250;return [xs,ys,ts];})};}
+async function hwPost(part){for(let k=0;k<3;k++){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);
+    try{const r=await fetch(HW_URL,{method:'POST',headers:{'Content-Type':'application/json'},signal:ac.signal,body:JSON.stringify({options:'enable_pre_space',requests:part})});
+      const j=await r.json();clearTimeout(tm);if(j[0]==='SUCCESS')return j[1].map(x=>x&&x[1]||[]);}catch(e){clearTimeout(tm);}
+    await new Promise(r=>setTimeout(r,300*(k+1)));}return null;}
+async function hwBatch(reqs){const N=30,parts=[];for(let k=0;k<reqs.length;k+=N)parts.push(reqs.slice(k,k+N));
+  const got=await Promise.all(parts.map(hwPost));if(got.every(x=>!x))throw new Error('hors ligne');
+  return got.flatMap((g,k)=>g||parts[k].map(()=>[]));}
+
+/* étiquettes reconnues → symboles mathématiques */
+const M_ALIAS={'<=':'≤','>=':'≥','=<':'≤','=>':'⇒','==>':'⇒','<=>':'⇔','=/':'≠','=/=':'≠','#':'≠','+-':'±','+_':'±','->':'→','-->':'→','~=':'≈','*':'×','·':'×','•':'×','∙':'×','х':'x','Х':'X','З':'3','з':'3','о':'o','О':'O','—':'-','–':'-','−':'-','_':'-','¯':'-','ˉ':'-',
+  'π':'π','Π':'π','TT':'π','TI':'π','T1':'π','√':'√','∞':'∞','oo':'∞','00':'∞','θ':'θ','Θ':'θ','α':'α','β':'β','Δ':'Δ','λ':'λ','÷':'÷','×':'×','≤':'≤','≥':'≥','≠':'≠','±':'±','≈':'≈','⇒':'⇒','⇔':'⇔','→':'→','’':"'",'`':"'",'‘':"'",'“':'"','”':'"','|':'|','[':'[',']':']','{':'{','}':'}'};
+const M_ONE=/^[0-9a-zA-Z+\-=()<>,.\/|\[\]{}:!%'×÷≤≥≠±π√∞θαβΔλ≈⇒⇔→]$/;
+function symLab(c){c=c.replace(/\s+/g,'');if(!c)return null;if(M_ALIAS[c])return M_ALIAS[c];return M_ONE.test(c)?c:null;}
+const DIG=/^[0-9]$/,OPS=/^[+\-=<>≤≥≠±×÷≈⇒⇔→:]$/;
+function prior(l){if(DIG.test(l))return 1;if(l==='x')return 1.05;if(OPS.test(l)||l==='('||l===')')return 1;
+  if(l==='t')return .45;if(/^[abnykmuvczp]$/.test(l))return .8;if(/^[a-z]$/.test(l))return .62;if(/^[A-Z]$/.test(l))return .5;
+  if(l===','||l==='.')return .75;if(l==='/')return .55;if(l==='π')return .75;if(l==='['||l===']'||l==='|')return .5;if(l==="'")return .35;
+  if(/^[θαβΔλ∞]$/.test(l))return .45;return .4;}
+const CASEPAIR=/^[cosuvwxzkp]$/i;
+/* classe de hauteur : asc (chiffres, majuscules, b d f h k l t), desc (g p q y j), xh (a c e m n o r s u v w x z), op (centré), pt (petit) */
+function hcls(l){if(!l)return 'asc';if(DIG.test(l)||/^[A-Zbdfhkltiθλβ∞Δ()\[\]|\/!{}]$/.test(l))return /[()\[\]|{}]/.test(l)?'par':'asc';
+  if(/^[gpqyj]$/.test(l))return 'desc';if(/^[acemnorsuvwxzαπ]$/.test(l))return 'xh';if(l===','||l==='.'||l==="'")return 'pt';return 'op';}
+
+const mcx=b=>b.x+b.w/2,mcy=b=>b.y+b.h/2;
+/* 1. regrouper les traits en symboles : on essaie les groupes de traits consécutifs et Google dit lesquels forment un seul symbole */
+async function segment(strokes){
+  const n=strokes.length,B=strokes.map(rawB),hs=B.map(b=>b.h).sort((a,b)=>a-b),L=Math.max(8,hs[Math.floor(hs.length*.75)]||20);
+  const flat=b=>b.h<Math.max(.3*b.w,.12*L)&&b.h<.5*L,bar=b=>flat(b)&&b.w>.9*L,ov=(a0,a1,b0,b1)=>Math.max(0,Math.min(a1,b1)-Math.max(a0,b0));
+  const tinyS=b=>Math.max(b.w,b.h)<.28*L,script=(a,b)=>!flat(b)&&!tinyS(b)&&b.h<.65*a.h&&mcx(b)>mcx(a)+.1*a.w&&(b.y+b.h<a.y+.42*a.h||b.y>a.y+.62*a.h);
+  // un trait plat (barre possible) ne se groupe qu'avec : un trait qui le traverse (+ ≠ t), un symbole juste au-dessus de même largeur (≤ ≥),
+  // ou les jambes du π (accrochées sous la barre, pas au centre)
+  const sbar=b=>flat(b)&&b.w>.45*L,barOk=(f,o)=>{const y=f.y+f.h/2,m=.15*o.h;
+    if(o.y<y-m&&o.y+o.h>y+m)return true;if(mcy(o)<y)return f.w<1.35*o.w;
+    return o.y-y<.1*L&&Math.abs(mcx(o)-mcx(f))>.15*f.w;};
+  const RS=strokes.map((s,i)=>radShape(s.pts,B[i],L)),cross=(f,o)=>o.y<f.y+f.h/2+.1*L&&o.y+o.h>f.y+f.h/2-.1*L;
+  function okGroup(i,j){let u=B[i];
+    for(let k=i+1;k<=j;k++){const b=B[k],wb=Math.max(b.w,.12*L),bx0=mcx(b)-wb/2,xo=ov(u.x-.06*L,u.x+u.w+.06*L,bx0,bx0+wb)/Math.min(Math.max(u.w,.12*L),wb),
+        vg=Math.max(0,Math.max(u.y,b.y)-Math.min(u.y+u.h,b.y+b.h));
+      if(xo<.25||vg>.55*L)return false;
+      for(let m=i;m<k;m++){const a=B[m];if(script(a,b)||script(b,a))return false;if(RS[m]&&mcx(b)>a.x+.3*a.w&&mcy(b)>a.y+.15*a.h||RS[k]&&mcx(a)>b.x+.3*b.w&&mcy(a)>b.y+.15*b.h)return false;if(sbar(a)&&!flat(b)&&!barOk(a,b))return false;if(sbar(b)&&!flat(a)&&!barOk(b,a))return false;
+        if((bar(a)||bar(b))&&flat(a)&&flat(b)&&Math.max(a.w,b.w)>1.2*L&&Math.min(a.w,b.w)<.5*Math.max(a.w,b.w))return false;}
+      u=unionB([u,b]);}
+    return u.w<2.4*L&&u.h<2.4*L;}
+  const G=[];for(let i=0;i<n;i++)for(let j=i;j<Math.min(n,i+4);j++){if(j>i&&!okGroup(i,j))break;G.push([i,j]);}
+  const res=await hwBatch(G.map(([i,j])=>inkReq(strokes.slice(i,j+1),'en')));
+  const cost=new Map();G.forEach(([i,j],k)=>{const c=res[k]||[];let r=c.findIndex(x=>symLab(x));
+    cost.set(i+','+j,{c:j===i?(r<0||r>5?3.5:1+.45*r):(r<0||r>3?Infinity:1+1.1*r),res:c});});
+  const best=[{c:0}];for(let j=0;j<n;j++){let bb=null;
+    for(let i=Math.max(0,j-3);i<=j;i++){const e=cost.get(i+','+j);if(!e||!best[i])continue;const c=best[i].c+e.c;if(!bb||c<bb.c)bb={c,i,e};}
+    best[j+1]=bb;}
+  const syms=[];for(let j=n;j>0;){const e=best[j];const s=strokes.slice(e.i,j);syms.unshift({s,b:unionB(s.map(rawB)),res:e.e.res});j=e.i;}
+  // racine en deux traits : le crochet √ et la barre du dessus (dans n'importe quel ordre)
+  for(let k=0;k<syms.length-1;k++){for(const [A,Bq] of [[syms[k],syms[k+1]],[syms[k+1],syms[k]]]){const a=A.b,b=Bq.b;
+    if(Bq.s.length!==1||!flat(b)||b.w<.4*L||flat(a)||a.h<.5*L||A.s.length>2)continue;
+    const P=A.s.flatMap(s=>s.pts);let it=0;P.forEach((p,i)=>{if(p[1]<P[it][1])it=i;});const top=P[it];
+    if(top[0]<a.x+.45*a.w||Math.abs(b.y+b.h/2-top[1])>.35*L||Math.abs(b.x-top[0])>.35*L||b.x+b.w<a.x+a.w+.3*L)continue;
+    syms.splice(k,2,{s:[...A.s,...Bq.s],b:unionB([a,b]),res:[],rad2:true});break;}}
+  return {syms,L};}
+
+/* 2. structure : fractions et racines (géométrie seule) */
+function radShape(P,b,L){if(b.w<.55*L||b.h<.6*L)return false;
+  let ib=0;P.forEach((p,i)=>{if(p[1]>P[ib][1])ib=i;});const bx=P[ib][0];if(bx>b.x+.45*b.w||P[ib][1]<b.y+.7*b.h)return false;
+  if(ib<2||P[0][1]>P[ib][1]-.05*b.h)return false;                     // il faut d'abord descendre (le petit crochet du √)
+  const bar=P.slice(ib).filter(p=>p[1]<b.y+.3*b.h);if(bar.length<3)return false;const bxs=bar.map(p=>p[0]);
+  return Math.max(...bxs)-Math.min(...bxs)>.3*b.w;}
+const isRadical=(g,L)=>g.rad2||radShape(g.s.flatMap(s=>s.pts),g.b,L);
+function build(items,L){
+  // items : {k:'sym',g} ; renvoie une liste ordonnée de nœuds
+  let list=items.slice();
+  // racines
+  for(const it of list.filter(n=>n.k==='sym'&&isRadical(n.g,L)).sort((a,b)=>b.g.b.w*b.g.b.h-a.g.b.w*a.g.b.h)){
+    if(!list.includes(it))continue;const b=it.g.b,P=it.g.s.flatMap(s=>s.pts);let ib=0;P.forEach((p,i)=>{if(p[1]>P[ib][1])ib=i;});const bx=P[ib][0];
+    const inside=list.filter(n=>n!==it&&mcx(nb(n))>bx&&mcx(nb(n))<b.x+b.w+.15*L&&mcy(nb(n))>b.y-.1*L&&mcy(nb(n))<b.y+b.h+.1*L);
+    if(!inside.length)continue;
+    const idx=list.filter(n=>n!==it&&!inside.includes(n)&&mcx(nb(n))<bx&&mcx(nb(n))>b.x-.5*L&&nb(n).y+nb(n).h<b.y+.55*b.h&&nb(n).h<.6*b.h&&nb(n).h>.2*L&&nb(n).h>.35*nb(n).w);
+    const node={k:'sqrt',b:unionB([b,...inside.map(nb),...idx.map(nb)]),rad:build(inside,L),idx:idx.length?build(idx,L):null,g:it.g};
+    list=list.filter(n=>n!==it&&!inside.includes(n)&&!idx.includes(n));list.push(node);}
+  // fractions : la barre la plus large d'abord
+  const isBarN=n=>n.k==='sym'&&n.g.s.length===1&&n.g.b.h<Math.max(.3*n.g.b.w,.1*L)&&n.g.b.h<.5*L&&n.g.b.w>.45*L;
+  for(const bar of list.filter(isBarN).sort((a,b)=>b.g.b.w-a.g.b.w)){if(!list.includes(bar))continue;const b=bar.g.b,m=.12*b.w+.1*L,y=mcy(b);
+    const inX=n=>n!==bar&&mcx(nb(n))>b.x-m&&mcx(nb(n))<b.x+b.w+m&&nb(n).w<b.w*1.25+L*.2&&!(nb(n).y<y-.25*L&&nb(n).y+nb(n).h>y+.25*L);
+    const num=list.filter(n=>inX(n)&&mcy(nb(n))<y&&y-(nb(n).y+nb(n).h)<1.6*L),den=list.filter(n=>inX(n)&&mcy(nb(n))>y&&nb(n).y-y<1.6*L);
+    if(!num.length||!den.length)continue;
+    const node={k:'frac',b:unionB([b,...num.map(nb),...den.map(nb)]),num:build(num,L),den:build(den,L),bar:b};
+    list=list.filter(n=>n!==bar&&!num.includes(n)&&!den.includes(n));list.push(node);}
+  return list.sort((a,b)=>mcx(nb(a))-mcx(nb(b)));}
+const nb=n=>n.k==='sym'?n.g.b:n.b;
+
+/* 3. lecture des symboles (un symbole = une requête, plus une requête par ligne pour le contexte) */
+function leaves(list,out=[]){for(const n of list){if(n.k==='sym')out.push(n);else if(n.k==='sqrt'){leaves(n.rad,out);if(n.idx)leaves(n.idx,out);}else{leaves(n.num,out);leaves(n.den,out);}}return out;}
+function mrows(list,out=[]){const r=list.filter(n=>n.k==='sym');if(r.length>1)out.push(r);
+  for(const n of list){if(n.k==='sqrt'){mrows(n.rad,out);if(n.idx)mrows(n.idx,out);}else if(n.k==='frac'){mrows(n.num,out);mrows(n.den,out);}}return out;}
+function normRow(c){c=c.replace(/\s+/g,'');for(const [a,b] of [['<=','≤'],['>=','≥'],['=/','≠'],['+-','±'],['*','×'],['·','×']])c=c.split(a).join(b);return [...c].map(x=>M_ALIAS[x]||x);}
+function alignRow(row,c){const n=row.length,m=c.length,D=[...Array(n+1)].map(()=>new Array(m+1).fill(0));
+  for(let i=0;i<=n;i++)D[i][0]=i;for(let j=0;j<=m;j++)D[0][j]=j;
+  const sub=(i,j)=>row[i].sc.has(c[j])?0:.8;
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)D[i][j]=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+sub(i-1,j-1));
+  if(D[n][m]>Math.max(1,n*.3))return null;
+  const out=new Array(n).fill(null);let i=n,j=m;
+  while(i>0&&j>0){if(D[i][j]===D[i-1][j-1]+sub(i-1,j-1)){out[i-1]=c[j-1];i--;j--;}else if(D[i][j]===D[i-1][j]+1)i--;else j--;}
+  return out;}
+function readSyms(all,rowsL,res,L){
+  const ns=0;all.forEach((n,i)=>{const sc=new Map();(n.g.res||[]).slice(0,8).forEach((c,r)=>{const l=symLab(c);if(l&&!sc.has(l))sc.set(l,1/(r+1));});n.sc=sc;});
+  // lecture de la ligne entière : alignée sur les symboles (distance d'édition), elle apporte le contexte
+  rowsL.forEach((row,k)=>{const cs=(res[ns+k]||[]).slice(0,5).map(normRow);let w=1.1;
+    for(const c of cs){const al=alignRow(row,c);if(al){al.forEach((l,i)=>{if(l&&M_ONE.test(l))row[i].sc.set(l,(row[i].sc.get(l)||0)+w);});w*=.5;}}});
+  for(const n of all){const b=n.g.b,cands=[];
+    for(const [l0,s] of n.sc){let l=l0;if(CASEPAIR.test(l))l=b.h>.92*L&&/[A-Z]/.test(l0)&&l0!=='X'?l0.toUpperCase():l0.toLowerCase();
+      if(l==='O'||l==='o')l='0';
+      const e=cands.find(c=>c.l===l);if(e)e.s+=s*prior(l);else cands.push({l,s:s*prior(l)});}
+    // repli géométrique si rien n'a été reconnu
+    if(!cands.length)cands.push({l:b.h<.35*L&&b.w>1.5*b.h?'-':b.w<.25*b.h?'1':'?',s:.01});
+    // traits plats : moins, pas de lettre
+    if(b.h<Math.max(.12*L,.25*b.w)&&b.w>.22*L&&n.g.s.length===1)cands.unshift({l:'-',s:9});
+    cands.sort((a,b)=>b.s-a.s);n.cands=cands;n.l=cands[0].l;}}
+
+/* 4. exposants et indices sur une ligne */
+function metr(n){const b=nb(n);if(n.k!=='sym')return {bot:n.k==='frac'?n.bar.y+n.bar.h/2+.3*b.h/2:b.y+b.h,H:n.k==='frac'?b.h/2:b.h};
+  const c=hcls(n.l);if(c==='xh')return {bot:b.y+b.h,H:b.h/.62};if(c==='desc')return {bot:b.y+b.h*.62,H:b.h};
+  if(c==='par')return {bot:b.y+b.h*.88,H:b.h*.85};return {bot:b.y+b.h,H:b.h};}
+const baseable=n=>n.k!=='sym'||!(OPS.test(n.l)||n.l===','||n.l==='.'||n.l==='('||n.l==='['||n.l==='{');
+function rel(base,n){const m=metr(base),b=nb(n),u=(m.bot-mcy(b))/m.H,bu=(m.bot-(b.y+b.h))/m.H,tu=(m.bot-b.y)/m.H;
+  if(n.k==='sym'&&(n.l===','||n.l==='.'))return 'main';
+  if(n.k==='sym'&&u<.38&&b.w<1.8*b.h&&(Math.max(b.w,b.h)<.2*m.H||b.h<.38*m.H&&b.w<.22*m.H)&&!DIG.test(n.l)){n.l=b.h>1.5*b.w&&b.h>.12*m.H?',':'.';return 'main';}
+  if(bu>.28&&u>.72&&b.h<1.05*m.H)return 'sup';
+  if(tu<.62&&u<.16&&b.h<.92*m.H&&!(n.k==='sym'&&OPS.test(n.l)))return 'sub';
+  return 'main';}
+function lineOf(list){const out=[];let i=0,depth=0;
+  const isS=(n,l)=>n.k==='sym'&&n.l===l,closes=n=>depth>0&&isS(n,')');
+  while(i<list.length){const n=list[i];const base=out.length?out[out.length-1]:null;
+    if(base&&baseable(base.n)&&!base.sup&&!closes(n)&&!(isS(n,'(')&&nb(n).h>.8*metr(base.n).H)){const r=rel(base.n,n);
+      if(r!=='main'&&!(r==='sub'&&base.sub)){const grp=[];let j=i,d=0;
+        while(j<list.length&&!(d===0&&closes(list[j]))&&(rel(base.n,list[j])===r||(grp.length&&rel(grp[grp.length-1],list[j])!=='main'&&rel(base.n,list[j])!=='main'))){
+          if(isS(list[j],'('))d++;else if(isS(list[j],')'))d--;grp.push(list[j++]);}
+        if(grp.length){base[r]=grp;i=j;continue;}}}
+    if(isS(n,'('))depth++;else if(isS(n,')'))depth=Math.max(0,depth-1);
+    out.push({n});i++;}
+  return out;}
+
+/* 5. LaTeX */
+const TEXOF={'×':'\\times ','÷':'\\div ','≤':'\\leq ','≥':'\\geq ','≠':'\\neq ','±':'\\pm ','≈':'\\approx ','π':'\\pi ','∞':'\\infty ','θ':'\\theta ','α':'\\alpha ','β':'\\beta ','Δ':'\\Delta ','λ':'\\lambda ','⇒':'\\Rightarrow ','⇔':'\\Leftrightarrow ','→':'\\to ','√':'\\sqrt ','{':'\\{','}':'\\}','%':'\\%'};
+const FUNCS=['sin','cos','tan','ln','log','exp','lim'];
+function texList(list){const line=lineOf(list);let s='',labs=line.map(e=>e.n.k==='sym'?e.n.l:null);
+  for(let i=0;i<line.length;i++){const e=line[i],n=e.n;
+    if(n.k==='sym'){const f=FUNCS.find(f=>labs.slice(i,i+f.length).join('').toLowerCase()===f&&line.slice(i,i+f.length-1).every(x=>!x.sup&&!x.sub));
+      if(f){s+='\\'+f+' ';i+=f.length-1;const last=line[i];if(last.sub)s+='_{'+texList(last.sub)+'}';if(last.sup)s+='^{'+texList(last.sup)+'}';continue;}
+      let l=n.l;
+      if(l==='x'&&i>0&&i<line.length-1&&DIG.test(labs[i-1]||'')&&DIG.test(labs[i+1]||'')&&!e.sup)l='×';
+      if(l===','&&DIG.test(labs[i-1]||'')&&DIG.test(labs[i+1]||''))s+='{,}';else s+=TEXOF[l]||l;}
+    else if(n.k==='frac')s+='\\frac{'+texList(n.num)+'}{'+texList(n.den)+'}';
+    else s+=n.idx?'\\sqrt['+texList(n.idx)+']{'+texList(n.rad)+'}':'\\sqrt{'+texList(n.rad)+'}';
+    if(e.sub)s+='_{'+texList(e.sub)+'}';if(e.sup)s+='^{'+texList(e.sup)+'}';}
+  return s.replace(/\s+$/,'');}
+
+async function inkToTex(strokes,opts){
+  strokes=strokes.filter(s=>s.pts&&s.pts.length);if(!strokes.length)return {tex:'',alts:[]};
+  const {syms,L}=await segment(strokes),tree=build(syms.map(g=>({k:'sym',g})),L),all=leaves(tree),rowsL=mrows(tree);
+  const res=await hwBatch([...rowsL.map(r=>inkReq(r.flatMap(n=>n.g.s),'en')),inkReq(strokes,'en')]);readSyms(all,rowsL,res,L);
+  const tex=texList(tree),alts=[],add=t=>{if(t&&t!==tex&&!alts.includes(t))alts.push(t);};
+  // variantes : on échange les symboles les moins sûrs (un par un, puis deux à la fois)
+  const unsure=all.filter(n=>n.cands.length>1).map(n=>({n,m:n.cands[1].s/n.cands[0].s})).sort((a,b)=>b.m-a.m).slice(0,6).map(u=>u.n);
+  const swap=(ns,f)=>{const keep=ns.map(n=>n.l);ns.forEach(n=>n.l=n.cands[1].l);const t=texList(tree);ns.forEach((n,i)=>n.l=keep[i]);return t;};
+  unsure.forEach(n=>add(swap([n])));if(unsure.length>1)add(swap(unsure.slice(0,2)));
+  // et la lecture « en ligne » de Google pour toute la formule
+  const whole=(res[rowsL.length]||[])[0];if(whole&&typeof textToTex==='function')add(textToTex(mathify(whole.replace(/\s+/g,'').replace(/[хХ]/g,'x'))));
+  alts.splice(7);
+  return {tex,alts,L};}
+
 let busy=false;
 async function convertStrokes(strokes,math){
   strokes=strokes.filter(o=>o.type==='stroke'&&layerOf(o));if(!strokes.length||busy)return;
-  busy=true;$('#hint').textContent=math?'✍ Reconnaissance de la formule…':'✍ Reconnaissance de l’écriture…';
+  if(math)return convertMath(strokes);
+  busy=true;$('#hint').textContent='✍ Reconnaissance de l’écriture…';
   let cands=null;
-  try{
-    if(math){const [m,whole]=await Promise.all([mathRecognize(strokes),hwRequest(strokes,'en')]);
-      cands=[m,...(whole||[]).map(mathNorm)].filter(Boolean);}
-    else cands=await recognizeInk(strokes);
-  }catch(e){cands=null;}
+  try{cands=await recognizeInk(strokes);}catch(e){cands=null;}
   busy=false;updateHint();
   if(!cands||!cands.length){toast('Reconnaissance impossible : il faut une connexion internet');return;}
   if(!strokes.every(o=>layerOf(o)))return;
-  const txt=mathify(cands[0]),b=unionB(strokes.map(bbox)),k=/\)\/\(/.test(cands[0])?.42:/\^/.test(cands[0])?.75:.95;
-  const fs=clamp(b.h*k,14,150),L=layerOf(strokes[0]);
+  const txt=mathify(cands[0]),b=unionB(strokes.map(bbox)),fs=clamp(b.h*.95,14,150),L=layerOf(strokes[0]);
   const t={id:uid(),type:'text',x:b.x,y:b.y+b.h/2-layoutText({text:txt,size:(fs-12)/3}).h/2,text:txt,color:strokes[0].color,size:(fs-12)/3};
   checkpoint();for(const o of strokes){const l=layerOf(o);l.objects.splice(l.objects.indexOf(o),1);}
   L.objects.push(t);sels=[];changed();showCands(t,cands);
+}
+async function convertMath(strokes){
+  busy=true;$('#hint').textContent='✍ Lecture de la formule…';loadMathJax();
+  let r=null;try{r=await inkToTex(strokes);}catch(e){r=null;}
+  busy=false;updateHint();
+  if(!r||!r.tex){toast('Reconnaissance impossible : il faut une connexion internet');return;}
+  if(!strokes.every(o=>layerOf(o)))return;
+  const b=unionB(strokes.map(bbox)),L=layerOf(strokes[0]),fs=clamp(r.L/.7,16,220);
+  const f={id:uid(),type:'formula',x:b.x,y:b.y,tex:r.tex,color:strokes[0].color,size:(fs-12)/3};
+  checkpoint();for(const o of strokes){const l=layerOf(o);l.objects.splice(l.objects.indexOf(o),1);}
+  L.objects.push(f);sels=[];changed();
+  // une fois dessinée, la formule est centrée sur l'écriture
+  const cyI=b.y+b.h/2;for(let k=0;k<40;k++){const e=texImg(f);if(e&&e.ok){if(layerOf(f)){f.y=cyI-e.h/2;req(3);scheduleSave();}break;}await new Promise(q=>setTimeout(q,100));}
+  showMathCands(f,[r.tex,...r.alts]);
 }
 const candsEl=$('#cands');let candsT=0,candsFor=null;
 function showCands(t,list){
@@ -1674,11 +1845,19 @@ function showCands(t,list){
   candsEl.innerHTML='<div class="lbl">Ce n’est pas ça ? Choisis :</div>'+u.map(s=>`<button data-c="${esc(s)}">${esc(s)}</button>`).join('')+'<button data-undo="1">↶ Garder l’écriture</button>';
   candsEl.hidden=false;placeCands();clearTimeout(candsT);candsT=setTimeout(hideCands,8000);
 }
+function showMathCands(f,list){
+  candsFor=f;const u=[...new Set(list)].slice(0,7);
+  const pic=t=>{if(mjState!==2)return esc(t);try{const r=texSvg(t,'#0f172a',22);return r&&!r.err?`<img alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(r.svg)}" style="height:${Math.min(64,Math.max(18,r.h))}px;vertical-align:middle">`:esc(t);}catch(e){return esc(t);}};
+  candsEl.innerHTML='<div class="lbl">C’est bien ça ? Sinon choisis :</div>'+u.map(t=>`<button data-tex="${esc(t)}" title="${esc(t)}">${pic(t)}</button>`).join('')+
+    '<button data-fix="1">✏️ Corriger…</button><button data-undo="1">↶ Garder l’écriture</button>';
+  candsEl.hidden=false;placeCands();clearTimeout(candsT);candsT=setTimeout(hideCands,12000);}
 function placeCands(){if(candsEl.hidden||!candsFor)return;const b=bbox(candsFor),s=toS({x:b.x,y:b.y+b.h});
   candsEl.style.left=clamp(s.x,8,Math.max(8,W-candsEl.offsetWidth-8))+'px';candsEl.style.top=clamp(s.y+8,8,Math.max(8,Hh-candsEl.offsetHeight-60))+'px';}
 function hideCands(){candsEl.hidden=true;candsFor=null;}
 candsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!candsFor)return;
   if(b.dataset.undo){hideCands();undo();return;}
+  if(b.dataset.fix){const f=candsFor;hideCands();if(layerOf(f))openTex(f);return;}
+  if(b.dataset.tex!==undefined){const f=candsFor;if(f.tex!==b.dataset.tex&&layerOf(f)){checkpoint();f.tex=b.dataset.tex;changed();}hideCands();return;}
   if(candsFor.text!==b.dataset.c&&layerOf(candsFor)){checkpoint();candsFor.text=b.dataset.c;changed();}hideCands();});
 let hwPending=[],hwT=0,hwMath=false;
 function flushHw(){clearTimeout(hwT);const s=hwPending;hwPending=[];if(s.length)convertStrokes(s,hwMath);}
@@ -2202,7 +2381,7 @@ $('#exBtn').addEventListener('click',()=>{if(!canEdit())return;
 const HINTS={select:'Déplace un point : toute la figure suit (segments, milieux, parallèles…) · glisse dans le vide pour sélectionner une zone',
   lasso:'Entoure à main levée ce que tu veux sélectionner (exercice, figure…)',hand:'Glisse pour te déplacer · pince ou Ctrl+molette pour zoomer',
   pen:'Écris ou dessine · reste appuyé à la fin d’un tracé pour en faire une forme parfaite',hw:'Écris : ton écriture devient du texte toute seule (connexion internet)',
-  hwm:'Écris une formule (3x + 1, x², fractions avec une barre…) : elle devient du texte mathématique · d’autres propositions s’affichent dessous',
+  hwm:'Écris une formule (3x + 1, x², fractions avec une barre, √…) : elle devient une vraie formule · si ce n’est pas ça, choisis une autre proposition ou ✏️ Corriger',
   hl:'Surligne par-dessus (transparent)',eraser:'Passe sur un tracé pour l’effacer (calque actif seulement)',laser:'Pointe pour montrer : le trait s’efface tout seul',
   line:'Glisse pour tracer un segment · s’accroche aux points (vert) · Maj = pas de 15°',arrow:'Glisse pour tracer une flèche ou un vecteur',
   rect:'Glisse pour un rectangle · Maj = carré',circle:'Compas : pose la pointe (centre) puis glisse pour l’écartement',
@@ -2318,7 +2497,9 @@ addEventListener('keydown',e=>{
   if(tg.closest&&(tg.closest('textarea,dialog,select,[contenteditable]')||(tg.matches('input')&&!/^(range|color|checkbox|radio|button)$/.test(tg.type))))return;
   const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
   if(pres){if(e.key==='Escape'){e.preventDefault();exitPresent();return;}
-    if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();presStep();return;}if(e.key==='ArrowLeft'){e.preventDefault();presBack();return;}}
+    if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();presStep();return;}if(e.key==='ArrowLeft'){e.preventDefault();presBack();return;}
+    if(!mod&&!e.altKey&&/^[1-9]$/.test(e.key)){const l=page().layers[+e.key-1];if(l){e.preventDefault();presToggleLayer(l);}return;}
+    if(!mod&&k==='c'){e.preventDefault();togglePresLayers();return;}}
   if(mod&&e.key==='Enter'){e.preventDefault();newLayerQuick();return;}
   if((mod||e.altKey)&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();stepLayer(e.key==='ArrowUp'?1:-1);return;}
   if(!mod&&(e.key==='PageDown'||e.key==='PageUp')){e.preventDefault();stepPage(e.key==='PageDown'?1:-1);return;}
@@ -2382,6 +2563,7 @@ function renderLayers(){
     <button class="btn sm" data-act="down" title="Descendre">${svg(ICONS.down)}</button>
     <button class="btn sm" data-act="del" title="Supprimer le calque">${svg(ICONS.trash)}</button></div>`).join('');
   $('#opac').value=Math.round(act.opacity*100);if(typeof renderDock==='function')renderDock();
+  if(typeof renderPresLayers==='function')renderPresLayers();
 }
 $('#layerList').addEventListener('click',e=>{
   const row=e.target.closest('.lrow');if(!row)return;
@@ -3337,6 +3519,23 @@ $('#presBar').addEventListener('click',e=>{const b=e.target.closest('button');if
   if(b.dataset.c){classCmd(b.dataset.c,b);return;}if(b.dataset.p==='undo'){undo();return;}
   if(b.dataset.pt){setTool(b.dataset.pt);updatePres();return;}
   const a=b.dataset.p;if(a==='prev')stepPage(-1);else if(a==='next')stepPage(1);else if(a==='step')presStep();else if(a==='back')presBack();else if(a==='exit')exitPresent();});
+/* Calques en classe : montrer / cacher un calque, choisir celui où l'on écrit */
+function renderPresLayers(){const box=$('#presLayers');if(!box||box.hidden||!pres)return;const p=page(),act=layer(),n=p.layers.length;
+  box.innerHTML='<div class="plh"><span>Calques · '+(opt.space==='geo'?'Géométrie':'Tableau')+'</span><button data-pl="x" title="Fermer">×</button></div>'+
+    [...p.layers].map((l,i)=>({l,i})).reverse().map(({l,i})=>`<div class="plr ${l.id===act.id?'on':''} ${l.visible?'':'hid'}" data-id="${l.id}" title="Clique sur le nom pour écrire sur ce calque">
+    <button class="pleye" data-pl="eye" title="${l.visible?'Cacher':'Montrer'} (touche ${i+1})">${svg(ICONS[l.visible?'eye':'eyeoff'])}</button>
+    <span class="pln">${i<9?'<b style="opacity:.55;font-variant-numeric:tabular-nums">'+(i+1)+'</b> ':''}${esc(l.name)}${l.locked?' 🔒':''}</span>${l.id===act.id?'<span class="plw">✏️ on écrit ici</span>':''}</div>`).join('')+
+    '<button class="pladd" data-pl="add">+ Nouveau calque pour écrire</button><div class="plf">Touches 1 à '+Math.min(n,9)+' : montrer / cacher un calque</div>';
+  $('#presLayBtn').classList.add('on');}
+function togglePresLayers(on){const box=$('#presLayers');box.hidden=on===undefined?!box.hidden:!on;$('#presLayBtn').classList.toggle('on',!box.hidden);renderPresLayers();}
+function presToggleLayer(l){l.visible=!l.visible;sels=sels.filter(s=>s.layer!==l);if(pres)pres.stack=pres.stack.filter(s=>s.l!==l);changed();updatePres();
+  toast((l.visible?'👁 ':'🙈 ')+'« '+l.name+' » '+(l.visible?'montré':'caché'));}
+$('#presLayers').addEventListener('click',e=>{const a=e.target.closest('[data-pl]')?.dataset.pl;
+  if(a==='x'){togglePresLayers(false);return;}if(a==='add'){newLayerQuick();return;}
+  const row=e.target.closest('.plr');if(!row)return;const p=page(),l=p.layers.find(x=>x.id===row.dataset.id);if(!l)return;
+  if(a==='eye'){presToggleLayer(l);return;}
+  if(l.locked){toast('« '+l.name+' » est verrouillé 🔒 : on ne peut pas écrire dessus');return;}
+  p.active=l.id;if(!l.visible){l.visible=true;pres.stack=pres.stack.filter(s=>s.l!==l);}sels=[];changed();updatePres();toast('✏️ Tu écris sur « '+l.name+' »');});
 function setCovers(open){const p=page();let n=0;for(const l of p.layers)for(const o of l.objects)if(o.type==='cover'&&o.open!==open)n++;
   if(!n){toast(open?'Aucune réponse cachée sur cette page':'Rien à recacher');return;}
   checkpoint();for(const l of p.layers)for(const o of l.objects)if(o.type==='cover')o.open=open;changed();toast(open?n+' réponse(s) révélée(s)':n+' réponse(s) recachée(s)');}
@@ -3696,6 +3895,7 @@ const COACH={
     'C’est une <b>feuille à part</b> (quadrillée) : rien ne se mélange avec Préparer.']},
   class:{t:'🎓 En classe : montrer aux élèves',a:'exercice',s:['<b>→</b> ou <b>Révéler</b> montre la suite : les réponses cachées, puis la correction.',
     'Écris par-dessus avec le <b>stylo</b>, montre avec le <b>laser</b>.',
+    '<b>Calques</b> (barre du bas, ou touches <b>1</b> à <b>9</b>) : montre ou cache un calque, et choisis celui sur lequel tu écris.',
     '<b>Minuteur</b>, <b>dé</b>, <b>tirage au sort</b> et <b>projecteur</b> sont dans la barre du bas.',
     '<b>⛶ Plein écran</b> pour le vidéoprojecteur. Pour modifier, reviens dans <b>✏️ Préparer</b>.']}};
 let lastMode='prep';
@@ -3720,7 +3920,7 @@ function enterClass(fs){
   if(!['pen','laser','hl','eraser'].includes(opt.tool))setTool('pen');
   if(fs)toggleFs(true);markModes();updatePres();
   setTimeout(()=>{resize();fitView();updatePres();},150);showCoachOnce('class');}
-function exitClass(){pres=null;document.body.classList.remove('present','classmode','fs');
+function exitClass(){$('#presLayers').hidden=true;$('#presLayBtn').classList.remove('on');pres=null;document.body.classList.remove('present','classmode','fs');
   try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}setTimeout(resize,150);markModes();}
 function enterPresent(){enterClass(true);}
 function exitPresent(){setMode(lastMode);}
@@ -3735,6 +3935,7 @@ function classCmd(c,b){
   else if(c==='picker'){$('#picker').hidden=false;if(!names().length)$('#pickList').click();}
   else if(c==='calc'){const k=$('#calc');k.hidden=!k.hidden;}
   else if(c==='fs')toggleFs();
+  else if(c==='layers')togglePresLayers();
   else if(c==='fit')smoothFit();
   else if(c==='space'){opt.space=opt.space==='geo'?'board':'geo';ensureMode(page());fixActive();renderLayers();sels=[];req(3);setTimeout(fitView,30);updatePres();
     toast(opt.space==='geo'?'Tu montres la feuille de géométrie':'Tu montres le tableau');}}
