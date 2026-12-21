@@ -863,6 +863,8 @@ body.present #coach{top:auto;bottom:90px}
   <div class="exprow" id="expPagesRow"><span>Pages</span>
     <label><input type="radio" name="pages" value="all" checked> Toutes (<span id="expN"></span>)</label>
     <label><input type="radio" name="pages" value="cur"> Seulement la page en cours</label></div>
+  <div class="exprow" id="expPptRow"><span>Diapos</span>
+    <select id="expPpt"><option value="layers">Une diapo par calque, fond blanc</option><option value="stack">Une diapo par calque, qui s’ajoutent (pour présenter)</option><option value="pages">Une diapo par page (tous les calques ensemble)</option></select></div>
   <div class="exprow" id="expSizeRow"><span>Format</span>
     <select id="expSize"><option value="a4l">A4 paysage</option><option value="a4p">A4 portrait</option><option value="fit">Ajusté au contenu</option></select></div>
   <div class="expcanva" id="expCanva"><b>Ouvrir dans Canva</b><span>Télécharge le fichier puis ouvre Canva : clique « Importer » (ou glisse le fichier) pour retrouver tes calques.</span>
@@ -3352,7 +3354,8 @@ async function importPptx(file){
     const resolve=(base,t)=>{if(t.startsWith('/'))return t.slice(1);const parts=base.split('/');parts.pop();for(const s of t.split('/')){if(s==='..')parts.pop();else if(s!=='.')parts.push(s);}return parts.join('/');};
     const pres=await X('ppt/presentation.xml');if(!pres)throw new Error('pptx');
     const sz=first(pres,'p:sldSz'),CX=+sz.getAttribute('cx')||12192000,S=900/CX,prel=await rels('ppt/_rels/presentation.xml.rels');
-    const slideIds=[...pres.getElementsByTagName('p:sldId')].map(e=>e.getAttribute('r:id')).slice(0,40),pages=[];
+    const slideIds=[...pres.getElementsByTagName('p:sldId')].map(e=>e.getAttribute('r:id')).slice(0,60),pages=[],raw=[];
+    let jm=null;{const c=await X('docProps/core.xml'),s=c&&first(c,'dc:subject');if(s&&s.textContent.startsWith('Jomath:calques:'))try{jm=JSON.parse(s.textContent.slice(15));}catch(e){}}
     const MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',svg:'image/svg+xml',webp:'image/webp'};
     for(let k=0;k<slideIds.length;k++){
       const path=resolve('ppt/presentation.xml',prel[slideIds[k]]),sx=await X(path);if(!sx)continue;
@@ -3384,7 +3387,7 @@ async function importPptx(file){
           else if(prst==='line'||prst==='straightConnector1')items.push({type:arrowEnd?'arrow':'line',x1:fh?b.x+b.w:b.x,y1:fv?b.y+b.h:b.y,x2:fh?b.x:b.x+b.w,y2:fv?b.y:b.y+b.h,color:lnCol,size:lw,dash,_nm:nmS,_n:'Trait'});
           else if([fill,ln].some(c=>c&&/CBD5E1/i.test(c.getAttribute('val'))))items.push({type:'cover',x:b.x,y:b.y,w:b.w,h:b.h,open:!(fill&&/CBD5E1/i.test(fill.getAttribute('val'))),color:'#94a3b8',size:1,_nm:nmS,_n:'Cache'});
           else items.push({type:'rect',round:prst==='roundRect'||undefined,x:b.x,y:b.y,w:b.w,h:b.h,color:ln?lnCol:col,size:lw,dash,fill:!!fill,_nm:nmS,_n:'Forme'});}}};
-      const tree=first(sx,'p:spTree');if(tree)await walk(tree,(x,y)=>[x,y]);
+      const tree=first(sx,'p:spTree');if(tree)await walk(tree,(x,y)=>[x,y]);raw.push(items.map(it=>({...it})));
       const ann=newLayer('Annotations');let layers;
       if(items.length&&items.length<=24){const cnt={};layers=[];let prevKey=null;
         for(const it of items){const generic=!it._nm||/^(Image|Picture|Text|TextBox|Text Box|Rectangle|Oval|Ellipse|Shape|Forme|Graphic|Google Shape|Straight Connector|Line|Freeform|Group)[ _-]?\d*$/i.test(it._nm);
@@ -3397,9 +3400,19 @@ async function importPptx(file){
       pages.push({id:uid(),name:'Diapo '+(k+1),bg:'blanc',paper:'blanc',bgGeo:'carreaux',mode:'board',layers:[...layers,ann],active:ann.id,view:{z,ox:Math.round((W-900*z)/2),oy:30}});
     }
     if(!pages.length)throw new Error('vide');
+    let merged=false;
+    if(jm&&jm.s&&jm.s.length===raw.length||(!jm&&raw.length>1&&raw.length<=20&&confirm('Ce fichier a '+raw.length+' diapos.\n\nOK : les rassembler sur une seule page, chaque diapo devient un calque.\nAnnuler : garder une page par diapo.'))){
+      const groups=new Map();raw.forEach((items,k)=>{const e=jm?jm.s[k]:{p:0,l:'Diapo '+(k+1)};
+        let its=items;if(jm&&jm.stack)its=items.filter(it=>!it._nm||it._nm.replace(/ – .*$/,'')===e.l||it._nm===e.l);
+        if(!jm){const keys=[...new Set(items.map(it=>it._nm&&it._nm.includes(' – ')?it._nm.replace(/ – .*$/,''):null))];if(keys.length===1&&keys[0])e.l=keys[0];}
+        const L=newLayer(e.l);for(const it of its){delete it._n;delete it._nm;it.id=uid();L.objects.push(it);}
+        if(!groups.has(e.p))groups.set(e.p,[]);groups.get(e.p).push(L);});
+      pages.length=0;const z=Math.min(1.2,(W-140)/900);
+      for(const [pi,Ls] of groups){const ex=Ls.findIndex(L=>L.name==='Annotations'),ann=ex>=0?Ls.splice(ex,1)[0]:newLayer('Annotations');pages.push({id:uid(),name:'Page '+(pages.length+1),bg:'blanc',paper:'blanc',bgGeo:'carreaux',mode:'board',layers:[...Ls,ann],active:ann.id,view:{z,ox:Math.round((W-900*z)/2),oy:30}});}
+      merged=true;}
     if(docOpen)await saveNow(true);
     loadDoc({id:uid(),title:file.name.replace(/\.pptx$/i,'').slice(0,80),pages,current:0});hideHome();setTab('board');opt.layersOpen=true;syncUI();updateHint();
-    toast(pages.length+' diapo(s) importée(s) ✓ Chaque élément de Canva est un calque, tu écris sur « Annotations »');
+    toast(merged?'Diapos rassemblées ✓ Chaque diapo est un calque (ouvre le panneau Calques), tu écris sur « Annotations »':pages.length+' diapo(s) importée(s) ✓ Chaque élément de Canva est un calque, tu écris sur « Annotations »');
   }catch(e){updateHint();toast('Ce fichier ne peut pas être lu : dans Canva, choisis Partager → Télécharger → PowerPoint (.pptx)');}
 }
 function importAny(f){const n=(f.name||'').toLowerCase();
@@ -3422,15 +3435,15 @@ async function makePdf(idx,size){
     if(size!=='fit'){pdf.setFontSize(9);pdf.setTextColor(120);pdf.text((doc.title||'Jomath')+' · '+p.name,m,9);}
     pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',(pw-w)/2,top+(ah-hh)/2,w,hh,undefined,'FAST');}
   return pdf.output('blob');}
-async function buildExport(fmt,idx,size){
+async function buildExport(fmt,idx,size,ppt){
   const base=fileName(doc.title);
   if(fmt==='pdf')return {blob:await makePdf(idx,size),name:base+'.pdf',type:'application/pdf'};
-  if(fmt==='pptx')return {blob:await exportCanva(true,idx),name:base+'.pptx',type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'};
+  if(fmt==='pptx')return {blob:await exportCanva(true,idx,ppt),name:base+'.pptx',type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'};
   if(fmt==='png'){await preloadImages([page()]);const c=renderPage(page());return {blob:await new Promise(r=>c.toBlob(r)),name:base+' – '+page().name.replace(/[\\/:*?"<>|]+/g,'-')+'.png',type:'image/png'};}
   return {blob:new Blob([ser(doc)],{type:'application/json'}),name:base+'.tableau',type:'application/json'};}
 const dlgExport=$('#dlgExport'),expForm=dlgExport.querySelector('form');
-function expVals(){const fmt=expForm.fmt.value,idx=fmt==='png'?[doc.current]:expForm.pages.value==='cur'?[doc.current]:doc.pages.map((_,i)=>i);return {fmt,idx,size:$('#expSize').value};}
-function syncExport(){const fmt=expForm.fmt.value;$('#expPagesRow').hidden=fmt==='png'||fmt==='tableau'||doc.pages.length<2;$('#expSizeRow').hidden=fmt!=='pdf';
+function expVals(){const fmt=expForm.fmt.value,idx=fmt==='png'?[doc.current]:expForm.pages.value==='cur'?[doc.current]:doc.pages.map((_,i)=>i);return {fmt,idx,size:$('#expSize').value,ppt:$('#expPpt').value};}
+function syncExport(){const fmt=expForm.fmt.value;$('#expPagesRow').hidden=fmt==='png'||fmt==='tableau'||doc.pages.length<2;$('#expSizeRow').hidden=fmt!=='pdf';$('#expPptRow').hidden=fmt!=='pptx';
   $('#expCanva').hidden=!(fmt==='pptx'||fmt==='pdf');}
 function openExport(fmt){if(!docOpen&&!doc.pages)return;if(edState)commitText();closePops();
   $('#expTitle').textContent=doc.title||'Sans titre';$('#expN').textContent=doc.pages.length;if(fmt)expForm.fmt.value=fmt;
@@ -3438,7 +3451,7 @@ function openExport(fmt){if(!docOpen&&!doc.pages)return;if(edState)commitText();
   syncExport();dlgExport.showModal();}
 expForm.addEventListener('change',syncExport);
 async function runExport(btn,after){const v=expVals(),old=btn.textContent;btn.disabled=true;btn.textContent='Préparation…';
-  try{const r=await buildExport(v.fmt,v.idx,v.size);if(!r.blob)throw new Error('vide');await after(r);}
+  try{const r=await buildExport(v.fmt,v.idx,v.size,v.ppt);if(!r.blob)throw new Error('vide');await after(r);}
   catch(e){if(e&&e.name==='AbortError'){}else toast('Export impossible : vérifie la connexion internet (la première fois) et réessaie');}
   finally{btn.disabled=false;btn.textContent=old;}}
 $('#expGo').addEventListener('click',e=>runExport(e.currentTarget,async r=>{download(r.blob,r.name);dlgExport.close();toast('« '+r.name+' » téléchargé ✓');}));
@@ -3609,8 +3622,8 @@ function clipToRect(x1,y1,x2,y2,R,inf,ray){ // segment ou droite prolongée, cou
   const dx=x2-x1,dy=y2-y1;let t0=inf?-1e9:0,t1=inf||ray?1e9:1;
   for(const [p,q] of [[-dx,x1-R.x],[dx,R.x+R.w-x1],[-dy,y1-R.y],[dy,R.y+R.h-y1]]){if(p===0){if(q<0)return null;continue;}const r=q/p;if(p<0){if(r>t1)return null;if(r>t0)t0=r;}else{if(r<t0)return null;if(r<t1)t1=r;}}
   return [x1+t0*dx,y1+t0*dy,x1+t1*dx,y1+t1*dy];}
-async function exportCanva(onlyBlob,pagesSel){
-  if(edState)commitText();
+async function exportCanva(onlyBlob,pagesSel,mode){
+  if(edState)commitText();mode=mode||'layers';const per=mode!=='pages',stack=mode==='stack',map=[];
   try{
     if(!onlyBlob)toast('Préparation du fichier pour Canva…');
     await loadJs(PPTX_LIB);const list=pagesSel||doc.pages.map((_,i)=>i);await preloadImages(list.map(i=>doc.pages[i]));
@@ -3621,19 +3634,20 @@ async function exportCanva(onlyBlob,pagesSel){
     const keep=doc.current;
     for(const pi of list){
       const p=doc.pages[pi];doc.current=pi;DARK=isDark(p);
-      let b=contentBounds(p);if(!b){const v=p.view;b={x:-v.ox/v.z,y:-v.oy/v.z,w:W/v.z,h:Hh/v.z};}
+      let b=per?unionB(p.layers.flatMap(l=>l.objects.map(bbox))):contentBounds(p);if(per)DARK=false;if(!b){const v=p.view;b={x:-v.ox/v.z,y:-v.oy/v.z,w:W/v.z,h:Hh/v.z};}
       b={x:b.x-30,y:b.y-30,w:b.w+60,h:b.h+60};
       const fw=Math.max(b.w,b.h*SW/SH),fh=fw*SH/SW,F={x:b.x-(fw-b.w)/2,y:b.y-(fh-b.h)/2,w:fw,h:fh};
       const inch=SW/F.w,px=Math.min(2.5,2400/F.w),X=x=>(x-F.x)*inch,Y=y=>(y-F.y)*inch,Lg=v=>Math.max(.01,v*inch),PT=v=>Math.max(.5,+(v*inch*72).toFixed(2));
-      const slide=pptx.addSlide();slide.background={color:hex6(paperColor(p))};
-      if(getBg(p)!=='blanc'){const c=document.createElement('canvas');c.width=Math.round(F.w*px);c.height=Math.round(F.h*px);const x=c.getContext('2d');x.setTransform(px,0,0,px,-F.x*px,-F.y*px);
-        drawGrid(x,getBg(p),{x0:F.x,y0:F.y,x1:F.x+F.w,y1:F.y+F.h},px,DARK);slide.addImage({data:c.toDataURL('image/png'),x:0,y:0,w:SW,h:SH,altText:'Quadrillage',objectName:'Quadrillage'});}
+      let slide=null;const newSlide=()=>{slide=pptx.addSlide();slide.background={color:per?'FFFFFF':hex6(paperColor(p))};
+      if(!per&&getBg(p)!=='blanc'){const c=document.createElement('canvas');c.width=Math.round(F.w*px);c.height=Math.round(F.h*px);const x=c.getContext('2d');x.setTransform(px,0,0,px,-F.x*px,-F.y*px);
+        drawGrid(x,getBg(p),{x0:F.x,y0:F.y,x1:F.x+F.w,y1:F.y+F.h},px,DARK);slide.addImage({data:c.toDataURL('image/png'),x:0,y:0,w:SW,h:SH,altText:'Quadrillage',objectName:'Quadrillage'});}};
+      if(!per)newSlide();
       const crop=(objs,name)=>{const bb=unionB(objs.map(bbox));if(!bb)return;const pad=8,bx={x:bb.x-pad,y:bb.y-pad,w:bb.w+2*pad,h:bb.h+2*pad};
         const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(bx.w*px));c.height=Math.max(1,Math.ceil(bx.h*px));const x=c.getContext('2d');x.setTransform(px,0,0,px,-bx.x*px,-bx.y*px);
         for(const o of objs)drawObj(x,o);slide.addImage({data:c.toDataURL('image/png'),x:X(bx.x),y:Y(bx.y),w:Lg(bx.w),h:Lg(bx.h),altText:name,objectName:name});};
       const line=(o,col,nm)=>({color:col,width:PT(o.size),dashType:o.dash?'dash':'solid'});
       const noFill={color:'FFFFFF',transparency:100};
-      for(const l of p.layers){
+      const drawL=l=>{
         let ink=[];const nm=t=>l.name+' – '+t;const flush=()=>{if(ink.length){crop(ink,nm('écriture'));ink=[];}};
         for(const o of l.objects){const col=hex6(o.color),bb=bbox(o);
           if(o.type==='stroke'){ink.push(o);continue;}
@@ -3654,8 +3668,14 @@ async function exportCanva(onlyBlob,pagesSel){
             case 'cover':slide.addShape(pptx.ShapeType.roundRect,{x:X(o.x),y:Y(o.y),w:Lg(o.w),h:Lg(o.h),fill:o.open?noFill:{color:'CBD5E1'},line:{color:'CBD5E1',width:1,dashType:o.open?'dash':'solid'},rectRadius:.1,objectName:nm(o.open?'cache ouvert':'cache')});break;
             default:crop([o],nm({poly:'polygone',point:'point '+(o.label||''),angle:'angle',arc:'arc',dim:'cote',repere:'repère',table:'tableau',chart:'diagramme',numline:'droite graduée',frac:'fraction',formula:'formule'}[o.type]||o.type));}
         }
-        flush();}
+        flush();};
+      const Ls=p.layers;let made=0;
+      for(let li=0;li<Ls.length;li++){const l=Ls[li];
+        if(per){if(!l.objects.length)continue;newSlide();made++;slide.addNotes('Page '+(pi+1)+' – calque « '+l.name+' »');map.push({p:pi,l:l.name});if(stack)for(let j=0;j<li;j++)drawL(Ls[j]);}
+        drawL(l);}
+      if(per&&!made){newSlide();map.push({p:pi,l:'Calque 1'});}
     }
+    if(per)pptx.subject='Jomath:calques:'+JSON.stringify({stack,s:map});
     doc.current=keep;DARK=isDark(page());
     const blob=await pptx.write({outputType:'blob'});if(onlyBlob)return blob;
     download(blob,fileName(doc.title)+'.pptx');toast('Fichier prêt ✓ Dans Canva : « Importer » ce fichier');
