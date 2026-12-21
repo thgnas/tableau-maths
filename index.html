@@ -649,6 +649,8 @@ body.present #coach{top:auto;bottom:90px}
     <button data-pt="pen" title="Écrire"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.8L16 4.4l3.6 3.6L8.8 18.8z"/></svg></button>
     <button data-pt="hl" title="Surligner"><svg viewBox="0 0 24 24"><path d="M9 14.5L5 19h5.5l2-2"/><path d="M9 14.5l8.5-10.5 3.5 3-8.5 10.5z"/></svg></button>
     <button data-pt="laser" title="Laser"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></button>
+    <button data-pt="hwm" title="Écrire une formule : elle devient une vraie formule (fractions, racines, puissances)"><svg viewBox="0 0 24 24"><path d="M3 21l1-4 8.5-8.5 3 3L7 20z"/><path d="M20 3h-6l3.5 4-3.5 4h6"/></svg>→ Maths</button>
+    <button data-pt="hw" title="Écrire à la main : l’écriture devient du texte bien lisible"><svg viewBox="0 0 24 24"><path d="M3 21l1-4 8.5-8.5 3 3L7 20z"/><path d="M14 3h7M17.5 3v8"/></svg>→ Texte</button>
     <button data-pt="eraser" title="Gomme"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4.5 15.5l9-9 6 6-7.5 7.5H8.5z"/></svg></button>
     <button data-p="undo" title="Annuler"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg></button>
     <span class="psep"></span>
@@ -1672,14 +1674,18 @@ async function segment(strokes){
   const tinyS=b=>Math.max(b.w,b.h)<.28*L,script=(a,b)=>!flat(b)&&!tinyS(b)&&b.h<.65*a.h&&mcx(b)>mcx(a)+.1*a.w&&(b.y+b.h<a.y+.42*a.h||b.y>a.y+.62*a.h);
   // un trait plat (barre possible) ne se groupe qu'avec : un trait qui le traverse (+ ≠ t), un symbole juste au-dessus de même largeur (≤ ≥),
   // ou les jambes du π (accrochées sous la barre, pas au centre)
-  const sbar=b=>flat(b)&&b.w>.45*L,barOk=(f,o)=>{const y=f.y+f.h/2,m=.15*o.h;
-    if(o.y<y-m&&o.y+o.h>y+m)return true;if(mcy(o)<y)return f.w<1.35*o.w;
+  // petite barre de fraction : un trait plat avec quelque chose juste au-dessus ET juste en dessous
+  const stack=f=>{const inX=o=>o!==f&&o.h>.15*L&&mcx(o)>f.x-.1*f.w&&mcx(o)<f.x+1.1*f.w&&o.w<1.6*f.w+.2*L,y=f.y+f.h/2;
+    return B.some(o=>inX(o)&&o.y+o.h<y+.1*L&&y-(o.y+o.h)<1.2*L)&&B.some(o=>inX(o)&&o.y>y-.1*L&&o.y-y<1.2*L);};
+  const STK=new Set(B.filter(b=>flat(b)&&b.w>.2*L&&stack(b))),BAR=new Set(B.filter(b=>flat(b)&&b.w>.45*L||STK.has(b)));
+  const sbar=b=>BAR.has(b),barOk=(f,o)=>{const y=f.y+f.h/2,m=.15*o.h;
+    if(o.y<y-m&&o.y+o.h>y+m)return true;if(STK.has(f))return false;if(mcy(o)<y)return f.w<1.35*o.w;
     return o.y-y<.1*L&&Math.abs(mcx(o)-mcx(f))>.15*f.w;};
   const RS=strokes.map((s,i)=>radShape(s.pts,B[i],L)),cross=(f,o)=>o.y<f.y+f.h/2+.1*L&&o.y+o.h>f.y+f.h/2-.1*L;
   function okGroup(i,j){let u=B[i];
     for(let k=i+1;k<=j;k++){const b=B[k],wb=Math.max(b.w,.12*L),bx0=mcx(b)-wb/2,xo=ov(u.x-.06*L,u.x+u.w+.06*L,bx0,bx0+wb)/Math.min(Math.max(u.w,.12*L),wb),
         vg=Math.max(0,Math.max(u.y,b.y)-Math.min(u.y+u.h,b.y+b.h));
-      if(xo<.25||vg>.55*L)return false;
+      const ff=flat(u)&&flat(b)&&!STK.has(b)&&!STK.has(B[i]);if(xo<.25||vg>(ff?.95:.55)*L)return false;
       for(let m=i;m<k;m++){const a=B[m];if(script(a,b)||script(b,a))return false;if(RS[m]&&mcx(b)>a.x+.3*a.w&&mcy(b)>a.y+.15*a.h||RS[k]&&mcx(a)>b.x+.3*b.w&&mcy(a)>b.y+.15*b.h)return false;if(sbar(a)&&!flat(b)&&!barOk(a,b))return false;if(sbar(b)&&!flat(a)&&!barOk(b,a))return false;
         if((bar(a)||bar(b))&&flat(a)&&flat(b)&&Math.max(a.w,b.w)>1.2*L&&Math.min(a.w,b.w)<.5*Math.max(a.w,b.w))return false;}
       u=unionB([u,b]);}
@@ -1692,6 +1698,14 @@ async function segment(strokes){
     for(let i=Math.max(0,j-3);i<=j;i++){const e=cost.get(i+','+j);if(!e||!best[i])continue;const c=best[i].c+e.c;if(!bb||c<bb.c)bb={c,i,e};}
     best[j+1]=bb;}
   const syms=[];for(let j=n;j>0;){const e=best[j];const s=strokes.slice(e.i,j);syms.unshift({s,b:unionB(s.map(rawB)),res:e.e.res});j=e.i;}
+  // x écrit en deux arcs « )( »
+  const top1=g=>(g.res||[]).slice(0,2).map(symLab);
+  for(let k=0;k<syms.length-1;k++){const A=syms[k],Bq=syms[k+1],a=A.b,b=Bq.b;if(A.s.length!==1||Bq.s.length!==1)continue;
+    if(!top1(A).some(l=>l===')'||l==='>')||!top1(Bq).some(l=>l==='('||l==='<'||l==='c'))continue;
+    const hs=syms.filter(g=>g!==A&&g!==Bq&&!flat(g.b)&&g.b.h>.3*L).map(g=>g.b.h).sort((x,y)=>x-y),med=hs.length?hs[hs.length>>1]:L;
+    const ovY=ov(a.y,a.y+a.h,b.y,b.y+b.h)/Math.min(a.h,b.h);
+    if(b.x-(a.x+a.w)<.25*Math.max(a.h,b.h)&&ovY>.6&&a.h<1.5*b.h&&b.h<1.5*a.h&&Math.max(a.h,b.h)<Math.max(.95*med,.55*L)){
+      syms.splice(k,2,{s:[...A.s,...Bq.s],b:unionB([a,b]),res:['x','X']});}}
   // racine en deux traits : le crochet √ et la barre du dessus (dans n'importe quel ordre)
   for(let k=0;k<syms.length-1;k++){for(const [A,Bq] of [[syms[k],syms[k+1]],[syms[k+1],syms[k]]]){const a=A.b,b=Bq.b;
     if(Bq.s.length!==1||!flat(b)||b.w<.4*L||flat(a)||a.h<.5*L||A.s.length>2)continue;
@@ -1719,7 +1733,7 @@ function build(items,L){
     const node={k:'sqrt',b:unionB([b,...inside.map(nb),...idx.map(nb)]),rad:build(inside,L),idx:idx.length?build(idx,L):null,g:it.g};
     list=list.filter(n=>n!==it&&!inside.includes(n)&&!idx.includes(n));list.push(node);}
   // fractions : la barre la plus large d'abord
-  const isBarN=n=>n.k==='sym'&&n.g.s.length===1&&n.g.b.h<Math.max(.3*n.g.b.w,.1*L)&&n.g.b.h<.5*L&&n.g.b.w>.45*L;
+  const isBarN=n=>n.k==='sym'&&n.g.s.length===1&&n.g.b.h<Math.max(.3*n.g.b.w,.1*L)&&n.g.b.h<.5*L&&n.g.b.w>.2*L;
   for(const bar of list.filter(isBarN).sort((a,b)=>b.g.b.w-a.g.b.w)){if(!list.includes(bar))continue;const b=bar.g.b,m=.12*b.w+.1*L,y=mcy(b);
     const inX=n=>n!==bar&&mcx(nb(n))>b.x-m&&mcx(nb(n))<b.x+b.w+m&&nb(n).w<b.w*1.25+L*.2&&!(nb(n).y<y-.25*L&&nb(n).y+nb(n).h>y+.25*L);
     const num=list.filter(n=>inX(n)&&mcy(nb(n))<y&&y-(nb(n).y+nb(n).h)<1.6*L),den=list.filter(n=>inX(n)&&mcy(nb(n))>y&&nb(n).y-y<1.6*L);
@@ -1755,6 +1769,9 @@ function readSyms(all,rowsL,res,L){
     if(!cands.length)cands.push({l:b.h<.35*L&&b.w>1.5*b.h?'-':b.w<.25*b.h?'1':'?',s:.01});
     // traits plats : moins, pas de lettre
     if(b.h<Math.max(.12*L,.25*b.w)&&b.w>.22*L&&n.g.s.length===1)cands.unshift({l:'-',s:9});
+    if(n.g.s.length===2){const [p,q]=n.g.s.map(rawB),hz=p.w>p.h?p:q,vt=p.w>p.h?q:p;
+      if(hz.h<.45*hz.w&&vt.w<.6*vt.h&&hz!==vt){const ry=(hz.y+hz.h/2-vt.y)/vt.h,rx=(vt.x+vt.w/2-hz.x)/hz.w;
+        if(ry>.22&&ry<.78&&rx>.2&&rx<.8){const e=cands.find(c=>c.l==='+');if(e)e.s+=5;else cands.push({l:'+',s:5});}}}
     cands.sort((a,b)=>b.s-a.s);n.cands=cands;n.l=cands[0].l;}}
 
 /* 4. exposants et indices sur une ligne */
@@ -1765,8 +1782,9 @@ const baseable=n=>n.k!=='sym'||!(OPS.test(n.l)||n.l===','||n.l==='.'||n.l==='('|
 function rel(base,n){const m=metr(base),b=nb(n),u=(m.bot-mcy(b))/m.H,bu=(m.bot-(b.y+b.h))/m.H,tu=(m.bot-b.y)/m.H;
   if(n.k==='sym'&&(n.l===','||n.l==='.'))return 'main';
   if(n.k==='sym'&&u<.38&&b.w<1.8*b.h&&(Math.max(b.w,b.h)<.2*m.H||b.h<.38*m.H&&b.w<.22*m.H)&&!DIG.test(n.l)){n.l=b.h>1.5*b.w&&b.h>.12*m.H?',':'.';return 'main';}
-  if(bu>.28&&u>.72&&b.h<1.05*m.H)return 'sup';
-  if(tu<.62&&u<.16&&b.h<.92*m.H&&!(n.k==='sym'&&OPS.test(n.l)))return 'sub';
+  const dB=base.k==='sym'&&DIG.test(base.l);
+  if(bu>.28&&u>.72&&b.h<(dB?.8:1.05)*m.H)return 'sup';
+  if(!dB&&tu<.62&&u<.16&&b.h<.92*m.H&&!(n.k==='sym'&&OPS.test(n.l)))return 'sub';
   return 'main';}
 function lineOf(list){const out=[];let i=0,depth=0;
   const isS=(n,l)=>n.k==='sym'&&n.l===l,closes=n=>depth>0&&isS(n,')');
@@ -1775,7 +1793,7 @@ function lineOf(list){const out=[];let i=0,depth=0;
       if(r!=='main'&&!(r==='sub'&&base.sub)){const grp=[];let j=i,d=0;
         while(j<list.length&&!(d===0&&closes(list[j]))&&(rel(base.n,list[j])===r||(grp.length&&rel(grp[grp.length-1],list[j])!=='main'&&rel(base.n,list[j])!=='main'))){
           if(isS(list[j],'('))d++;else if(isS(list[j],')'))d--;grp.push(list[j++]);}
-        if(grp.length){base[r]=grp;i=j;continue;}}}
+        if(grp.length&&!grp.every(g=>g.k==='sym'&&OPS.test(g.l))){base[r]=grp;i=j;continue;}}}
     if(isS(n,'('))depth++;else if(isS(n,')'))depth=Math.max(0,depth-1);
     out.push({n});i++;}
   return out;}
@@ -3896,7 +3914,7 @@ const COACH={
     '<b>Mesurer</b> : règle, équerre, rapporteur. <b>Transformer</b> : symétries, rotation, translation.',
     'C’est une <b>feuille à part</b> (quadrillée) : rien ne se mélange avec Préparer.']},
   class:{t:'🎓 En classe : montrer aux élèves',a:'exercice',s:['<b>→</b> ou <b>Révéler</b> montre la suite : les réponses cachées, puis la correction.',
-    'Écris par-dessus avec le <b>stylo</b>, montre avec le <b>laser</b>.',
+    'Écris par-dessus avec le <b>stylo</b>, montre avec le <b>laser</b>. <b>→ Maths</b> transforme ton écriture en vraie formule, <b>→ Texte</b> en texte lisible.',
     '<b>Calques</b> : les boutons au-dessus de la barre. Touche un calque pour le montrer et écrire dessus, retouche-le pour le cacher. <b>‹ ›</b> (ou ↑ ↓) passent d’un calque à l’autre.',
     '<b>Minuteur</b>, <b>dé</b>, <b>tirage au sort</b> et <b>projecteur</b> sont dans la barre du bas.',
     '<b>⛶ Plein écran</b> pour le vidéoprojecteur. Pour modifier, reviens dans <b>✏️ Préparer</b>.']}};
@@ -3919,7 +3937,7 @@ document.querySelector('#rtabs .modes').addEventListener('click',e=>{const b=e.t
 function enterClass(fs){
   if(edState)commitText();sels=[];construct=null;hideCands();lastMode=opt.tab==='geo'?'geo':'prep';
   pres={stack:[]};document.body.classList.add('present','classmode');$('#presLayers').hidden=opt.presChips===false;renderPresLayers();
-  if(!['pen','laser','hl','eraser'].includes(opt.tool))setTool('pen');
+  if(!['pen','laser','hl','eraser','hw','hwm'].includes(opt.tool))setTool('pen');
   if(fs)toggleFs(true);markModes();updatePres();
   setTimeout(()=>{resize();fitView();updatePres();},150);showCoachOnce('class');}
 function exitClass(){$('#presLayers').hidden=true;$('#presLayBtn').classList.remove('on');pres=null;document.body.classList.remove('present','classmode','fs');
