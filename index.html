@@ -360,6 +360,16 @@ label.inl input[type=number]{height:32px;width:64px;border:1px solid var(--line)
 .phadd{display:flex;gap:8px;margin-top:10px}.phadd input{flex:1;height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit}
 @media (max-width:760px){.gen{grid-template-columns:1fr}.genmodels{max-height:22vh}.genmain{max-height:none}}
 body.fs #toolbar{display:none!important}
+body.simple [data-adv]{display:none!important}
+.seg.lvl{padding:2px;border-radius:9px;flex:none}.seg.lvl button{padding:5px 10px;font-size:12.5px;border-radius:7px}
+body.classmode .seg.lvl{display:none}
+.group.step{min-width:128px;justify-content:center}
+.group.step::after{color:#2563eb!important;letter-spacing:.02em!important;text-transform:none!important;font-size:11px!important}
+.refit{display:inline-flex;align-items:center;gap:5px;height:30px;margin-left:4px;padding:0 10px;border:0;border-radius:8px;background:var(--accent-soft);color:var(--accent);font:600 12.5px system-ui,sans-serif;cursor:pointer}
+.refit svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}.refit:hover{background:#dbeafe}
+#lostPill{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:7;border:0;border-radius:999px;padding:9px 16px;background:#1e293b;color:#fff;font:14px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 24px -10px rgba(15,23,42,.6)}
+#lostPill b{color:#93c5fd}#lostPill:hover{background:#0f172a}
+#presBar [data-c=fit]{font-size:20px!important}
 .savetop{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:10px;border:0;background:var(--accent);color:#fff;font:600 13.5px system-ui,sans-serif;cursor:pointer;flex:none;box-shadow:0 2px 6px rgba(37,99,235,.3)}
 .savetop svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .savetop:hover{background:#1d4ed8}.savetop.ok{background:#16a34a}
@@ -439,6 +449,7 @@ body.present #coach{top:auto;bottom:90px}
    <button class="rtab" data-tab="file">Fichier</button>
   </div>
   <span class="grow"></span>
+  <div class="seg lvl" id="lvlSeg" title="Afficher seulement les outils essentiels, ou tous les outils"><button type="button" data-s="1">Essentiel</button><button type="button" data-s="0">Tout</button></div>
   <button class="savetop" id="saveTop" title="Enregistrer ou exporter : PDF, PowerPoint/Canva, image… (Ctrl+S)"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Enregistrer</span></button>
   <button class="helpq" id="helpQ" title="Aide pour ce mode">?</button>
   <span id="docTitle" class="brand" title="Nom du tableau (clique pour renommer)">Jomath</span><span id="cloudState" class="cloud"></span><button id="acctBtn" class="acct">Se connecter</button>
@@ -447,22 +458,22 @@ body.present #coach{top:auto;bottom:90px}
  <div id="tools">
   <div class="group" data-label="Sélection">
     <button class="btn rb" data-tool="select" data-icon="select" title="Sélection (V) – glisse dans le vide pour sélectionner une zone"><span>Sélection</span></button>
-    <button class="btn rb" data-tool="lasso" data-icon="lasso" title="Lasso (Q) – entoure à main levée pour sélectionner"><span>Lasso</span></button>
+    <button class="btn rb" data-tool="lasso" data-adv data-icon="lasso" title="Lasso (Q) – entoure à main levée pour sélectionner"><span>Lasso</span></button>
     <button class="btn rb" data-tool="hand" data-icon="hand" title="Se déplacer (H) – ou maintiens Espace"><span>Main</span></button>
   </div>
 
   <div class="panel" data-panel="board">
    <div class="group" data-label="Stylos">
     <button class="btn rb" data-tool="pen" data-icon="pen" title="Stylo (P) – reste appuyé en fin de tracé pour une forme parfaite"><span>Stylo</span></button>
-    <button class="btn rb" data-cmd="ink" id="inkBtn" data-icon="nib" title="Type de stylo : plume (trait qui varie) ou feutre (trait régulier)"><span>Plume</span></button>
+    <button class="btn rb" data-cmd="ink" data-adv id="inkBtn" data-icon="nib" title="Type de stylo : plume (trait qui varie) ou feutre (trait régulier)"><span>Plume</span></button>
     <button class="btn rb" data-tool="hl" data-icon="hl" title="Surligneur (M)"><span>Surligneur</span></button>
     <button class="btn rb" data-tool="eraser" data-icon="eraser" title="Gomme (E)"><span>Gomme</span></button>
-    <button class="btn rb" data-cmd="erasemode" id="eraseModeBtn" data-icon="eraser" title="Gomme fine : n'efface que la partie touchée du trait"><span>Gomme fine</span></button>
+    <button class="btn rb" data-cmd="erasemode" data-adv id="eraseModeBtn" data-icon="eraser" title="Gomme fine : n'efface que la partie touchée du trait"><span>Gomme fine</span></button>
    </div>
    <div class="group" data-label="Texte">
     <button class="btn rb" data-tool="text" data-icon="text" title="Texte au clavier (T)"><span>Texte</span></button>
     <button class="btn rb" data-tool="hwm" data-icon="hwm" title="Écris une formule à la main : elle devient du texte mathématique (Y)"><span>Écrit → Maths</span></button>
-    <button class="btn rb" data-tool="hw" data-icon="hw" title="Écris à la main : ton écriture devient du texte (W)"><span>Écrit → Texte</span></button>
+    <button class="btn rb" data-tool="hw" data-adv data-icon="hw" title="Écris à la main : ton écriture devient du texte (W)"><span>Écrit → Texte</span></button>
     <button class="btn rb" data-cmd="formula" data-icon="formula" title="Formule mathématique (fractions, racines, systèmes…)"><span>Formule</span></button>
    </div>
    <div class="group" data-label="Fond">
@@ -472,19 +483,22 @@ body.present #coach{top:auto;bottom:90px}
   </div>
 
   <div class="panel" data-panel="ins">
-   <div class="group" data-label="Créer">
-    <button class="btn rb gen" data-cmd="gen" data-icon="spark" title="Variantes : sélectionne un énoncé (ou clic droit dessus) pour en proposer d’autres de même difficulté"><span>Variantes</span></button>
-    <button class="btn rb" data-cmd="genfull" data-icon="tpl" title="Générateur complet : modèles, plusieurs exercices d’un coup"><span>Générateur</span></button>
-    <button class="btn rb" data-cmd="phr" data-icon="quote" title="Mes phrases types à insérer en un clic"><span>Phrases types</span></button>
+   <div class="group step" data-label="① Écrire l’énoncé">
+    <button class="btn rb" data-tool="text" data-icon="text" title="Écrire l’énoncé au clavier (T)"><span>Texte</span></button>
     <button class="btn rb" id="exBtn" title="Titre « Exercice n »"><i>Ex.</i><span>Titre</span></button>
+    <button class="btn rb" data-cmd="phr" data-icon="quote" title="Mes phrases types à insérer en un clic"><span>Phrases types</span></button>
    </div>
-   <div class="group" data-label="Correction">
-    <button class="btn rb" data-cmd="tpl" data-icon="tpl" title="Crée les calques Énoncé (à verrouiller) et Correction"><span>Énoncé / Corr.</span></button>
-    <button class="btn rb" data-tool="cover" data-icon="cover" title="Cacher une réponse (B) – elle se révèle en classe"><span>Cacher</span></button>
-    <button class="btn rb" data-cmd="revealall" data-icon="eye" title="Révéler toutes les réponses cachées"><span>Tout révéler</span></button>
-    <button class="btn rb" data-cmd="hideall" data-icon="eyeoff" title="Recacher toutes les réponses"><span>Tout cacher</span></button>
+   <div class="group step" data-label="② Autres versions">
+    <button class="btn rb gen" data-cmd="gen" data-icon="spark" title="Sélectionne ton énoncé (ou clic droit dessus) : 6 versions avec d’autres prénoms et nombres, même difficulté"><span>Variantes</span></button>
+    <button class="btn rb" data-cmd="genfull" data-icon="tpl" data-adv title="Générateur complet : modèles, plusieurs exercices d’un coup"><span>Générateur</span></button>
    </div>
-   <div class="group" data-label="Montrer">
+   <div class="group step" data-label="③ Cacher la réponse">
+    <button class="btn rb" data-tool="cover" data-icon="cover" title="Dessine un rectangle sur la réponse : elle se révèle en classe (B)"><span>Cacher</span></button>
+    <button class="btn rb" data-cmd="tpl" data-icon="tpl" data-adv title="Crée les calques Énoncé (à verrouiller) et Correction"><span>Énoncé / Corr.</span></button>
+    <button class="btn rb" data-cmd="revealall" data-icon="eye" data-adv title="Révéler toutes les réponses cachées"><span>Tout révéler</span></button>
+    <button class="btn rb" data-cmd="hideall" data-icon="eyeoff" data-adv title="Recacher toutes les réponses"><span>Tout cacher</span></button>
+   </div>
+   <div class="group step" data-label="④ Montrer">
     <button class="btn rb present" data-cmd="classmode" data-icon="present" title="Passer en mode En classe pour montrer l'exercice"><span>Montrer en classe</span></button>
    </div>
   </div>
@@ -493,12 +507,12 @@ body.present #coach{top:auto;bottom:90px}
    <div class="group" data-label="Importer">
     <button class="btn rb" id="imgBtn" data-icon="image" title="Image ou photo d'exercice (ou Ctrl+V)"><span>Image</span></button>
     <button class="btn rb" data-cmd="pdfimp" data-icon="pdf" title="Importer une fiche PDF pour écrire dessus"><span>PDF</span></button>
-    <button class="btn rb" data-cmd="canvaimp" data-icon="canva" title="Importer un design Canva (PowerPoint .pptx : chaque élément devient un calque)"><span>Canva</span></button>
+    <button class="btn rb" data-cmd="canvaimp" data-adv data-icon="canva" title="Importer un design Canva (PowerPoint .pptx : chaque élément devient un calque)"><span>Canva</span></button>
    </div>
    <div class="group" data-label="Ajouter">
     <button class="btn rb" data-cmd="note" data-icon="note" title="Post-it"><span>Post-it</span></button>
-    <button class="btn rb" data-cmd="date" data-icon="date" title="Écrire la date du jour"><span>Date</span></button>
-    <button class="btn rb" data-cmd="table" data-icon="table" title="Tableau"><span>Tableau</span></button>
+    <button class="btn rb" data-cmd="date" data-adv data-icon="date" title="Écrire la date du jour"><span>Date</span></button>
+    <button class="btn rb" data-cmd="table" data-adv data-icon="table" title="Tableau"><span>Tableau</span></button>
     <button class="btn rb" data-cmd="addpage" data-icon="addpage" title="Nouvelle page"><span>Page</span></button>
    </div>
   </div>
@@ -511,17 +525,17 @@ body.present #coach{top:auto;bottom:90px}
    <div class="group" data-label="Exporter">
     <button class="btn rb" data-cmd="pdf" data-icon="pdf" title="Télécharger en PDF"><span>PDF</span></button>
     <button class="btn rb" data-cmd="canvaexp" data-icon="canva" title="PowerPoint à ouvrir dans Canva (les calques restent séparés)"><span>Canva / PowerPoint</span></button>
-    <button class="btn rb" data-cmd="png" data-icon="image" title="Image de la page"><span>Image</span></button>
+    <button class="btn rb" data-cmd="png" data-adv data-icon="image" title="Image de la page"><span>Image</span></button>
     <button class="btn rb" data-cmd="print" data-icon="print" title="Imprimer toutes les pages"><span>Imprimer</span></button>
    </div>
    <div class="group" data-label="Ouvrir et partager">
     <button class="btn rb" data-cmd="open" data-icon="open" title="Ouvrir un fichier .tableau, PDF ou PowerPoint"><span>Ouvrir</span></button>
-    <button class="btn rb" data-cmd="share" data-icon="share" title="Partager"><span>Partager</span></button>
+    <button class="btn rb" data-cmd="share" data-adv data-icon="share" title="Partager"><span>Partager</span></button>
     <button class="btn rb" data-cmd="boards" data-icon="tab" title="Tous mes tableaux"><span>Mes tableaux</span></button>
    </div>
    <div class="group" data-label="Pages">
     <button class="btn rb" data-cmd="addpage" data-icon="addpage" title="Nouvelle page"><span>Nouvelle page</span></button>
-    <button class="btn rb" data-cmd="duppage" data-icon="tpl" title="Dupliquer la page"><span>Dupliquer</span></button>
+    <button class="btn rb" data-cmd="duppage" data-adv data-icon="tpl" title="Dupliquer la page"><span>Dupliquer</span></button>
    </div>
   </div>
 
@@ -536,7 +550,7 @@ body.present #coach{top:auto;bottom:90px}
     <button class="btn rb" id="tableBtn" data-icon="table" title="Tableau de valeurs"><span>Valeurs</span></button>
     <button class="btn rb" data-cmd="tsign" data-icon="tsign" title="Tableau de signes"><span>Signes</span></button>
     <button class="btn rb" data-cmd="tvar" data-icon="tvar" title="Tableau de variations"><span>Variations</span></button>
-    <button class="btn rb" data-cmd="tprop" data-icon="table" title="Tableau de proportionnalité"><span>Proportion.</span></button>
+    <button class="btn rb" data-cmd="tprop" data-adv data-icon="table" title="Tableau de proportionnalité"><span>Proportion.</span></button>
    </div>
    <div class="group" data-label="Stats et fractions">
     <button class="btn rb" data-cmd="chart" data-icon="chart" title="Diagramme en barres ou circulaire"><span>Diagramme</span></button>
@@ -549,18 +563,18 @@ body.present #coach{top:auto;bottom:90px}
     <button class="btn rb" data-tool="point" data-icon="point" title="Point (K) – s'accroche aux droites, cercles et intersections"><span>Point</span></button>
     <button class="btn rb" data-tool="line" data-icon="line" title="Segment (L)"><span>Segment</span></button>
     <button class="btn rb" data-tool="dline" data-icon="dline" title="Droite (D)"><span>Droite</span></button>
-    <button class="btn rb" data-tool="ray" data-icon="ray" title="Demi-droite (U)"><span>Demi-droite</span></button>
-    <button class="btn rb" data-tool="arrow" data-icon="arrow" title="Vecteur / flèche (A)"><span>Vecteur</span></button>
+    <button class="btn rb" data-tool="ray" data-adv data-icon="ray" title="Demi-droite (U)"><span>Demi-droite</span></button>
+    <button class="btn rb" data-tool="arrow" data-adv data-icon="arrow" title="Vecteur / flèche (A)"><span>Vecteur</span></button>
     <button class="btn rb" data-tool="circle" data-icon="circle" title="Compas / cercle (C)"><span>Cercle</span></button>
-    <button class="btn rb" data-tool="arc" data-icon="arc" title="Arc de cercle au compas (O)"><span>Arc</span></button>
+    <button class="btn rb" data-tool="arc" data-adv data-icon="arc" title="Arc de cercle au compas (O)"><span>Arc</span></button>
     <button class="btn rb" data-tool="poly" data-icon="poly" title="Polygone (G)"><span>Polygone</span></button>
-    <button class="btn rb" data-tool="regpoly" data-icon="regpoly" title="Polygone régulier"><span>Régulier</span></button>
-    <select id="sides" title="Nombre de côtés du polygone régulier"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>12</option></select>
+    <button class="btn rb" data-tool="regpoly" data-adv data-icon="regpoly" title="Polygone régulier"><span>Régulier</span></button>
+    <select id="sides" data-adv title="Nombre de côtés du polygone régulier"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>12</option></select>
     <button class="btn rb" data-tool="rect" data-icon="rect" title="Rectangle (R)"><span>Rectangle</span></button>
    </div>
    <div class="group" data-label="Mesurer">
     <button class="btn rb" data-tool="angle" data-icon="angle" title="Mesurer un angle (N)"><span>Angle</span></button>
-    <button class="btn rb" data-tool="measure" data-icon="measure" title="Coter une longueur"><span>Cote</span></button>
+    <button class="btn rb" data-tool="measure" data-adv data-icon="measure" title="Coter une longueur"><span>Cote</span></button>
     <button class="btn rb" data-cmd="ruler" id="rulerBtn" data-icon="ruler" title="Règle virtuelle : déplace-la, tourne-la (⟳), trace au stylo le long du bord"><span>Règle</span></button>
     <button class="btn rb" data-cmd="sq" id="sqBtn" data-icon="sq" title="Équerre virtuelle"><span>Équerre</span></button>
     <button class="btn rb" data-cmd="prot" id="protBtn" data-icon="prot" title="Rapporteur virtuel"><span>Rapporteur</span></button>
@@ -568,15 +582,15 @@ body.present #coach{top:auto;bottom:90px}
    <div class="group" data-label="Transformer">
     <button class="btn rb" data-xf="sym" data-icon="xf" title="Symétrie axiale : clique la figure, puis l'axe"><span>Sym. axiale</span></button>
     <button class="btn rb" data-xf="symc" data-icon="symc" title="Symétrie centrale : clique la figure, puis le centre"><span>Sym. centrale</span></button>
-    <button class="btn rb" data-xf="trans" data-icon="trans" title="Translation"><span>Translation</span></button>
-    <button class="btn rb" data-xf="rot" data-icon="rot" title="Rotation"><span>Rotation</span></button>
-    <button class="btn rb" data-xf="hom" data-icon="hom" title="Homothétie"><span>Homothétie</span></button>
+    <button class="btn rb" data-xf="trans" data-adv data-icon="trans" title="Translation"><span>Translation</span></button>
+    <button class="btn rb" data-xf="rot" data-adv data-icon="rot" title="Rotation"><span>Rotation</span></button>
+    <button class="btn rb" data-xf="hom" data-adv data-icon="hom" title="Homothétie"><span>Homothétie</span></button>
    </div>
    <div class="group" data-label="Réglages">
-    <button class="btn rb" id="autoPtsBtn" data-icon="autopts" title="Points automatiques aux extrémités et sommets"><span>Points auto</span></button>
-    <button class="btn rb" id="snapBtn" data-icon="magnet" title="Aimanter au quadrillage"><span>Aimant</span></button>
+    <button class="btn rb" id="autoPtsBtn" data-adv data-icon="autopts" title="Points automatiques aux extrémités et sommets"><span>Points auto</span></button>
+    <button class="btn rb" id="snapBtn" data-adv data-icon="magnet" title="Aimanter au quadrillage"><span>Aimant</span></button>
     <button class="btn rb" data-cmd="grid" data-icon="bg" title="Quadrillage de la feuille de géométrie"><span>Quadrillage</span></button>
-    <button class="btn rb" data-cmd="bgpop" data-icon="paper" title="Fond de la feuille de géométrie"><span>Fond</span></button>
+    <button class="btn rb" data-cmd="bgpop" data-adv data-icon="paper" title="Fond de la feuille de géométrie"><span>Fond</span></button>
    </div>
   </div>
 
@@ -586,7 +600,7 @@ body.present #coach{top:auto;bottom:90px}
   <div class="group" data-label="Taille et style">
     <input type="range" id="size" min="1" max="20" title="Épaisseur / taille du texte"><span id="sizeVal"></span>
     <button class="btn" id="dashBtn" data-icon="dash" title="Pointillés"></button>
-    <button class="btn" id="fillBtn" data-icon="fill" title="Remplissage léger des formes"></button>
+    <button class="btn" id="fillBtn" data-adv data-icon="fill" title="Remplissage léger des formes"></button>
   </div>
  </div>
  <div class="group" id="fixedRight">
@@ -629,8 +643,10 @@ body.present #coach{top:auto;bottom:90px}
     <button data-c="calc" title="Calculatrice"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h1M12 11h1M8 14.5h1M12 14.5h1M8 18h1M12 18h1M16 14v4"/></svg></button>
     <span class="psep"></span>
     <button data-c="space" id="presSpace" title="Montrer le tableau ou la feuille de géométrie">✏️ Tableau</button>
+    <button data-c="fit" title="Recentrer : voir tout le travail">⌖</button>
     <button data-c="fs" title="Plein écran (vidéoprojecteur)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
+  <button id="lostPill" hidden>⌖ Ton travail est hors de l’écran · <b>Recentrer</b></button>
   <div id="coach" class="card" hidden><div class="cth"><b id="coachT"></b><button id="coachX" title="Fermer">×</button></div><ol id="coachL"></ol>
     <div class="cfoot"><a id="coachG" href="guide.html" target="_blank" rel="noopener">📘 Voir le guide</a><button id="coachOk" class="gbtn primary">Compris</button></div></div>
   <div id="calc" class="card widget" hidden style="top:20px;left:470px"><div class="wh"><span>Calculatrice</span><button data-close title="Fermer">×</button></div>
@@ -663,7 +679,7 @@ body.present #coach{top:auto;bottom:90px}
     <button class="btn sm" id="zoomOut" data-icon="minus" title="Dézoomer"></button>
     <button id="zoomVal" title="Revenir à 100 %">100%</button>
     <button class="btn sm" id="zoomIn" data-icon="plus" title="Zoomer"></button>
-    <button class="btn sm" id="fitBtn" data-icon="fit" title="Tout voir"></button>
+    <button class="refit" id="fitBtn" title="Recentrer : voir tout le travail (Ctrl+0)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Recentrer</button>
   </div>
 </div>
 </div>
@@ -2253,7 +2269,18 @@ $('#timerBtn').addEventListener('click',()=>{const t=$('#timer');t.hidden=!t.hid
 $('#zoomIn').addEventListener('click',()=>zoomAt({x:W/2,y:Hh/2},1.25));
 $('#zoomOut').addEventListener('click',()=>zoomAt({x:W/2,y:Hh/2},1/1.25));
 $('#zoomVal').addEventListener('click',()=>zoomAt({x:W/2,y:Hh/2},1/V().z));
-$('#fitBtn').addEventListener('click',fitView);
+function smoothFit(){const v=V(),from={z:v.z,ox:v.ox,oy:v.oy};fitView();const to={z:v.z,ox:v.ox,oy:v.oy};Object.assign(v,from);const t0=performance.now();
+  (function st(){const k=Math.min(1,(performance.now()-t0)/320),e=1-Math.pow(1-k,3);v.z=from.z+(to.z-from.z)*e;v.ox=from.ox+(to.ox-from.ox)*e;v.oy=from.oy+(to.oy-from.oy)*e;req(3);if(k<1)requestAnimationFrame(st);else scheduleSave();})();
+  $('#lostPill').hidden=true;}
+$('#fitBtn').addEventListener('click',smoothFit);
+$('#lostPill').addEventListener('click',smoothFit);
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(e.key==='0'||e.code==='Digit0'||e.code==='Numpad0')&&docOpen&&!$('#home').offsetParent){e.preventDefault();smoothFit();}},true);
+setInterval(()=>{const p=docOpen&&!document.hidden&&page();if(!p||!$('#home').hidden){$('#lostPill').hidden=true;return;}
+  const b=contentBounds(p),r=visRect();$('#lostPill').hidden=!b||(b.x<r.x1&&b.x+b.w>r.x0&&b.y<r.y1&&b.y+b.h>r.y0);},700);
+function setSimple(on){opt.simple=on;document.body.classList.toggle('simple',on);document.querySelectorAll('#lvlSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===(on?'1':'0')));saveOpts();}
+$('#lvlSeg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;setSimple(b.dataset.s==='1');
+  toast(opt.simple?'Mode Essentiel : seulement les outils les plus utiles':'Tous les outils sont affichés');});
+setSimple(opt.simple!==false);
 $('#penOnly').addEventListener('change',e=>{opt.penOnly=e.target.checked;saveOpts();syncUI();toast(opt.penOnly?'Mode stylet : seul le stylet écrit, le doigt déplace la page':'Mode stylet désactivé');});
 function syncUI(){
   if($('#inkBtn')){$('#inkBtn').querySelector('span').textContent=opt.ink==='feutre'?'Feutre':'Plume';$('#eraseModeBtn').classList.toggle('on',opt.eraseMode==='precis');}
@@ -3640,6 +3667,7 @@ const COACH={
   prep:{t:'✏️ Préparer : créer tes cours et tes exercices',a:'exercice',s:['<b>Écrire</b> : stylo, texte, formules. La trousse à gauche change de stylo en un geste.',
     '<b>Clic droit sur un énoncé</b> (ou ✨ Variantes) : 6 versions avec d’autres prénoms et nombres, même difficulté, correction comprise.',
     '<b>Enregistrer</b> (bouton bleu en haut) ou l’onglet <b>Fichier</b> : PDF, Canva, image, impression.',
+    'Perdu ? <b>⌖ Recentrer</b> (en bas à droite) remet tout ton travail à l’écran. <b>Essentiel / Tout</b> (en haut) affiche plus ou moins d’outils.',
     'Mets la correction sur le calque <b>Correction</b> (Ctrl+Entrée crée un nouveau calque).',
     'Quand c’est prêt, clique <b>🎓 En classe</b> en haut pour le montrer aux élèves.']},
   geo:{t:'📐 Géométrie : faire des figures',a:'geometrie',s:['Choisis <b>Segment</b>, <b>Droite</b>, <b>Cercle</b>… et trace : les points se nomment tout seuls.',
@@ -3687,6 +3715,7 @@ function classCmd(c,b){
   else if(c==='picker'){$('#picker').hidden=false;if(!names().length)$('#pickList').click();}
   else if(c==='calc'){const k=$('#calc');k.hidden=!k.hidden;}
   else if(c==='fs')toggleFs();
+  else if(c==='fit')smoothFit();
   else if(c==='space'){opt.space=opt.space==='geo'?'board':'geo';ensureMode(page());fixActive();renderLayers();sels=[];req(3);setTimeout(fitView,30);updatePres();
     toast(opt.space==='geo'?'Tu montres la feuille de géométrie':'Tu montres le tableau');}}
 

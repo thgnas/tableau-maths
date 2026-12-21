@@ -1,6 +1,6 @@
 // Tableau Maths : fonctionnement hors ligne.
 // L'appli est servie depuis le réseau quand il y en a (pour recevoir les mises à jour), sinon depuis le cache.
-const CACHE = 'tableau-maths-v7';
+const CACHE = 'tableau-maths-v8';
 const SHELL = ['./', './index.html', './guide.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 const CDN = [
   'https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js',
