@@ -294,21 +294,20 @@ body.present #presBar{position:fixed;left:50%;bottom:18px;transform:translateX(-
 #presBar svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #presBar .psep{width:1px;height:26px;background:rgba(255,255,255,.2);margin:0 4px;flex:none}
 #presLayers{display:none}
-body.present #presLayers:not([hidden]){position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:41;display:block;width:min(340px,calc(100vw - 32px));max-height:min(60vh,460px);overflow:auto;padding:8px;border-radius:16px;background:rgba(15,23,42,.94);color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.4);font:500 14px system-ui,sans-serif}
-#presLayers .plh{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 8px;font-weight:700;font-size:13px;opacity:.85}
-#presLayers .plh button{background:transparent;border:0;color:#fff;font-size:20px;cursor:pointer;line-height:1;padding:0 4px}
-#presLayers .plr{display:flex;align-items:center;gap:6px;padding:3px;border-radius:11px;cursor:pointer}
-#presLayers .plr:hover{background:rgba(255,255,255,.08)}
-#presLayers .plr.on{background:rgba(37,99,235,.45)}
-#presLayers .plr.hid .pln{opacity:.45;text-decoration:line-through}
-#presLayers .pleye{flex:none;width:42px;height:38px;border:0;border-radius:9px;background:rgba(255,255,255,.12);display:grid;place-items:center;cursor:pointer}
-#presLayers .plr.hid .pleye{background:transparent;outline:1px dashed rgba(255,255,255,.35)}
-#presLayers .pleye svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#presLayers .pln{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#presLayers .plw{flex:none;font-size:12px;opacity:.9;padding-right:6px}
-#presLayers .pladd{width:100%;margin-top:6px;height:38px;border:1px dashed rgba(255,255,255,.35);border-radius:10px;background:transparent;color:#fff;font:600 13.5px system-ui,sans-serif;cursor:pointer}
-#presLayers .pladd:hover{background:rgba(255,255,255,.08)}
-#presLayers .plf{font-size:11.5px;opacity:.6;padding:6px 6px 2px}
+body.present #presLayers:not([hidden]){position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:41;display:flex;align-items:center;gap:6px;padding:6px;border-radius:16px;background:rgba(15,23,42,.88);box-shadow:0 10px 26px rgba(0,0,0,.3);max-width:calc(100vw - 16px);overflow-x:auto;font:600 15px system-ui,sans-serif;scrollbar-width:none}
+#presLayers::-webkit-scrollbar{display:none}
+#presLayers button{flex:none;height:44px;border:0;border-radius:12px;cursor:pointer;color:#fff;font:inherit;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+#presLayers .plnav{width:44px;justify-content:center;background:rgba(255,255,255,.1);font-size:22px}
+#presLayers .plnav:hover{background:rgba(255,255,255,.2)}#presLayers .plnav:disabled{opacity:.3;cursor:default}
+#presLayers .plc{padding:0 14px 0 10px;background:rgba(255,255,255,.1);max-width:220px}
+#presLayers .plc span{overflow:hidden;text-overflow:ellipsis}
+#presLayers .plc:hover{background:rgba(255,255,255,.18)}
+#presLayers .plc.on{background:#2563eb;box-shadow:0 0 0 2px #93c5fd inset}
+#presLayers .plc.hid{background:transparent;outline:1.5px dashed rgba(255,255,255,.35);outline-offset:-2px;color:rgba(255,255,255,.55)}
+#presLayers .plc svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#presLayers .plc b{font-variant-numeric:tabular-nums;opacity:.6;font-weight:700}
+#presLayers .pladd{width:44px;justify-content:center;background:transparent;outline:1.5px dashed rgba(255,255,255,.35);outline-offset:-2px;font-size:22px}
+#presLayers .pladd:hover{background:rgba(255,255,255,.1)}
 #presPage{font:600 13px system-ui,sans-serif;padding:0 6px;opacity:.85;font-variant-numeric:tabular-nums;white-space:nowrap}
 .btn.rb.present{color:var(--accent)}
 .hguidecard{display:flex;align-items:center;gap:16px;margin:0 0 30px;padding:16px 20px;border-radius:16px;text-decoration:none;color:#0f172a;background:linear-gradient(135deg,#eef3ff,#f5f0ff);border:1px solid #dbe4ff;transition:.15s}
@@ -645,7 +644,7 @@ body.present #coach{top:auto;bottom:90px}
     <span class="psep"></span>
     <button data-p="back" id="presBackBtn" title="Revenir d’une étape (←)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg></button>
     <button data-p="step" id="presStep" class="pmain" title="Révéler la suite (→ ou Espace)">Révéler</button>
-    <button data-c="layers" id="presLayBtn" title="Calques : montrer, cacher, choisir où écrire (touches 1 à 9)"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>Calques</button>
+    <button data-c="layers" id="presLayBtn" title="Afficher / masquer la bande des calques"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>Calques</button>
     <span class="psep"></span>
     <button data-pt="pen" title="Écrire"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.8L16 4.4l3.6 3.6L8.8 18.8z"/></svg></button>
     <button data-pt="hl" title="Surligner"><svg viewBox="0 0 24 24"><path d="M9 14.5L5 19h5.5l2-2"/><path d="M9 14.5l8.5-10.5 3.5 3-8.5 10.5z"/></svg></button>
@@ -2498,7 +2497,8 @@ addEventListener('keydown',e=>{
   const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
   if(pres){if(e.key==='Escape'){e.preventDefault();exitPresent();return;}
     if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();presStep();return;}if(e.key==='ArrowLeft'){e.preventDefault();presBack();return;}
-    if(!mod&&!e.altKey&&/^[1-9]$/.test(e.key)){const l=page().layers[+e.key-1];if(l){e.preventDefault();presToggleLayer(l);}return;}
+    if(!mod&&!e.altKey&&/^[1-9]$/.test(e.key)){const l=page().layers[+e.key-1];if(l){e.preventDefault();presGoLayer(l);}return;}
+    if(!mod&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();presStepLayer(e.key==='ArrowUp'?1:-1);return;}
     if(!mod&&k==='c'){e.preventDefault();togglePresLayers();return;}}
   if(mod&&e.key==='Enter'){e.preventDefault();newLayerQuick();return;}
   if((mod||e.altKey)&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();stepLayer(e.key==='ArrowUp'?1:-1);return;}
@@ -3519,23 +3519,25 @@ $('#presBar').addEventListener('click',e=>{const b=e.target.closest('button');if
   if(b.dataset.c){classCmd(b.dataset.c,b);return;}if(b.dataset.p==='undo'){undo();return;}
   if(b.dataset.pt){setTool(b.dataset.pt);updatePres();return;}
   const a=b.dataset.p;if(a==='prev')stepPage(-1);else if(a==='next')stepPage(1);else if(a==='step')presStep();else if(a==='back')presBack();else if(a==='exit')exitPresent();});
-/* Calques en classe : montrer / cacher un calque, choisir celui où l'on écrit */
-function renderPresLayers(){const box=$('#presLayers');if(!box||box.hidden||!pres)return;const p=page(),act=layer(),n=p.layers.length;
-  box.innerHTML='<div class="plh"><span>Calques · '+(opt.space==='geo'?'Géométrie':'Tableau')+'</span><button data-pl="x" title="Fermer">×</button></div>'+
-    [...p.layers].map((l,i)=>({l,i})).reverse().map(({l,i})=>`<div class="plr ${l.id===act.id?'on':''} ${l.visible?'':'hid'}" data-id="${l.id}" title="Clique sur le nom pour écrire sur ce calque">
-    <button class="pleye" data-pl="eye" title="${l.visible?'Cacher':'Montrer'} (touche ${i+1})">${svg(ICONS[l.visible?'eye':'eyeoff'])}</button>
-    <span class="pln">${i<9?'<b style="opacity:.55;font-variant-numeric:tabular-nums">'+(i+1)+'</b> ':''}${esc(l.name)}${l.locked?' 🔒':''}</span>${l.id===act.id?'<span class="plw">✏️ on écrit ici</span>':''}</div>`).join('')+
-    '<button class="pladd" data-pl="add">+ Nouveau calque pour écrire</button><div class="plf">Touches 1 à '+Math.min(n,9)+' : montrer / cacher un calque</div>';
+/* Calques en classe : une bande de boutons, un par calque. Toucher un calque = le montrer et écrire dessus ;
+   retoucher le calque en cours = le cacher / le remontrer. ‹ › passent au calque d'avant / d'après. */
+function renderPresLayers(){const box=$('#presLayers');if(!box||box.hidden||!pres)return;const p=page(),act=layer(),i0=p.layers.indexOf(act);
+  box.innerHTML=`<button class="plnav" data-pl="prev" title="Calque d’avant (↓)" ${i0>0?'':'disabled'}>‹</button>`+
+    p.layers.map((l,i)=>`<button class="plc ${l.id===act.id?'on':''} ${l.visible?'':'hid'}" data-id="${l.id}" title="${l.id===act.id?(l.visible?'Toucher pour cacher ce calque':'Toucher pour montrer ce calque'):'Montrer ce calque et écrire dessus'}${i<9?' (touche '+(i+1)+')':''}">${svg(ICONS[l.visible?'eye':'eyeoff'])}<b>${i+1}</b><span>${esc(l.name)}${l.locked?' 🔒':''}</span></button>`).join('')+
+    `<button class="plnav" data-pl="next" title="Calque d’après (↑)" ${i0<p.layers.length-1?'':'disabled'}>›</button><button class="pladd" data-pl="add" title="Nouveau calque pour écrire (Ctrl+Entrée)">+</button>`;
+  const on=box.querySelector('.plc.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'nearest'});
   $('#presLayBtn').classList.add('on');}
-function togglePresLayers(on){const box=$('#presLayers');box.hidden=on===undefined?!box.hidden:!on;$('#presLayBtn').classList.toggle('on',!box.hidden);renderPresLayers();}
+function togglePresLayers(on){const box=$('#presLayers');box.hidden=on===undefined?!box.hidden:!on;opt.presChips=!box.hidden;saveOpts();$('#presLayBtn').classList.toggle('on',!box.hidden);renderPresLayers();}
 function presToggleLayer(l){l.visible=!l.visible;sels=sels.filter(s=>s.layer!==l);if(pres)pres.stack=pres.stack.filter(s=>s.l!==l);changed();updatePres();
   toast((l.visible?'👁 ':'🙈 ')+'« '+l.name+' » '+(l.visible?'montré':'caché'));}
-$('#presLayers').addEventListener('click',e=>{const a=e.target.closest('[data-pl]')?.dataset.pl;
-  if(a==='x'){togglePresLayers(false);return;}if(a==='add'){newLayerQuick();return;}
-  const row=e.target.closest('.plr');if(!row)return;const p=page(),l=p.layers.find(x=>x.id===row.dataset.id);if(!l)return;
-  if(a==='eye'){presToggleLayer(l);return;}
-  if(l.locked){toast('« '+l.name+' » est verrouillé 🔒 : on ne peut pas écrire dessus');return;}
-  p.active=l.id;if(!l.visible){l.visible=true;pres.stack=pres.stack.filter(s=>s.l!==l);}sels=[];changed();updatePres();toast('✏️ Tu écris sur « '+l.name+' »');});
+function presGoLayer(l){const p=page();if(!l)return;
+  if(l.id===p.active){presToggleLayer(l);return;}
+  p.active=l.id;if(!l.visible){l.visible=true;if(pres)pres.stack=pres.stack.filter(s=>s.l!==l);}sels=[];changed();updatePres();
+  toast('✏️ Calque « '+l.name+' »'+(l.locked?' 🔒 (verrouillé : on ne peut pas écrire dessus)':''));}
+function presStepLayer(d){const p=page(),i=p.layers.indexOf(layer()),l=p.layers[i+d];if(!l){toast(d>0?'C’est le dernier calque':'C’est le premier calque');return;}presGoLayer(l);}
+$('#presLayers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.pl;
+  if(a==='add'){newLayerQuick();return;}if(a==='prev'){presStepLayer(-1);return;}if(a==='next'){presStepLayer(1);return;}
+  presGoLayer(page().layers.find(x=>x.id===b.dataset.id));});
 function setCovers(open){const p=page();let n=0;for(const l of p.layers)for(const o of l.objects)if(o.type==='cover'&&o.open!==open)n++;
   if(!n){toast(open?'Aucune réponse cachée sur cette page':'Rien à recacher');return;}
   checkpoint();for(const l of p.layers)for(const o of l.objects)if(o.type==='cover')o.open=open;changed();toast(open?n+' réponse(s) révélée(s)':n+' réponse(s) recachée(s)');}
@@ -3895,7 +3897,7 @@ const COACH={
     'C’est une <b>feuille à part</b> (quadrillée) : rien ne se mélange avec Préparer.']},
   class:{t:'🎓 En classe : montrer aux élèves',a:'exercice',s:['<b>→</b> ou <b>Révéler</b> montre la suite : les réponses cachées, puis la correction.',
     'Écris par-dessus avec le <b>stylo</b>, montre avec le <b>laser</b>.',
-    '<b>Calques</b> (barre du bas, ou touches <b>1</b> à <b>9</b>) : montre ou cache un calque, et choisis celui sur lequel tu écris.',
+    '<b>Calques</b> : les boutons au-dessus de la barre. Touche un calque pour le montrer et écrire dessus, retouche-le pour le cacher. <b>‹ ›</b> (ou ↑ ↓) passent d’un calque à l’autre.',
     '<b>Minuteur</b>, <b>dé</b>, <b>tirage au sort</b> et <b>projecteur</b> sont dans la barre du bas.',
     '<b>⛶ Plein écran</b> pour le vidéoprojecteur. Pour modifier, reviens dans <b>✏️ Préparer</b>.']}};
 let lastMode='prep';
@@ -3916,7 +3918,7 @@ function setMode(m){
 document.querySelector('#rtabs .modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode);});
 function enterClass(fs){
   if(edState)commitText();sels=[];construct=null;hideCands();lastMode=opt.tab==='geo'?'geo':'prep';
-  pres={stack:[]};document.body.classList.add('present','classmode');
+  pres={stack:[]};document.body.classList.add('present','classmode');$('#presLayers').hidden=opt.presChips===false;renderPresLayers();
   if(!['pen','laser','hl','eraser'].includes(opt.tool))setTool('pen');
   if(fs)toggleFs(true);markModes();updatePres();
   setTimeout(()=>{resize();fitView();updatePres();},150);showCoachOnce('class');}
