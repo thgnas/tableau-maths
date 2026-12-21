@@ -224,6 +224,7 @@ body.focus #toolbar{display:none}
 .t-exo{background:linear-gradient(135deg,#f0fdf4,#dcfce7)}
 .t-pdf{background:linear-gradient(135deg,#fff7ed,#ffedd5)}
 .t-canva{background:linear-gradient(135deg,#faf5ff,#f3e8ff)}
+.t-gen{background:linear-gradient(135deg,#f5f3ff,#ede9fe)}
 .t-file{background:linear-gradient(135deg,#f8fafc,#e2e8f0)}
 .tpltxt{display:flex;flex-direction:column;gap:2px;padding:12px 14px 14px}
 .tpltxt b{font-size:14.5px;font-weight:650}
@@ -318,6 +319,46 @@ body.present #presBar{position:fixed;left:50%;bottom:18px;transform:translateX(-
 .expcanva span{flex:1;min-width:200px;color:#5b6476}
 .expcanva .hbtn{background:#7c3aed;height:36px;padding:0 14px;border-radius:10px;border:0;color:#fff;font:600 13.5px system-ui,sans-serif;cursor:pointer}
 @media (max-width:640px){.expopts{grid-template-columns:1fr}}
+dialog.xwide{width:min(1060px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
+.genhead{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}.genhead h3{margin:0}
+.gen{display:grid;grid-template-columns:240px 1fr;gap:18px;min-height:0}
+.genside{display:flex;flex-direction:column;gap:8px;min-width:0}
+.genside input{height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit}
+.genmodels{flex:1;overflow:auto;max-height:52vh;border:1px solid var(--line);border-radius:10px;padding:4px}
+.gml{margin:8px 6px 4px;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.gmi{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 9px;border-radius:7px;font:inherit;font-size:13.5px;color:var(--text);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gmi:hover{background:#f1f5f9}.gmi.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.genio{display:flex;justify-content:space-between}
+.genmain{display:flex;flex-direction:column;gap:9px;min-width:0;overflow:auto;max-height:62vh;padding-right:4px}
+.genmain textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:15px "Cambria Math",Georgia,serif;resize:vertical;color:var(--text)}
+.genhelp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.genhelp code,.gv code{background:#eef2ff;color:#4338ca;border-radius:5px;padding:1px 5px;font:600 12px ui-monospace,Consolas,monospace}
+.genbtn{height:34px;padding:0 12px;border-radius:9px;border:1px solid #c7d2fe;background:#eef2ff;color:#4338ca;font:600 13px system-ui,sans-serif;cursor:pointer}
+.genbtn:hover{background:#e0e7ff}
+.gensub{display:flex;align-items:center;gap:10px;margin-top:4px;font-weight:700;font-size:13px}
+.genvars{display:flex;flex-direction:column;gap:6px}
+.gv{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:6px 8px;border:1px solid var(--line);border-radius:9px;font-size:13px}
+.gv b{font-weight:600;min-width:56px}
+.gv input{width:64px;height:30px;border:1px solid var(--line);border-radius:7px;padding:0 6px;font:inherit}
+.gv select{height:30px;border:1px solid var(--line);border-radius:7px;font:inherit;padding:0 4px}
+.genopts{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+label.inl{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:7px;color:var(--text)!important;font-size:13.5px}
+label.inl input[type=text]{height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:inherit;width:180px}
+label.inl input[type=number]{height:32px;width:64px;border:1px solid var(--line);border-radius:8px;padding:0 6px;font:inherit}
+.genprev{display:flex;flex-direction:column;gap:6px}
+.gp{padding:9px 12px;border-radius:10px;background:#f8fafc;border:1px solid var(--line);font:15px "Cambria Math",Georgia,serif;line-height:1.45}
+.gp small{display:block;color:#dc2626;font-size:13.5px;margin-top:2px}
+.genfoot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.genbtns{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
+.gbtn{height:38px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;font:600 13.5px system-ui,sans-serif}
+.gbtn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.rb.gen{color:#7c3aed}
+.phlist{display:flex;flex-direction:column;gap:4px;max-height:50vh;overflow:auto}
+.phr{display:flex;align-items:center;gap:2px}
+.phi{flex:1;text-align:left;border:1px solid var(--line);background:#f8fafc;border-radius:8px;padding:8px 10px;font:14px system-ui,sans-serif;cursor:pointer;color:var(--text)}
+.phi:hover{border-color:#bfdbfe;background:#f5f8ff}
+.phadd{display:flex;gap:8px;margin-top:10px}.phadd input{flex:1;height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit}
+@media (max-width:760px){.gen{grid-template-columns:1fr}.genmodels{max-height:22vh}.genmain{max-height:none}}
 @media (max-width:1180px){.btn.rb span{display:none}.btn.rb{min-width:34px;height:38px}}
 @media (max-width:700px){#symbols{max-width:calc(100vw - 20px);top:auto;bottom:110px}#pagesBar{max-width:calc(100vw - 160px)}}
 </style>
@@ -423,6 +464,10 @@ body.present #presBar{position:fixed;left:50%;bottom:18px;transform:translateX(-
 
   <div class="panel" data-panel="ins">
    <div class="group">
+    <button class="btn rb gen" data-cmd="gen" data-icon="spark" title="Générateur d'exercices : même énoncé, prénoms et nombres différents, correction automatique"><span>Générateur</span></button>
+    <button class="btn rb" data-cmd="phr" data-icon="quote" title="Mes phrases types à insérer en un clic"><span>Phrases types</span></button>
+   </div>
+   <div class="group">
     <button class="btn rb" id="exBtn" title="Titre « Exercice n »"><i>Ex.</i><span>Titre</span></button>
     <button class="btn rb" data-cmd="tpl" data-icon="tpl" title="Crée les calques Énoncé (à verrouiller) et Correction"><span>Énoncé / Corr.</span></button>
     <button class="btn rb" data-cmd="date" data-icon="date" title="Écrire la date du jour"><span>Date</span></button>
@@ -466,7 +511,7 @@ body.present #presBar{position:fixed;left:50%;bottom:18px;transform:translateX(-
     <button class="btn rb" data-cmd="penonly" id="penBtn" data-icon="pen" title="Mode stylet : seul le stylet écrit, le doigt déplace la page"><span>Mode stylet</span></button>
    </div>
    <div class="group">
-    <button class="btn rb" data-cmd="save" data-icon="save" title="Télécharger une copie du tableau (fichier .tableau) – Ctrl+S"><span>Télécharger</span></button>
+    <button class="btn rb" data-cmd="save" data-icon="save" title="Enregistrer sous… : PDF, PowerPoint (Canva), image ou fichier Jomath – Ctrl+S"><span>Enregistrer sous…</span></button>
     <button class="btn rb" data-cmd="open" data-icon="open" title="Ouvrir un fichier .tableau"><span>Ouvrir</span></button>
     <button class="btn rb" data-cmd="png" data-icon="image" title="Exporter la page en image"><span>Image</span></button>
     <button class="btn rb" data-cmd="pdf" data-icon="pdf" title="Exporter toutes les pages en PDF"><span>PDF</span></button>
@@ -603,6 +648,11 @@ body.present #presBar{position:fixed;left:50%;bottom:18px;transform:translateX(-
      <path d="M40 42h76M40 52h60M40 62h68" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
      <path d="M96 66l7 7 16-18" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
      <span class="tpltxt"><b>Exercice + correction</b><small>Énoncé verrouillable, correction à part</small></span></button>
+   <button class="tpl" data-new="gen"><span class="tplart t-gen"><svg viewBox="0 0 160 96">
+     <rect x="22" y="16" width="70" height="64" rx="6" fill="#fff" stroke="#e9d5ff" stroke-width="2"/><path d="M32 32h44M32 44h36M32 56h40" stroke="#c4b5fd" stroke-width="4" stroke-linecap="round"/>
+     <rect x="68" y="22" width="70" height="64" rx="6" fill="#fff" stroke="#c4b5fd" stroke-width="2"/><path d="M78 38h44M78 50h30M78 62h38" stroke="#7c3aed" stroke-width="4" stroke-linecap="round"/>
+     <path d="M132 10l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#f59e0b"/></svg></span>
+     <span class="tpltxt"><b>Générer des exercices</b><small>Même énoncé, prénoms et nombres différents</small></span></button>
    <button class="tpl" data-new="pdf"><span class="tplart t-pdf"><svg viewBox="0 0 160 96">
      <path d="M54 10h40l18 18v58H54z" fill="#fff" stroke="#e2e8f0" stroke-width="2"/><path d="M94 10v18h18" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="2"/>
      <path d="M64 44h38M64 54h30M64 64h34" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
@@ -654,7 +704,7 @@ body.present #presBar{position:fixed;left:50%;bottom:18px;transform:translateX(-
 
 <div id="menu" class="card pop" hidden>
   <button data-m="home">⌂ Accueil – mes tableaux</button>
-  <button data-m="save">⬇ Télécharger (PDF, PowerPoint/Canva, image…)</button>
+  <button data-m="save">⬇ Enregistrer sous… (PDF, PowerPoint/Canva, image…)</button>
   <button data-m="open">Ouvrir un fichier .tableau…</button>
   <hr>
   <button data-m="selAll">Tout sélectionner (calque actif)</button>
@@ -710,14 +760,15 @@ body.present #presBar{position:fixed;left:50%;bottom:18px;transform:translateX(-
     <li><b>Écris</b> directement au stylet ou au doigt. La <b>trousse</b> à gauche change de stylo en un geste.</li>
     <li>Reste appuyé à la fin d’un trait : il devient une <b>forme parfaite</b> (cercle, triangle, segment…).</li>
     <li><b>Ctrl+Entrée</b> crée un nouveau <b>calque</b> : idéal pour séparer l’énoncé de la correction.</li>
-    <li>Les onglets en haut rangent les outils : <b>Tableau blanc</b>, <b>Géométrie</b>, <b>Fonctions</b>, <b>Classe</b>…</li>
+    <li>Onglet <b>Exercice</b> : le <b>Générateur</b> crée des exercices de même difficulté avec d’autres prénoms et nombres, et <b>Présenter</b> révèle la correction pas à pas.</li>
     <li>Tout est <b>enregistré automatiquement</b>. Le bouton ⌂ Accueil ramène à tous tes tableaux.</li>
   </ol>
   <div class="wlinks"><a class="hguide" href="guide.html" target="_blank" rel="noopener">📘 Lire le guide complet</a></div>
   <menu class="rev"><button value="ok" class="primary">C’est parti !</button></menu>
 </form></dialog>
 <dialog id="dlgExport" class="wide"><form method="dialog">
-  <h3>Télécharger « <span id="expTitle"></span> »</h3>
+  <h3>Enregistrer « <span id="expTitle"></span> » sous…</h3>
+  <p class="muted" style="margin:-8px 0 12px">Ton tableau est déjà enregistré automatiquement dans Jomath. Choisis ici un format pour en garder une copie ou l’envoyer.</p>
   <div class="expopts">
     <label class="expo"><input type="radio" name="fmt" value="pdf" checked><span class="ei" style="background:#fee2e2;color:#b91c1c">PDF</span><span class="et"><b>PDF</b><small>Pour imprimer, envoyer par mail, ouvrir partout (et Canva)</small></span></label>
     <label class="expo"><input type="radio" name="fmt" value="pptx"><span class="ei" style="background:#ede9fe;color:#6d28d9">PPTX</span><span class="et"><b>PowerPoint</b><small>Pour Canva, PowerPoint, Google Slides : chaque calque reste un élément, les textes restent modifiables</small></span></label>
@@ -731,7 +782,47 @@ body.present #presBar{position:fixed;left:50%;bottom:18px;transform:translateX(-
     <select id="expSize"><option value="a4l">A4 paysage</option><option value="a4p">A4 portrait</option><option value="fit">Ajusté au contenu</option></select></div>
   <div class="expcanva" id="expCanva"><b>Ouvrir dans Canva</b><span>Télécharge le fichier puis ouvre Canva : clique « Importer » (ou glisse le fichier) pour retrouver tes calques.</span>
     <button type="button" id="expCanvaGo" class="hbtn">Télécharger et ouvrir Canva ↗</button></div>
-  <menu class="rev"><button type="button" id="expGo" class="primary">Télécharger</button><button type="button" id="expShare" hidden>Partager…</button><button value="cancel">Annuler</button></menu>
+  <menu class="rev"><button type="button" id="expGo" class="primary">Enregistrer</button><button type="button" id="expShare" hidden>Partager…</button><button value="cancel">Annuler</button></menu>
+</form></dialog>
+<dialog id="dlgGen" class="xwide"><form method="dialog">
+  <div class="genhead"><h3>✨ Générateur d’exercices</h3><span class="muted">Écris un énoncé une fois : Jomath fabrique des exercices de même difficulté, avec d’autres prénoms et d’autres nombres, et leur correction.</span></div>
+  <div class="gen">
+    <aside class="genside">
+      <button type="button" id="genNew" class="genbtn">+ Nouveau modèle</button>
+      <input id="genSearch" placeholder="Rechercher un modèle" autocomplete="off">
+      <div id="genModels" class="genmodels"></div>
+      <div class="genio"><button type="button" id="genExport" class="link2">Sauvegarder mes modèles</button><button type="button" id="genImport" class="link2">Importer</button></div>
+    </aside>
+    <section class="genmain">
+      <label>Nom du modèle <input type="text" id="genName" placeholder="Ex : Problème de partage – CM2"></label>
+      <label>Énoncé <textarea id="genText" rows="3" placeholder="Ex : Tiago a 2 enfants. Il achète 15 bonbons pour chacun. Combien de bonbons achète-t-il ?"></textarea></label>
+      <div class="genhelp"><button type="button" id="genDetect" class="genbtn">✨ Rendre variables les prénoms et les nombres</button>
+        <span>ou écris toi-même <code>{P1}</code> prénom, <code>{a}</code> nombre, <code>{il}</code> il/elle, <code>{=a*b}</code> calcul</span></div>
+      <label>Correction (facultatif) <textarea id="genAns" rows="2" placeholder="Ex : {P1} achète {=a*b} bonbons."></textarea></label>
+      <div class="gensub">Ce qui change d’un exercice à l’autre</div>
+      <div id="genVars" class="genvars"></div>
+      <div class="genopts"><label class="inl">Condition <input type="text" id="genCond" placeholder="ex : a > b ; b < 10"></label>
+        <label class="inl chk"><input type="checkbox" id="genInt"> Résultats des calculs entiers</label></div>
+      <div class="gensub">Aperçu <button type="button" id="genReroll" class="link2">↻ autres exemples</button></div>
+      <div id="genPrev" class="genprev"></div>
+    </section>
+  </div>
+  <div class="genfoot">
+    <label class="inl">Nombre d’exercices <input type="number" id="genN" value="3" min="1" max="30"></label>
+    <label class="inl chk"><input type="checkbox" id="genHide" checked> Correction cachée (à révéler en présentation)</label>
+    <label class="inl chk"><input type="checkbox" id="genPages"> Une page par exercice</label>
+    <span class="genbtns"><button type="button" id="genDel" class="link" hidden>Supprimer le modèle</button>
+    <button value="cancel" class="gbtn">Fermer</button>
+    <button type="button" id="genSave" class="gbtn">Enregistrer le modèle</button>
+    <button type="button" id="genGo" class="gbtn primary">Créer les exercices</button></span>
+  </div>
+</form></dialog>
+<dialog id="dlgPh"><form method="dialog">
+  <h3>Mes phrases types</h3>
+  <p class="muted" style="margin-top:-6px">Clique une phrase pour l’insérer sur le tableau (ou dans le texte en cours).</p>
+  <div id="phList" class="phlist"></div>
+  <div class="phadd"><input type="text" id="phNew" placeholder="Nouvelle phrase, ex : Entoure la bonne réponse."><button type="button" id="phAdd" class="gbtn primary">Ajouter</button></div>
+  <menu><button value="close">Fermer</button></menu>
 </form></dialog>
 <dialog id="dlgForm"><form method="dialog">
   <h3 id="formTitle"></h3>
@@ -739,6 +830,7 @@ body.present #presBar{position:fixed;left:50%;bottom:18px;transform:translateX(-
   <p id="formNote" class="muted"></p>
   <menu class="rev"><button value="ok" class="primary">OK</button><button value="cancel">Annuler</button></menu>
 </form></dialog>
+<input type="file" id="fileModels" accept=".json,application/json" hidden>
 <input type="file" id="filePptx" accept=".pptx,.pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/pdf" hidden>
 <input type="file" id="filePdf" accept="application/pdf,.pdf" hidden>
 <input type="file" id="fileImg" accept="image/*" hidden>
@@ -894,6 +986,8 @@ const ICONS={
   calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h1M12 11h1M16 11h0M8 14.5h1M12 14.5h1M8 18h1M12 18h1M16 14v4"/>',
   present:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M10 8l4 2-4 2z"/>',
   canva:'<circle cx="12" cy="12" r="9"/><path d="M15.5 9.2a4 4 0 100 5.6"/>',
+  spark:'<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 14l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+  quote:'<path d="M4 6h16M4 11h16M4 16h9"/><path d="M17 15v5l3.5-2.5z" fill="currentColor"/>',
   paper:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 19h4"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
   cloud:'<path d="M7 18h10a4 4 0 00.6-8 6 6 0 00-11.5 1.5A3.3 3.3 0 007 18z"/>',
@@ -1352,7 +1446,7 @@ function recognizeShape(P){
 
 /* ---------- Maths : expressions et texte ---------- */
 const FNMAP={sqrt:'Math.sqrt',racine:'Math.sqrt',sin:'Math.sin',cos:'Math.cos',tan:'Math.tan',abs:'Math.abs',ln:'Math.log',log:'Math.log10',
-  exp:'Math.exp',floor:'Math.floor',arcsin:'Math.asin',arccos:'Math.acos',arctan:'Math.atan',asin:'Math.asin',acos:'Math.acos',atan:'Math.atan'};
+  exp:'Math.exp',floor:'Math.floor',round:'Math.round',arcsin:'Math.asin',arccos:'Math.acos',arctan:'Math.atan',asin:'Math.asin',acos:'Math.acos',atan:'Math.atan'};
 const CONST={pi:'Math.PI',e:'Math.E',x:'x'};
 const NAMES=[...Object.keys(FNMAP),'pi','e','x'].sort((a,b)=>b.length-a.length);
 const fcache=new Map();
@@ -2394,6 +2488,8 @@ $('#toolbar').addEventListener('click',e=>{
     case 'canvaexp':openExport('pptx');break;
     case 'canvaimp':$('#filePptx').click();break;
     case 'guide':window.open('guide.html','_blank','noopener');break;
+    case 'gen':openGen();break;
+    case 'phr':openPh();break;
     case 'grid':{const p=page(),cb=getBg(p);if(cb==='blanc')setBg(p,opt.lastGrid||'carreaux');else{opt.lastGrid=cb;setBg(p,'blanc');saveOpts();}req(1);scheduleSave();break;}
     case 'bgpop':renderBgTiles();togglePop('#bgPop',b);break;
     case 'settings':openSettings();break;
@@ -3017,17 +3113,18 @@ async function newProject(kind){
   if(kind==='file'){$('#fileOpen').click();return;}
   if(kind==='canva'){$('#filePptx').click();return;}
   const day=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
-  const def={geo:'Géométrie',fn:'Fonctions',exo:'Exercice du '+day,pdf:'Fiche annotée'}[kind]||'Cours du '+day;
+  const def={geo:'Géométrie',fn:'Fonctions',exo:'Exercice du '+day,gen:'Exercices du '+day,pdf:'Fiche annotée'}[kind]||'Cours du '+day;
   const t=prompt('Nom du nouveau tableau :',def);if(t===null)return;
   if(docOpen)await saveNow(true);
   const d={id:uid(),title:(t.trim()||def).slice(0,80),pages:[newPage(1)],current:0};
-  if(kind==='exo'){const p=d.pages[0],e=newLayer('Énoncé'),c=newLayer('Correction');p.layers=[e,c];p.active=e.id;}
+  if(kind==='exo'||kind==='gen'){const p=d.pages[0],e=newLayer('Énoncé'),c=newLayer('Correction');p.layers=[e,c];p.active=e.id;}
   loadDoc(d);doc._fresh=true;hideHome();
   {const v=V();v.ox=Math.round(W/2/U)*U;v.oy=Math.round(Hh/2/U)*U;v.z=1;req(3);} // le centre du tableau au milieu de l'écran
   if(kind==='geo'||kind==='fn'){setTab(kind);setTool('select');}else{setTab('board');setTool('pen');}
   if(kind==='fn'){const r=newRepere(toW({x:W/2,y:Hh/2}));layer().objects.push(r);changed();openFnDialog();}
   if(kind==='exo'){opt.layersOpen=true;syncUI();toast('Écris l’énoncé, verrouille-le 🔒, puis passe sur le calque « Correction »');}
   if(kind==='pdf')$('#filePdf').click();
+  if(kind==='gen')setTimeout(()=>openGen(),300);
   saveNow(true);
 }
 async function importProjectFile(f){
@@ -3263,6 +3360,160 @@ $('#expShare').addEventListener('click',e=>runExport(e.currentTarget,async r=>{c
 $('#expCanvaGo').addEventListener('click',e=>{const w=window.open('about:blank','_blank');
   runExport(e.currentTarget,async r=>{download(r.blob,r.name);dlgExport.close();
     if(w)w.location.href='https://www.canva.com/';toast('Fichier téléchargé ✓ Dans Canva : « Importer » puis choisis « '+r.name+' » (ou glisse-le sur Canva)');}).then(()=>{});});
+
+/* ---------- Générateur d'exercices : mêmes énoncés, prénoms et nombres différents ---------- */
+const BOYS='Adam,Ali,Amir,Arthur,Axel,Ayoub,Gabriel,Hugo,Ibrahim,Isaac,Jules,Kylian,Léo,Liam,Louis,Lucas,Malo,Maël,Marius,Mathis,Mohamed,Nathan,Noah,Noé,Nolan,Paul,Raphaël,Rayan,Sacha,Samuel,Théo,Tiago,Timéo,Tom,Victor,Yanis,Youssef,Ethan,Enzo,Évan'.split(',');
+const GIRLS='Agathe,Alice,Ambre,Anna,Aya,Camille,Capucine,Charlotte,Chloé,Clara,Elena,Emma,Eva,Héloïse,Inès,Iris,Jade,Julia,Juliette,Léa,Léna,Lina,Lola,Lou,Louise,Lucie,Maëlys,Manon,Margaux,Mia,Mila,Nina,Nour,Romane,Rose,Salomé,Sarah,Sofia,Yasmine,Zoé'.split(',');
+const NAME_STOP=new Set(['Il','Elle','Ils','Elles','On','Le','La','Les','Un','Une','Des','Combien','Quel','Quelle','Quels','Quelles','Calcule','Calculer','Résoudre','Résous','Donne','Trouve','Exprime','Construis','Justifie','Écris','Monsieur','Madame','Mme','Paris','France','Europe']);
+const GEN_KEY='jomath-modeles',PH_KEY='jomath-phrases';
+const GEN_EX=[
+ {id:'ex-mult',ex:1,name:'Multiplication – paquets',text:'{P1} a {a} paquets de {b} images. Combien d’images a-t-{il} en tout ?',ans:'{P1} a {=a*b} images en tout.',vars:{P1:{k:'name',sex:'x',src:'jm'},a:{k:'num',min:3,max:9,step:1},b:{k:'num',min:4,max:12,step:1}},cond:'',int:true},
+ {id:'ex-part',ex:1,name:'Division – partage',text:'{P1} partage {=a*b} bonbons entre {a} amis. Combien chaque ami reçoit-il de bonbons ?',ans:'Chaque ami reçoit {b} bonbons.',vars:{P1:{k:'name',sex:'x',src:'jm'},a:{k:'num',min:2,max:9,step:1},b:{k:'num',min:3,max:12,step:1}},cond:'',int:true},
+ {id:'ex-prop',ex:1,name:'Proportionnalité – prix',text:'{c} cahiers coûtent {=c*p} €. Combien coûtent {d} cahiers ?',ans:'{d} cahiers coûtent {=d*p} €.',vars:{c:{k:'num',min:2,max:6,step:1},p:{k:'num',min:1.5,max:4,step:.5},d:{k:'num',min:7,max:12,step:1}},cond:'',int:false},
+ {id:'ex-pct',ex:1,name:'Pourcentage – soldes',text:'Un article coûte {a} €. Il est soldé de {b} %. Quel est son nouveau prix ?',ans:'Réduction : {=a*b/100} € ; nouveau prix : {=a-a*b/100} €.',vars:{a:{k:'num',min:20,max:200,step:10},b:{k:'list',values:'10;20;25;30;50'}},cond:'',int:false},
+ {id:'ex-rect',ex:1,name:'Périmètre et aire d’un rectangle',text:'Un rectangle mesure {a} cm de long et {b} cm de large. Calcule son périmètre et son aire.',ans:'Périmètre = 2 × ({a} + {b}) = {=2*(a+b)} cm ; aire = {a} × {b} = {=a*b} cm².',vars:{a:{k:'num',min:5,max:15,step:1},b:{k:'num',min:2,max:9,step:1}},cond:'a > b',int:true},
+ {id:'ex-eq',ex:1,name:'Équation du premier degré',text:'Résoudre l’équation : {a}x + {b} = {=a*s+b}',ans:'{a}x = {=a*s} donc x = {s}.',vars:{a:{k:'num',min:2,max:9,step:1},b:{k:'num',min:1,max:20,step:1},s:{k:'num',min:2,max:12,step:1}},cond:'',int:true},
+ {id:'ex-pyth',ex:1,name:'Théorème de Pythagore',text:'Le triangle ABC est rectangle en A, avec AB = {a} cm et AC = {b} cm. Calcule BC (arrondi au dixième).',ans:'BC² = {a}² + {b}² = {=a^2+b^2} donc BC ≈ {=round(sqrt(a^2+b^2)*10)/10} cm.',vars:{a:{k:'num',min:3,max:12,step:1},b:{k:'num',min:3,max:12,step:1}},cond:'a != b',int:false},
+ {id:'ex-frac',ex:1,name:'Fractions – addition',text:'Calcule : {a}/{c} + {b}/{c}',ans:'{a}/{c} + {b}/{c} = {=a+b}/{c}',vars:{a:{k:'num',min:1,max:9,step:1},b:{k:'num',min:1,max:9,step:1},c:{k:'num',min:3,max:12,step:1}},cond:'a < c ; b < c',int:true},
+ {id:'ex-moy',ex:1,name:'Moyenne de notes',text:'{P1} a eu {a}, {b} et {c} à ses trois contrôles. Quelle est sa moyenne ?',ans:'Moyenne = ({a} + {b} + {c}) ÷ 3 = {=(a+b+c)/3}',vars:{P1:{k:'name',sex:'x',src:'jm'},a:{k:'num',min:6,max:19,step:1},b:{k:'num',min:6,max:19,step:1},c:{k:'num',min:6,max:19,step:1}},cond:'',int:true},
+ {id:'ex-conv',ex:1,name:'Conversion de longueurs',text:'Convertis {a} m en cm, puis {b} cm en m.',ans:'{a} m = {=a*100} cm ; {b} cm = {=b/100} m.',vars:{a:{k:'num',min:2,max:9,step:1},b:{k:'num',min:120,max:950,step:10}},cond:'',int:false}];
+function myModels(){try{return JSON.parse(localStorage.getItem(GEN_KEY))||[];}catch(e){return [];}}
+function saveModels(l){try{localStorage.setItem(GEN_KEY,JSON.stringify(l));}catch(e){toast('Enregistrement des modèles impossible');}}
+const fmtGen=r=>Math.abs(r-Math.round(r))<1e-9?String(Math.round(r)).replace('-','−'):r.toLocaleString('fr-FR',{maximumFractionDigits:2}).replace('-','−');
+function genEval(e,V){const s=e.replace(/(?<![A-Za-zÀ-ÿ])([a-z])(?![A-Za-zÀ-ÿ(])/g,(m,k)=>typeof V[k]==='number'?'('+V[k]+')':m).replace(/×/g,'*').replace(/÷/g,'/');const f=compile(s);return f?f(0):NaN;}
+function genFill(t,V){return t.replace(/\{=([^}]+)\}/g,(m,e)=>{const r=genEval(e,V);return Number.isFinite(r)?fmtGen(r):'?';})
+  .replace(/\{(Il|il|Elle|elle)(\d?)\}/g,(m,w,n)=>{const p=V['P'+(n||1)],s=p&&p.sex==='f'?'elle':'il';return w[0]===w[0].toUpperCase()?s[0].toUpperCase()+s.slice(1):s;})
+  .replace(/\{(P\d|L\d|[a-z])\}/g,(m,k)=>{const v=V[k];if(v===undefined)return m;return typeof v==='object'?v.name:typeof v==='number'?fmtGen(v):v;});}
+function genCondOk(c,V){if(!c||!c.trim())return true;
+  return c.split(/;|\bet\b/).every(part=>{const m=part.match(/^(.*?)(<=|>=|!=|≠|≤|≥|<|>|=)(.*)$/);if(!m)return true;
+    const a=genEval(m[1],V),b=genEval(m[3],V),op=m[2];if(!Number.isFinite(a)||!Number.isFinite(b))return false;
+    return op==='<'?a<b:op==='>'?a>b:op==='<='||op==='≤'?a<=b:op==='>='||op==='≥'?a>=b:op==='!='||op==='≠'?Math.abs(a-b)>1e-9:Math.abs(a-b)<1e-9;});}
+function genPick(m,taken){const V={};
+  for(const [k,s] of Object.entries(m.vars)){
+    if(s.k==='name'){const cls=s.src==='classe'?names():[];const base=cls.length?cls:(s.sex==='f'?GIRLS:s.sex==='g'?BOYS:[...BOYS,...GIRLS]);
+      const pool=base.filter(n=>!taken.has(n)),n=(pool.length?pool:base)[Math.floor(Math.random()*(pool.length||base.length))]||'Alex';taken.add(n);
+      V[k]={name:n,sex:GIRLS.includes(n)?'f':BOYS.includes(n)?'g':(s.sex==='f'?'f':'g')};}
+    else if(s.k==='list'){const L=String(s.values||'').split(/[;\n]/).map(x=>x.trim()).filter(Boolean);const v=L[Math.floor(Math.random()*L.length)]||'';V[k]=isFinite(num(v))&&v!==''?num(v):v;}
+    else{const st=Math.abs(+s.step)||1,lo=Math.min(+s.min,+s.max),hi=Math.max(+s.min,+s.max),n=Math.floor((hi-lo)/st+1e-9);V[k]=+(lo+st*Math.floor(Math.random()*(n+1))).toFixed(6);}}
+  return V;}
+function genMake(m,count){const out=[],seen=new Set(),taken=new Set();
+  for(let tries=0;out.length<count&&tries<count*400;tries++){const V=genPick(m,new Set(taken));if(!genCondOk(m.cond,V))continue;
+    const exprs=[...(m.text+' '+(m.ans||'')).matchAll(/\{=([^}]+)\}/g)].map(x=>genEval(x[1],V));
+    if(exprs.some(r=>!Number.isFinite(r)))continue;if(m.int&&exprs.some(r=>Math.abs(r-Math.round(r))>1e-9))continue;
+    const t=genFill(m.text,V);if(seen.has(t))continue;seen.add(t);for(const v of Object.values(V))if(v&&v.name)taken.add(v.name);
+    out.push({text:t,ans:m.ans?genFill(m.ans,V):''});}
+  return out;}
+function numSpec(str){const v=num(str),dec=(String(str).split(/[.,]/)[1]||'').length;
+  if(dec){const st=dec===1&&Math.abs(v*2-Math.round(v*2))<1e-9?.5:10**-dec,k=Math.max(1,String(Math.floor(v)).length);return {k:'num',min:k===1?1:10**(k-1),max:+(10**k-st).toFixed(dec),step:st};}
+  if(v<10)return {k:'num',min:2,max:9,step:1};
+  const k=String(Math.round(v)).length,st=v>=100&&v%100===0?100:v%10===0?10:1;return {k:'num',min:10**(k-1),max:10**k-st,step:st};}
+function genDetect(m){const known=new Set([...BOYS,...GIRLS]),map={};let pi=Object.keys(m.vars).filter(k=>/^P\d$/.test(k)).length;
+  const conv=t=>t.replace(/([A-ZÀ-Ý][a-zà-ÿ]+(?:-[A-ZÀ-Ý][a-zà-ÿ]+)?)/g,(w,_,off,str)=>{
+    const before=str.slice(0,off),start=/^\s*$/.test(before)||/[.!?:]\s*$/.test(before),prevBrace=/\{$/.test(before);
+    if(prevBrace||!(known.has(w)||(!start&&!NAME_STOP.has(w))))return w;
+    if(!map[w]){map[w]='P'+(++pi);m.vars[map[w]]={k:'name',sex:GIRLS.includes(w)?'f':BOYS.includes(w)?'g':'x',src:'jm'};}return '{'+map[w]+'}';});
+  m.text=conv(m.text);m.ans=conv(m.ans||'');
+  if(Object.keys(map).length===1){const pr=t=>t.replace(/(^|[^A-Za-zÀ-ÿ{])(il|elle|Il|Elle)(?![A-Za-zÀ-ÿ])(?!\s+(y a|faut|s’agit|s'agit|reste|était une fois))/g,(x,p,w)=>p+'{'+(w[0]==='I'||w[0]==='E'?'Il':'il')+'}');m.text=pr(m.text);m.ans=pr(m.ans);}
+  const letters='abcdefghjkmnpqrstuvw'.split('').filter(l=>!m.vars[l]);let li=0;const nmap={};
+  m.text=m.text.replace(/(\{[^}]*\})|(\d+(?:,\d+)?)/g,(x,br,d)=>{if(br)return br;const l=letters[li++];if(!l)return x;m.vars[l]=numSpec(d);nmap[d]=nmap[d]||l;return '{'+l+'}';});
+  return Object.keys(map).length+li;}
+function genSyncVars(m){
+  m.text=m.text.replace(/\{prénom(\d?)\}/gi,(x,n)=>'{P'+(n||1)+'}');m.ans=(m.ans||'').replace(/\{prénom(\d?)\}/gi,(x,n)=>'{P'+(n||1)+'}');
+  const all=m.text+' '+m.ans,keys=new Set();
+  for(const x of all.matchAll(/\{(P\d|L\d|[a-z])\}/g))keys.add(x[1]);
+  for(const x of all.matchAll(/\{=([^}]+)\}/g))for(const y of x[1].matchAll(/(?<![A-Za-zÀ-ÿ])([a-z])(?![A-Za-zÀ-ÿ(])/g))if(!['e'].includes(y[1])||m.vars.e)keys.add(y[1]);
+  for(const x of all.matchAll(/\{(?:Il|il|Elle|elle)(\d?)\}/g))keys.add('P'+(x[1]||1));
+  for(const k of keys)if(!m.vars[k])m.vars[k]=/^P/.test(k)?{k:'name',sex:'x',src:'jm'}:/^L/.test(k)?{k:'list',values:''}:{k:'num',min:2,max:9,step:1};
+  for(const k of Object.keys(m.vars))if(!keys.has(k))delete m.vars[k];}
+const dlgGen=$('#dlgGen');let genCur=null;
+function genModelsAll(){return [...myModels(),...GEN_EX];}
+function renderGenList(){const q=$('#genSearch').value.trim().toLowerCase(),mine=myModels().filter(x=>!q||x.name.toLowerCase().includes(q)),ex=GEN_EX.filter(x=>!q||x.name.toLowerCase().includes(q));
+  const it=x=>`<button type="button" class="gmi ${genCur&&genCur.id===x.id?'on':''}" data-id="${esc(x.id)}">${esc(x.name)}</button>`;
+  $('#genModels').innerHTML=(mine.length?'<p class="gml">Mes modèles</p>'+mine.map(it).join(''):'<p class="gml">Mes modèles</p><p class="muted" style="margin:2px 6px 8px">Aucun pour l’instant : écris un énoncé et clique « Enregistrer le modèle ».</p>')
+    +(ex.length?'<p class="gml">Exemples</p>'+ex.map(it).join(''):'');}
+function genLoad(m){genCur=JSON.parse(JSON.stringify(m));$('#genName').value=genCur.name||'';$('#genText').value=genCur.text||'';$('#genAns').value=genCur.ans||'';
+  $('#genCond').value=genCur.cond||'';$('#genInt').checked=!!genCur.int;$('#genDel').hidden=!!genCur.ex||!myModels().some(x=>x.id===genCur.id);renderGenList();renderGenVars();renderGenPreview();}
+function renderGenVars(){const m=genCur,rows=Object.entries(m.vars).sort((a,b)=>(a[1].k==='name'?0:1)-(b[1].k==='name'?0:1)||a[0].localeCompare(b[0]));
+  $('#genVars').innerHTML=rows.length?rows.map(([k,s])=>{
+    if(s.k==='name')return `<div class="gv" data-k="${k}"><code>{${k}}</code><b>Prénom</b><select data-f="sex"><option value="x">fille ou garçon (il/elle s’adapte)</option><option value="g">garçon</option><option value="f">fille</option></select><select data-f="src"><option value="jm">prénoms variés</option><option value="classe">ma classe</option></select></div>`;
+    if(s.k==='list')return `<div class="gv" data-k="${k}"><code>{${k}}</code><b>Au choix</b><input data-f="values" value="${esc(s.values||'')}" placeholder="pommes ; poires ; prunes" style="flex:1"></div>`;
+    return `<div class="gv" data-k="${k}"><code>{${k}}</code><b>Nombre</b><span>de</span><input data-f="min" value="${String(s.min).replace('.',',')}"><span>à</span><input data-f="max" value="${String(s.max).replace('.',',')}"><span>pas</span><input data-f="step" value="${String(s.step).replace('.',',')}"><select data-f="k"><option value="num">nombre</option><option value="list">liste</option></select></div>`;}).join('')
+    :'<p class="muted">Pas encore de variable : clique ✨ ou écris {P1} pour un prénom, {a} pour un nombre.</p>';
+  for(const [k,s] of rows){const r=$('#genVars').querySelector(`[data-k="${k}"]`);if(!r)continue;for(const sel of r.querySelectorAll('select'))sel.value=s[sel.dataset.f]||sel.value;}}
+function renderGenPreview(){const m=genCur;if(!m.text.trim()){$('#genPrev').innerHTML='<p class="muted">L’aperçu des exercices apparaîtra ici.</p>';return;}
+  const l=genMake(m,3);$('#genPrev').innerHTML=l.length?l.map((x,i)=>`<div class="gp"><b>${i+1}.</b> ${esc(x.text)}${x.ans?`<small>✓ ${esc(x.ans)}</small>`:''}</div>`).join('')
+    :'<p class="err">Impossible de trouver des valeurs : élargis les intervalles ou assouplis la condition.</p>';}
+function openGen(id){const m=id&&genModelsAll().find(x=>x.id===id);$('#genSearch').value='';
+  genLoad(m||{id:uid(),name:'',text:'',ans:'',vars:{},cond:'',int:true});$('#genN').value=$('#genN').value||3;dlgGen.showModal();setTimeout(()=>$('#genText').focus(),0);}
+$('#genText').addEventListener('input',()=>{genCur.text=$('#genText').value;genSyncVars(genCur);renderGenVars();renderGenPreview();});
+$('#genAns').addEventListener('input',()=>{genCur.ans=$('#genAns').value;genSyncVars(genCur);renderGenVars();renderGenPreview();});
+$('#genName').addEventListener('input',()=>{genCur.name=$('#genName').value;});
+$('#genCond').addEventListener('input',()=>{genCur.cond=$('#genCond').value;renderGenPreview();});
+$('#genInt').addEventListener('change',()=>{genCur.int=$('#genInt').checked;renderGenPreview();});
+$('#genVars').addEventListener('change',e=>{const r=e.target.closest('[data-k]');if(!r)return;const s=genCur.vars[r.dataset.k],f=e.target.dataset.f;
+  if(f==='k'){genCur.vars[r.dataset.k]=e.target.value==='list'?{k:'list',values:''}:{k:'num',min:2,max:9,step:1};renderGenVars();}
+  else s[f]=['min','max','step'].includes(f)?(Number.isFinite(num(e.target.value))?num(e.target.value):s[f]):e.target.value;renderGenPreview();});
+$('#genDetect').addEventListener('click',()=>{genCur.text=$('#genText').value;genCur.ans=$('#genAns').value;const n=genDetect(genCur);genSyncVars(genCur);
+  $('#genText').value=genCur.text;$('#genAns').value=genCur.ans;renderGenVars();renderGenPreview();
+  toast(n?n+' élément(s) rendu(s) variable(s) ✓ Vérifie les intervalles ci-dessous':'Aucun prénom ni nombre trouvé dans l’énoncé');});
+$('#genReroll').addEventListener('click',renderGenPreview);
+$('#genModels').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)genLoad(genModelsAll().find(x=>x.id===b.dataset.id));});
+$('#genSearch').addEventListener('input',renderGenList);
+$('#genNew').addEventListener('click',()=>genLoad({id:uid(),name:'',text:'',ans:'',vars:{},cond:'',int:true}));
+$('#genSave').addEventListener('click',()=>{const m=genCur;if(!m.text.trim()){toast('Écris d’abord un énoncé');return;}
+  if(!m.name.trim())m.name=m.text.replace(/\{[^}]*\}/g,'…').slice(0,40);
+  const l=myModels();if(m.ex){m.id=uid();delete m.ex;m.name=m.name+' (ma version)';}
+  const i=l.findIndex(x=>x.id===m.id);if(i>=0)l[i]=m;else l.unshift(m);saveModels(l);$('#genName').value=m.name;$('#genDel').hidden=false;renderGenList();toast('Modèle « '+m.name+' » enregistré ✓');});
+$('#genDel').addEventListener('click',()=>{if(!confirm('Supprimer ce modèle ?'))return;saveModels(myModels().filter(x=>x.id!==genCur.id));genLoad({id:uid(),name:'',text:'',ans:'',vars:{},cond:'',int:true});});
+$('#genExport').addEventListener('click',()=>{download(new Blob([JSON.stringify({modeles:myModels(),phrases:phrases()},null,1)],{type:'application/json'}),'Mes modèles Jomath.json');});
+$('#genImport').addEventListener('click',()=>$('#fileModels').click());
+$('#fileModels').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text()),mine=myModels(),ids=new Set(mine.map(x=>x.id));let n=0;
+    for(const m of d.modeles||[])if(m&&m.text&&!ids.has(m.id)){mine.push(m);n++;}saveModels(mine);
+    if(Array.isArray(d.phrases)){const p=phrases();for(const s of d.phrases)if(!p.includes(s))p.push(s);savePhrases(p);}
+    renderGenList();toast(n+' modèle(s) importé(s) ✓');}catch(err){toast('Fichier de modèles invalide');}});
+function wrapText(s,fs,maxW){mc.font=`${fs}px ${FONT}`;return s.split('\n').map(par=>{const words=par.split(' ');let line='',out=[];
+  for(const w of words){const t=line?line+' '+w:w;if(line&&mc.measureText(t).width>maxW){out.push(line);line=w;}else line=t;}out.push(line);return out.join('\n');}).join('\n');}
+function exoLayers(p){let E=p.layers.find(l=>l.name==='Énoncé'),C=p.layers.find(l=>l.name==='Correction');
+  if(!E){if(p.layers.length===1&&!p.layers[0].objects.length){E=p.layers[0];E.name='Énoncé';}else{E=newLayer('Énoncé');p.layers.unshift(E);}}
+  if(!C){C=newLayer('Correction');p.layers.splice(p.layers.indexOf(E)+1,0,C);}return {E,C};}
+$('#genGo').addEventListener('click',()=>{const m=genCur,n=clamp(Math.round(num($('#genN').value)||3),1,30),list=genMake(m,n);
+  if(!list.length){toast('Impossible de générer : vérifie l’énoncé et les intervalles');return;}
+  if(!docOpen){toast('Ouvre d’abord un tableau');return;}
+  const perPage=$('#genPages').checked,hide=$('#genHide').checked;if(edState)commitText();
+  if(opt.space==='geo')setTab('board');
+  checkpoint();const SZ=5,fs=12+SZ*3,maxW=1000;let p=page(),{E,C}=exoLayers(p);
+  const exCount=pg=>pg.layers.reduce((a,l)=>a+l.objects.filter(o=>o.type==='text'&&o.ex).length,0);
+  let no=exCount(p),b=contentBounds(p),r=visRect(),x0=b?b.x:r.x0+80/V().z,y=b?b.y+b.h+70:r.y0+60/V().z;
+  list.forEach((ex,i)=>{
+    if(perPage&&(i>0||contentBounds(p))){const np=newPage(doc.pages.length+1,p.bg,p.paper);np.bgGeo=p.bgGeo;doc.pages.push(np);doc.current=doc.pages.length-1;p=np;({E,C}=exoLayers(p));x0=0;y=0;}
+    no++;const t={id:uid(),type:'text',ex:true,x:x0,y,text:'Exercice '+no,color:'#2563eb',size:5};E.objects.push(t);y+=bbox(t).h+24;
+    const st={id:uid(),type:'text',x:x0,y,text:wrapText(ex.text,fs,maxW),color:'#1e293b',size:SZ};E.objects.push(st);y+=bbox(st).h+18;
+    if(ex.ans){const a={id:uid(),type:'text',x:x0+30,y,text:wrapText('✓ '+ex.ans,fs,maxW-30),color:'#dc2626',size:SZ};C.objects.push(a);y+=bbox(a).h;}
+    y+=60;if(perPage){p.name='Exercice '+no;}});
+  for(const pg of (perPage?doc.pages:[page()])){const L=pg.layers.find(l=>l.name==='Correction');if(L&&hide&&L.objects.length)L.visible=false;}
+  page().active=(page().layers.find(l=>l.name==='Énoncé')||layer()).id;
+  dlgGen.close();onPageChange();fitView();changed();scheduleSave();
+  toast(list.length+' exercice(s) créé(s) ✓'+(hide?' La correction est sur le calque « Correction » (masqué) : Présenter pour la révéler':''));});
+
+/* ---------- Phrases types ---------- */
+const PH_DEF=['Rédige une phrase réponse.','Justifie ta réponse.','Écris le calcul en ligne.','Pose l’opération.','Vérifie ton résultat.','Souligne les données utiles.','Fais un schéma pour t’aider.','Donne le résultat arrondi au dixième.','Construis la figure en vraie grandeur.','Exprime le résultat dans l’unité demandée.'];
+function phrases(){try{return JSON.parse(localStorage.getItem(PH_KEY))||PH_DEF.slice();}catch(e){return PH_DEF.slice();}}
+function savePhrases(l){try{localStorage.setItem(PH_KEY,JSON.stringify(l));}catch(e){}}
+const dlgPh=$('#dlgPh');let phCaret=null;
+function renderPh(){const l=phrases();$('#phList').innerHTML=l.map((s,i)=>`<div class="phr" data-i="${i}"><button type="button" class="phi" data-a="ins" title="Insérer">${esc(s)}</button><button type="button" class="btn sm" data-a="up" title="Monter">${svg(ICONS.up)}</button><button type="button" class="btn sm" data-a="ren" title="Modifier">${svg(ICONS.pen)}</button><button type="button" class="btn sm" data-a="del" title="Supprimer">${svg(ICONS.trash)}</button></div>`).join('')||'<p class="muted">Aucune phrase.</p>';}
+function openPh(){phCaret=edState?{s:ed.selectionStart,e:ed.selectionEnd}:null;renderPh();$('#phNew').value='';dlgPh.showModal();}
+function insertPhrase(s){dlgPh.close();
+  if(edState&&phCaret){const v=ed.value;ed.value=v.slice(0,phCaret.s)+s+v.slice(phCaret.e);autosize();setTimeout(()=>{ed.focus();const k=phCaret.s+s.length;ed.setSelectionRange(k,k);},0);return;}
+  if(!canEdit())return;const r=visRect(),v=V(),o={id:uid(),type:'text',x:r.x0+(W/2-200)/v.z,y:r.y0+(Hh/2-20)/v.z,text:s,color:opt.color==='#ffffff'&&!DARK?'#1e293b':opt.color,size:4};
+  checkpoint();layer().objects.push(o);setTool('select');sels=[{o,layer:layer()}];changed();toast('Phrase insérée : déplace-la où tu veux');}
+$('#phList').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+b.closest('[data-i]').dataset.i,l=phrases();
+  if(b.dataset.a==='ins')return insertPhrase(l[i]);
+  if(b.dataset.a==='del')l.splice(i,1);else if(b.dataset.a==='up'&&i>0)[l[i-1],l[i]]=[l[i],l[i-1]];
+  else if(b.dataset.a==='ren'){const t=prompt('Modifier la phrase :',l[i]);if(!t||!t.trim())return;l[i]=t.trim();}
+  savePhrases(l);renderPh();});
+$('#phAdd').addEventListener('click',()=>{const t=$('#phNew').value.trim();if(!t)return;const l=phrases();l.push(t);savePhrases(l);$('#phNew').value='';renderPh();});
+$('#phNew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#phAdd').click();}});
 
 /* ---------- Divers ---------- */
 let toastT;
