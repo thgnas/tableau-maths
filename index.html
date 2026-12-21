@@ -360,6 +360,34 @@ label.inl input[type=number]{height:32px;width:64px;border:1px solid var(--line)
 .phadd{display:flex;gap:8px;margin-top:10px}.phadd input{flex:1;height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit}
 @media (max-width:760px){.gen{grid-template-columns:1fr}.genmodels{max-height:22vh}.genmain{max-height:none}}
 body.fs #toolbar{display:none!important}
+.savetop{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:10px;border:0;background:var(--accent);color:#fff;font:600 13.5px system-ui,sans-serif;cursor:pointer;flex:none;box-shadow:0 2px 6px rgba(37,99,235,.3)}
+.savetop svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.savetop:hover{background:#1d4ed8}.savetop.ok{background:#16a34a}
+body.classmode .savetop span{display:none}body.classmode .savetop{padding:0 9px}
+#dlgVar{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 40px);padding:0}
+.varw{display:flex;flex-direction:column;gap:12px;padding:18px 20px}
+.vh{display:flex;align-items:center}.vh h3{flex:1;margin:0}.vx{border:0;background:none;font-size:24px;color:var(--muted);cursor:pointer;line-height:1}
+.vorig{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px 12px}.vorig span{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8}
+.vorig p{margin:3px 0 0;font:16px "Cambria Math",Georgia,serif}
+.vlab{font-size:13px;font-weight:700;margin-bottom:6px}.vlab small{font-weight:400;color:var(--muted)}
+.vchips{display:flex;flex-wrap:wrap;gap:6px}
+.vchip{display:inline-flex;align-items:baseline;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid #c7d2fe;background:#eef2ff;cursor:pointer;font:13.5px system-ui,sans-serif;color:#3730a3}
+.vchip small{color:#6366f1;font-size:11.5px}.vchip.fixed{background:#f1f5f9;border-color:#cbd5e1;color:#475569}.vchip.fixed small{color:#64748b}
+#varAns{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:15px "Cambria Math",Georgia,serif;width:100%}
+.vauto{margin:0;color:#15803d;font-size:13px;font-weight:600}
+.vbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;background:#e9edf5;border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:8px;padding:7px 12px;font:600 13px system-ui,sans-serif;color:#475569;cursor:pointer}
+.seg button.on{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(15,23,42,.15)}
+.vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;max-height:46vh;overflow:auto;padding:2px}
+.vcard{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff;transition:border-color .15s,box-shadow .15s}
+.vcard:hover{border-color:#93c5fd;box-shadow:0 6px 18px -10px rgba(37,99,235,.5)}
+.vcard p{margin:0;font:15px/1.4 "Cambria Math",Georgia,serif}.vcard b{color:#2563eb}
+.vcard small{color:#dc2626;font:13.5px "Cambria Math",Georgia,serif}.vcard small b{color:#dc2626}
+.vcard.done{border-color:#86efac;background:#f0fdf4}
+.vact{display:flex;gap:6px;margin-top:auto;padding-top:4px}.vact .gbtn{height:32px;padding:0 10px;font-size:12.5px}
+.vfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+.btn.rb.star{color:var(--accent)}
 body.classmode #subtabs{display:none}
 #rtabs{align-items:center;gap:8px;padding:6px 10px 6px}
 .homeb{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text);cursor:pointer;flex:none}
@@ -408,8 +436,10 @@ body.present #coach{top:auto;bottom:90px}
    <button class="rtab" data-tab="ins">Exercice</button>
    <button class="rtab" data-tab="add">Insérer</button>
    <button class="rtab" data-tab="fn">Maths</button>
+   <button class="rtab" data-tab="file">Fichier</button>
   </div>
   <span class="grow"></span>
+  <button class="savetop" id="saveTop" title="Enregistrer ou exporter : PDF, PowerPoint/Canva, image… (Ctrl+S)"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Enregistrer</span></button>
   <button class="helpq" id="helpQ" title="Aide pour ce mode">?</button>
   <span id="docTitle" class="brand" title="Nom du tableau (clique pour renommer)">Jomath</span><span id="cloudState" class="cloud"></span><button id="acctBtn" class="acct">Se connecter</button>
  </nav>
@@ -443,7 +473,8 @@ body.present #coach{top:auto;bottom:90px}
 
   <div class="panel" data-panel="ins">
    <div class="group" data-label="Créer">
-    <button class="btn rb gen" data-cmd="gen" data-icon="spark" title="Générateur d'exercices : même énoncé, prénoms et nombres différents, correction automatique"><span>Générateur</span></button>
+    <button class="btn rb gen" data-cmd="gen" data-icon="spark" title="Variantes : sélectionne un énoncé (ou clic droit dessus) pour en proposer d’autres de même difficulté"><span>Variantes</span></button>
+    <button class="btn rb" data-cmd="genfull" data-icon="tpl" title="Générateur complet : modèles, plusieurs exercices d’un coup"><span>Générateur</span></button>
     <button class="btn rb" data-cmd="phr" data-icon="quote" title="Mes phrases types à insérer en un clic"><span>Phrases types</span></button>
     <button class="btn rb" id="exBtn" title="Titre « Exercice n »"><i>Ex.</i><span>Titre</span></button>
    </div>
@@ -469,6 +500,28 @@ body.present #coach{top:auto;bottom:90px}
     <button class="btn rb" data-cmd="date" data-icon="date" title="Écrire la date du jour"><span>Date</span></button>
     <button class="btn rb" data-cmd="table" data-icon="table" title="Tableau"><span>Tableau</span></button>
     <button class="btn rb" data-cmd="addpage" data-icon="addpage" title="Nouvelle page"><span>Page</span></button>
+   </div>
+  </div>
+
+  <div class="panel" data-panel="file">
+   <div class="group" data-label="Enregistrer">
+    <button class="btn rb" data-cmd="savenow" data-icon="save" title="Enregistrer maintenant sur cet appareil (c’est aussi fait automatiquement)"><span>Enregistrer</span></button>
+    <button class="btn rb star" data-cmd="save" data-icon="dl" title="Choisir le format : PDF, PowerPoint/Canva, image, fichier Jomath (Ctrl+S)"><span>Enregistrer sous…</span></button>
+   </div>
+   <div class="group" data-label="Exporter">
+    <button class="btn rb" data-cmd="pdf" data-icon="pdf" title="Télécharger en PDF"><span>PDF</span></button>
+    <button class="btn rb" data-cmd="canvaexp" data-icon="canva" title="PowerPoint à ouvrir dans Canva (les calques restent séparés)"><span>Canva / PowerPoint</span></button>
+    <button class="btn rb" data-cmd="png" data-icon="image" title="Image de la page"><span>Image</span></button>
+    <button class="btn rb" data-cmd="print" data-icon="print" title="Imprimer toutes les pages"><span>Imprimer</span></button>
+   </div>
+   <div class="group" data-label="Ouvrir et partager">
+    <button class="btn rb" data-cmd="open" data-icon="open" title="Ouvrir un fichier .tableau, PDF ou PowerPoint"><span>Ouvrir</span></button>
+    <button class="btn rb" data-cmd="share" data-icon="share" title="Partager"><span>Partager</span></button>
+    <button class="btn rb" data-cmd="boards" data-icon="tab" title="Tous mes tableaux"><span>Mes tableaux</span></button>
+   </div>
+   <div class="group" data-label="Pages">
+    <button class="btn rb" data-cmd="addpage" data-icon="addpage" title="Nouvelle page"><span>Nouvelle page</span></button>
+    <button class="btn rb" data-cmd="duppage" data-icon="tpl" title="Dupliquer la page"><span>Dupliquer</span></button>
    </div>
   </div>
 
@@ -833,6 +886,21 @@ body.present #coach{top:auto;bottom:90px}
     <button type="button" id="genGo" class="gbtn primary">Créer les exercices</button></span>
   </div>
 </form></dialog>
+<dialog id="dlgVar"><div class="varw">
+  <div class="vh"><h3>✨ Variantes de l’exercice</h3><button type="button" id="varClose" class="vx" title="Fermer">×</button></div>
+  <div class="vorig"><span>Énoncé de départ</span><p id="varOrig"></p></div>
+  <p id="varNone" class="err" hidden>Aucun prénom ni nombre dans ce texte : rien à faire varier. Écris par exemple « Tiago a 2 enfants… ».</p>
+  <div id="varMain">
+   <div class="vlab">Ce qui change <small>(clique pour garder une valeur)</small></div><div id="varChips" class="vchips"></div>
+   <div id="varAnsRow" class="vansrow"><div class="vlab">Correction <small>(facultatif : écris-la avec les nombres de l’énoncé, le calcul est refait pour chaque variante)</small></div>
+    <input type="text" id="varAns" placeholder="ex : 2 × 15 = 30 donc Tiago achète 30 bonbons."></div>
+   <p id="varAuto" class="vauto" hidden>✓ La correction se met à jour toute seule.</p>
+   <div class="vbar"><div class="seg" id="varLvl"><button type="button" data-l="-1">Plus facile</button><button type="button" data-l="0" class="on">Même difficulté</button><button type="button" data-l="1">Plus difficile</button></div>
+    <span class="grow"></span><button type="button" id="varMore" class="gbtn">🔄 Autres propositions</button></div>
+   <div id="varList" class="vlist"></div>
+  </div>
+  <div class="vfoot"><button type="button" id="varAdv" class="gbtn">Réglages avancés…</button><button type="button" id="varSave" class="gbtn">Garder comme modèle</button><span class="grow"></span><button type="button" id="varAll" class="gbtn primary">Ajouter les 6 en dessous</button></div>
+</div></dialog>
 <dialog id="dlgPh"><form method="dialog">
   <h3>Mes phrases types</h3>
   <p class="muted" style="margin-top:-6px">Clique une phrase pour l’insérer sur le tableau (ou dans le texte en cours).</p>
@@ -984,6 +1052,8 @@ const ICONS={
   tpl:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18M7 8h6M7 16h8"/>',
   addpage:'<path d="M6 3h9l4 4v14H6z"/><path d="M12 10v7M8.5 13.5h7"/>',
   pdf:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 13h6M9 17h6M9 9h3"/>',
+  print:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  dl:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>',
   save:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>',
   open:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',
   share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',
@@ -1675,7 +1745,7 @@ const ctxBar=$('#ctx');
 function ctxButtons(){
   const b=[],s=one(),o=s&&s.o;
   if(o)switch(o.type){
-    case 'text':b.push(['edit','Modifier'],['totex','→ Formule']);break;
+    case 'text':b.push(['var','✨ Variantes','star'],['edit','Modifier'],['totex','→ Formule']);break;
     case 'point':b.push(['edit','Renommer']);break;
     case 'repere':b.push(['fn','+ Fonction'],['pt','Point (x ; y)'],['vals','Tableau de valeurs'],['edit','Régler']);break;
     case 'table':case 'numline':case 'chart':case 'formula':b.push(['edit','Modifier']);break;
@@ -1711,6 +1781,7 @@ ctxBar.addEventListener('click',e=>{
     case 'fn':openFnDialog();break;
     case 'vals':valuesTable(o);break;
     case 'edit':editSel();break;
+    case 'var':openVar(s);break;
     case 'ocr':convertStrokes(sels.map(q=>q.o));break;
     case 'ocrm':convertStrokes(sels.map(q=>q.o),true);break;
     case 'totex':{checkpoint();const t=o,f={id:uid(),type:'formula',x:t.x,y:t.y,tex:textToTex(t.text),color:t.color,size:t.size};
@@ -2457,7 +2528,7 @@ function setBg(p,v){if(isGeoTab())p.bgGeo=v;else p.bg=v;}
 function setTab(t){if(edState)commitText();if(polyPts)finishPoly(false);
   const was=isDark(page());opt.tab=t;
   // Tableau blanc / Insérer = espace tableau ; Géométrie / Fonctions = espace géométrie ; Classe et Page gardent l'espace en cours
-  if(!['board','ins','add','fn','geo'].includes(t))t=opt.tab=['board','ins','add','fn'].includes(opt.prepTab)?opt.prepTab:'board';
+  if(!['board','ins','add','fn','file','geo'].includes(t))t=opt.tab=['board','ins','add','fn','file'].includes(opt.prepTab)?opt.prepTab:'board';
   if(t==='geo')opt.space='geo';else{opt.space='board';opt.prepTab=t;}sels=[];construct=null;anglePts=null;if(typeof markXf==='function')markXf();
   ensureMode(page());fixActive();renderLayers();updateHint();req(3);const now=isDark(page());
   if(now&&!was&&opt.color==='#1e293b'){opt.color='#ffffff';syncUI();}else if(!now&&was&&opt.color==='#ffffff'){opt.color='#1e293b';syncUI();}document.querySelectorAll('.rtab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
@@ -2509,7 +2580,12 @@ $('#toolbar').addEventListener('click',e=>{
     case 'canvaexp':openExport('pptx');break;
     case 'canvaimp':$('#filePptx').click();break;
     case 'guide':window.open('guide.html','_blank','noopener');break;
-    case 'gen':openGen();break;
+    case 'gen':{const s=one();if(s&&s.o.type==='text')openVar(s);else{const t=page().layers.filter(l=>l.visible).flatMap(l=>l.objects.map(o=>({o,layer:l}))).filter(q=>q.o.type==='text'&&!q.o.ex&&/\d/.test(q.o.text));
+      if(t.length===1)openVar(t[0]);else{toast(t.length?'Sélectionne l’énoncé à faire varier (ou fais un clic droit dessus)':'Écris d’abord un énoncé, puis sélectionne-le : je propose des variantes');}}break;}
+    case 'genfull':openGen();break;
+    case 'savenow':saveNowUi();break;
+    case 'print':printDoc();break;
+    case 'duppage':{const c=JSON.parse(ser(page()));c.id=uid();c.name+=' (copie)';doc.pages.splice(doc.current+1,0,c);doc.current++;onPageChange();scheduleSave();toast('Page dupliquée ✓');break;}
     case 'phr':openPh();break;
     case 'grid':{const p=page(),cb=getBg(p);if(cb==='blanc')setBg(p,opt.lastGrid||'carreaux');else{opt.lastGrid=cb;setBg(p,'blanc');saveOpts();}req(1);scheduleSave();break;}
     case 'bgpop':renderBgTiles();togglePop('#bgPop',b);break;
@@ -3374,9 +3450,11 @@ function genCondOk(c,V){if(!c||!c.trim())return true;
     return op==='<'?a<b:op==='>'?a>b:op==='<='||op==='≤'?a<=b:op==='>='||op==='≥'?a>=b:op==='!='||op==='≠'?Math.abs(a-b)>1e-9:Math.abs(a-b)<1e-9;});}
 function genPick(m,taken){const V={};
   for(const [k,s] of Object.entries(m.vars)){
+    if(s.k==='name'&&s.fix!==undefined){taken.add(s.fix);V[k]={name:s.fix,sex:GIRLS.includes(s.fix)?'f':BOYS.includes(s.fix)?'g':(s.sex==='f'?'f':'g')};continue;}
     if(s.k==='name'){const cls=s.src==='classe'?names():[];const base=cls.length?cls:(s.sex==='f'?GIRLS:s.sex==='g'?BOYS:[...BOYS,...GIRLS]);
       const pool=base.filter(n=>!taken.has(n)),n=(pool.length?pool:base)[Math.floor(Math.random()*(pool.length||base.length))]||'Alex';taken.add(n);
       V[k]={name:n,sex:GIRLS.includes(n)?'f':BOYS.includes(n)?'g':(s.sex==='f'?'f':'g')};}
+    else if(s.fix!==undefined){V[k]=s.fix;}
     else if(s.k==='list'){const L=String(s.values||'').split(/[;\n]/).map(x=>x.trim()).filter(Boolean);const v=L[Math.floor(Math.random()*L.length)]||'';V[k]=isFinite(num(v))&&v!==''?num(v):v;}
     else{const st=Math.abs(+s.step)||1,lo=Math.min(+s.min,+s.max),hi=Math.max(+s.min,+s.max),n=Math.floor((hi-lo)/st+1e-9);V[k]=+(lo+st*Math.floor(Math.random()*(n+1))).toFixed(6);}}
   return V;}
@@ -3472,8 +3550,8 @@ $('#genGo').addEventListener('click',()=>{const m=genCur,n=clamp(Math.round(num(
   list.forEach((ex,i)=>{
     if(perPage&&(i>0||contentBounds(p))){const np=newPage(doc.pages.length+1,p.bg,p.paper);np.bgGeo=p.bgGeo;doc.pages.push(np);doc.current=doc.pages.length-1;p=np;({E,C}=exoLayers(p));x0=0;y=0;}
     no++;const t={id:uid(),type:'text',ex:true,x:x0,y,text:'Exercice '+no,color:'#2563eb',size:5};E.objects.push(t);y+=bbox(t).h+24;
-    const st={id:uid(),type:'text',x:x0,y,text:wrapText(ex.text,fs,maxW),color:'#1e293b',size:SZ};E.objects.push(st);y+=bbox(st).h+18;
-    if(ex.ans){const a={id:uid(),type:'text',x:x0+30,y,text:wrapText('✓ '+ex.ans,fs,maxW-30),color:'#dc2626',size:SZ};C.objects.push(a);y+=bbox(a).h;}
+    const st={id:uid(),type:'text',x:x0,y,text:wrapText(ex.text,fs,maxW),color:'#1e293b',size:SZ,gen:JSON.parse(JSON.stringify(m))};E.objects.push(st);y+=bbox(st).h+18;
+    if(ex.ans){const a={id:uid(),type:'text',x:x0+30,y,text:wrapText('✓ '+ex.ans,fs,maxW-30),color:'#dc2626',size:SZ};C.objects.push(a);st.genAns=a.id;y+=bbox(a).h;}
     y+=60;if(perPage){p.name='Exercice '+no;}});
   for(const pg of (perPage?doc.pages:[page()])){const L=pg.layers.find(l=>l.name==='Correction');if(L&&hide&&L.objects.length)L.visible=false;}
   page().active=(page().layers.find(l=>l.name==='Énoncé')||layer()).id;
@@ -3560,7 +3638,8 @@ async function exportCanva(onlyBlob,pagesSel){
 /* ---------- Les 3 modes : Préparer, Géométrie, En classe ---------- */
 const COACH={
   prep:{t:'✏️ Préparer : créer tes cours et tes exercices',a:'exercice',s:['<b>Écrire</b> : stylo, texte, formules. La trousse à gauche change de stylo en un geste.',
-    '<b>Exercice</b> : le <b>Générateur</b> crée des exercices tout prêts ; <b>Cacher</b> masque une réponse.',
+    '<b>Clic droit sur un énoncé</b> (ou ✨ Variantes) : 6 versions avec d’autres prénoms et nombres, même difficulté, correction comprise.',
+    '<b>Enregistrer</b> (bouton bleu en haut) ou l’onglet <b>Fichier</b> : PDF, Canva, image, impression.',
     'Mets la correction sur le calque <b>Correction</b> (Ctrl+Entrée crée un nouveau calque).',
     'Quand c’est prêt, clique <b>🎓 En classe</b> en haut pour le montrer aux élèves.']},
   geo:{t:'📐 Géométrie : faire des figures',a:'geometrie',s:['Choisis <b>Segment</b>, <b>Droite</b>, <b>Cercle</b>… et trace : les points se nomment tout seuls.',
@@ -3584,7 +3663,7 @@ function setMode(m){
   $('#coach').hidden=true;
   if(m==='class'){if(!pres)enterClass(false);return;}
   if(pres)exitClass();
-  if(m==='geo')setTab('geo');else setTab(['board','ins','add','fn'].includes(opt.prepTab)?opt.prepTab:'board');
+  if(m==='geo')setTab('geo');else setTab(['board','ins','add','fn','file'].includes(opt.prepTab)?opt.prepTab:'board');
   lastMode=m;markModes();showCoachOnce(m);}
 document.querySelector('#rtabs .modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode);});
 function enterClass(fs){
@@ -3611,6 +3690,105 @@ function classCmd(c,b){
   else if(c==='space'){opt.space=opt.space==='geo'?'board':'geo';ensureMode(page());fixActive();renderLayers();sels=[];req(3);setTimeout(fitView,30);updatePres();
     toast(opt.space==='geo'?'Tu montres la feuille de géométrie':'Tu montres le tableau');}}
 
+/* ---------- Variantes d'un exercice : clic droit sur un texte ---------- */
+const dlgVar=$('#dlgVar');let VS=null;
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function varOrig(m,txt){ // retrouve la valeur d'origine de chaque variable
+  const keys=[],re=m.text.split(/(\{[^}]+\})/).map(t=>{const k=t.match(/^\{(P\d|L\d|[a-z])\}$/);if(k){keys.push(k[1]);return '(.+?)';}return /^\{.*\}$/.test(t)?'.+?':escRe(t);}).join('');
+  const r=txt.match(new RegExp('^'+re+'$','s')),o={};if(r)keys.forEach((k,i)=>{if(o[k]===undefined)o[k]=r[i+1];});return o;}
+function ansTemplate(ans,m,orig){ // « 2 × 15 = 30 » devient « {a} × {b} = {=a*b} »
+  const byVal={};for(const [k,v] of Object.entries(orig))if(m.vars[k]&&m.vars[k].k==='num')byVal[v]=byVal[v]||k;else if(m.vars[k]&&m.vars[k].k==='name')byVal[v]=k;
+  const numV=s=>byVal[s]?'{'+byVal[s]+'}':s,res={};let out='',rest=ans;
+  for(;;){const i=rest.indexOf('=');if(i<0)break;const left=rest.slice(0,i),after=rest.slice(i+1),lm=left.match(/[0-9,.\s+\-−×x*÷:/()²]+$/),rm=after.match(/^\s*(\d+(?:[.,]\d+)?)/);
+    const seg=lm?lm[0]:'',lead=seg.match(/^[^\d(]*/)[0],ex=seg.slice(lead.length).trim();
+    if(lm&&rm&&/\d/.test(ex)&&/[+\-−×x*÷:/²]/.test(ex.replace(/^-/,''))&&!/[x×*÷:/+\-−]$/.test(ex)){
+      const calc=ex.replace(/(\d+(?:,\d+)?)/g,d=>byVal[d]&&m.vars[byVal[d]].k==='num'?byVal[d]:d.replace(',','.')).replace(/×|x/g,'*').replace(/÷|:/g,'/').replace(/−/g,'-').replace(/²/g,'^2');
+      out+=left.slice(0,left.length-seg.length)+lead+ex.replace(/\d+(?:,\d+)?/g,numV)+' = {='+calc+'}';if(!byVal[rm[1]])res[rm[1]]='{='+calc+'}';rest=after.slice(rm[0].length);}
+    else{out+=left+'=';rest=after;}}
+  out+=rest;
+  return out.replace(/(\{[^}]*\})|(\d+(?:,\d+)?)|([A-ZÀ-Ý][a-zà-ÿ]+)/g,(x,br,d,w)=>br?br:d?(byVal[d]?numV(d):res[d]||d):byVal[w]?'{'+byVal[w]+'}':w);}
+function varModel(o){
+  if(o.gen){const m=JSON.parse(JSON.stringify(o.gen));for(const s of Object.values(m.vars))delete s.fix;
+    const txt=o.text.replace(/\s*\n\s*/g,' ');return {m,orig:varOrig(m,txt),auto:true};}
+  const txt=o.text.replace(/\s*\n\s*/g,' ').trim(),m={id:uid(),name:'',text:txt,ans:'',vars:{},cond:'',int:!/\d,\d/.test(txt)};
+  genDetect(m);genSyncVars(m);return {m,orig:varOrig(m,txt),auto:false};}
+function varLevel(m,l){const c=JSON.parse(JSON.stringify(m));if(!l)return c;
+  for(const s of Object.values(c.vars)){if(s.k!=='num'||s.fix!==undefined)continue;const st=+s.step||1;
+    if(l<0){if(s.max>=20){s.min=Math.max(st>=1?2:st,Math.round(s.min/10));s.max=Math.round(s.max/10);if(st>=1)s.step=Math.max(1,st/10);}else s.max=Math.max(s.min+2,Math.ceil(s.max*.6));}
+    else if(s.max<20){s.min=Math.max(s.min,Math.ceil(s.max*.6));s.max=s.max*2+1;}else{s.min=Math.max(s.min,Math.round(s.max/2/st)*st);s.max=s.max*5;}
+    if(s.min>s.max)[s.min,s.max]=[s.max,s.min];}
+  return c;}
+function varMake(m,n,avoid){const out=[],seen=new Set([avoid]),taken=new Set();const mark=t=>t.replace(/\{(?!(?:Il|il|Elle|elle)\d?\})[^}]+\}/g,s=>'\u0001'+s+'\u0002');
+  for(let tries=0;out.length<n&&tries<n*400;tries++){const V=genPick(m,new Set(taken));if(!genCondOk(m.cond,V))continue;
+    const ex=[...(m.text+' '+(m.ans||'')).matchAll(/\{=([^}]+)\}/g)].map(x=>genEval(x[1],V));
+    if(ex.some(r=>!Number.isFinite(r)))continue;if(m.int&&ex.some(r=>Math.abs(r-Math.round(r))>1e-9))continue;
+    const t=genFill(m.text,V);if(seen.has(t))continue;seen.add(t);for(const v of Object.values(V))if(v&&v.name)taken.add(v.name);
+    const h=s=>esc(s).replace(/\u0001/g,'<b>').replace(/\u0002/g,'</b>');
+    out.push({text:t,ans:m.ans?genFill(m.ans,V):'',html:h(genFill(mark(m.text),V)),ansHtml:m.ans?h(genFill(mark(m.ans),V)):''});}
+  return out;}
+function varFind(w){const t=8/V().z,p=page();
+  for(const l of [...p.layers].reverse())if(l.visible)for(const o of [...l.objects].reverse())if(o.type==='text'&&hit(o,w.x,w.y,t,true))return {o,layer:l};return null;}
+function openVar(s){if(edState)commitText();const o=s.o;if(!o||o.type!=='text')return;
+  const {m,orig,auto}=varModel(o),n=Object.keys(m.vars).length;
+  VS={o,layer:s.layer,m,orig,auto,lvl:0,list:[],width:Math.max(bbox(o).w+30,520),y:null};
+  $('#varOrig').textContent=o.text.replace(/\s*\n\s*/g,' ');$('#varAnsRow').hidden=auto;$('#varAuto').hidden=!auto||!m.ans;$('#varAns').value='';
+  document.querySelectorAll('#varLvl button').forEach(b=>b.classList.toggle('on',b.dataset.l==='0'));
+  $('#varNone').hidden=!!n;$('#varMain').hidden=!n;
+  renderVarChips();renderVarList();dlgVar.showModal();}
+function renderVarChips(){const m=VS.m;
+  $('#varChips').innerHTML=Object.entries(m.vars).map(([k,s])=>{const v=VS.orig[k]!==undefined?VS.orig[k]:'{'+k+'}',fx=s.fix!==undefined;
+    const what=s.k==='name'?'prénom':s.k==='list'?'au choix':'de '+fmtGen(varLevel(m,VS.lvl).vars[k].min)+' à '+fmtGen(varLevel(m,VS.lvl).vars[k].max);
+    return `<button type="button" class="vchip ${fx?'fixed':''}" data-k="${k}" title="${fx?'Garde cette valeur : clique pour la faire varier':'Varie : clique pour garder cette valeur'}">${fx?'🔒':'🔀'} <b>${esc(String(v))}</b><small>${fx?'gardé':what}</small></button>`;}).join('');}
+function renderVarList(){if(!Object.keys(VS.m.vars).length){$('#varList').innerHTML='';return;}
+  const m=varLevel(VS.m,VS.lvl);VS.list=varMake(m,6,VS.o.text.replace(/\s*\n\s*/g,' '));VS.model=m;
+  $('#varList').innerHTML=VS.list.length?VS.list.map((v,i)=>`<div class="vcard" data-i="${i}"><p>${v.html}</p>${v.ans?`<small>✓ ${v.ansHtml}</small>`:''}
+    <div class="vact"><button type="button" class="gbtn primary" data-va="rep">Remplacer</button><button type="button" class="gbtn" data-va="add">+ Ajouter en dessous</button></div></div>`).join('')
+    :'<p class="err">Pas de proposition possible : clique un nombre pour le faire varier, ou change de difficulté.</p>';
+  $('#varAll').textContent='Ajouter les '+VS.list.length+' en dessous';$('#varAll').disabled=!VS.list.length;}
+function varSetAns(){if(VS.auto)return;const a=$('#varAns').value.trim();VS.m.ans=a?ansTemplate(a,VS.m,VS.orig):'';genSyncVars(VS.m);renderVarChips();renderVarList();}
+function varCorr(o,ans,layerHint){const p=page();let C=o.genAns&&p.layers.flatMap(l=>l.objects).find(q=>q.id===o.genAns);const fs=tfs(o),txt=wrapText('✓ '+ans,fs,VS.width-30);
+  if(C){C.text=txt;return false;}
+  const L=corrLayer(p,VS.layer),b=bbox(o);C={id:uid(),type:'text',x:o.x+30,y:b.y+b.h+8,text:txt,color:'#dc2626',size:o.size};L.objects.push(C);o.genAns=C.id;return true;}
+function corrLayer(p,ref){let C=p.layers.find(l=>l.name==='Correction');if(!C){C=newLayer('Correction');p.layers.splice(p.layers.indexOf(ref)+1,0,C);}return C;}
+function varModelToKeep(){const m=JSON.parse(JSON.stringify(VS.model));return m;}
+function varReplace(v){const o=VS.o;checkpoint();o.text=wrapText(v.text,tfs(o),VS.width);o.gen=varModelToKeep();let nc=false;if(v.ans)nc=varCorr(o,v.ans);
+  dlgVar.close();changed();scheduleSave();toast(nc?'Exercice remplacé ✓ Correction ajoutée sur le calque « Correction »':'Exercice remplacé ✓ Clic droit dessus pour d’autres variantes');}
+function varAdd(list){const p=page(),o=VS.o;checkpoint();const L=VS.layer;
+  if(VS.y===null){let b=bbox(o);const c=o.genAns&&p.layers.flatMap(l=>l.objects).find(q=>q.id===o.genAns);if(c){const cb=bbox(c);b={y:b.y,h:Math.max(b.y+b.h,cb.y+cb.h)-b.y};}VS.y=b.y+b.h+50;}
+  const titled=p.layers.some(l=>l.objects.some(q=>q.type==='text'&&q.ex));let no=p.layers.reduce((a,l)=>a+l.objects.filter(q=>q.type==='text'&&q.ex).length,0);
+  for(const v of list){
+    if(titled){no++;const t={id:uid(),type:'text',ex:true,x:o.x,y:VS.y,text:'Exercice '+no,color:'#2563eb',size:Math.max(4,o.size)};L.objects.push(t);VS.y+=bbox(t).h+20;}
+    const st={id:uid(),type:'text',x:o.x,y:VS.y,text:wrapText(v.text,tfs(o),VS.width),color:o.color,size:o.size,gen:varModelToKeep()};L.objects.push(st);VS.y+=bbox(st).h+10;
+    if(v.ans){const C=corrLayer(p,VS.layer),a={id:uid(),type:'text',x:o.x+30,y:VS.y,text:wrapText('✓ '+v.ans,tfs(o),VS.width-30),color:'#dc2626',size:o.size};C.objects.push(a);st.genAns=a.id;VS.y+=bbox(a).h;}
+    VS.y+=50;}
+  changed();scheduleSave();}
+$('#varList').addEventListener('click',e=>{const c=e.target.closest('.vcard');if(!c)return;const v=VS.list[+c.dataset.i],a=e.target.closest('[data-va]');
+  if(a&&a.dataset.va==='add'){varAdd([v]);c.classList.add('done');a.textContent='✓ Ajouté';a.disabled=true;toast('Exercice ajouté en dessous ✓');return;}
+  varReplace(v);});
+$('#varChips').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const s=VS.m.vars[b.dataset.k];
+  if(s.fix!==undefined)delete s.fix;else{const o=VS.orig[b.dataset.k];if(o===undefined)return;s.fix=s.k==='num'?num(o):o;}renderVarChips();renderVarList();});
+$('#varLvl').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;VS.lvl=+b.dataset.l;document.querySelectorAll('#varLvl button').forEach(x=>x.classList.toggle('on',x===b));renderVarChips();renderVarList();});
+$('#varMore').addEventListener('click',renderVarList);
+let varT=0;$('#varAns').addEventListener('input',()=>{clearTimeout(varT);varT=setTimeout(varSetAns,250);});
+$('#varAll').addEventListener('click',()=>{const n=VS.list.length;varAdd(VS.list);dlgVar.close();fitView();toast(n+' exercices ajoutés ✓ (corrections sur le calque « Correction »)');});
+$('#varSave').addEventListener('click',()=>{const m=varModelToKeep();for(const s of Object.values(m.vars))delete s.fix;
+  const name=prompt('Nom du modèle :',VS.o.text.replace(/\s*\n\s*/g,' ').slice(0,40));if(name===null)return;m.id=uid();m.name=name||'Mon modèle';
+  const l=myModels();l.unshift(m);saveModels(l);toast('Modèle « '+m.name+' » enregistré ✓ (Exercice → Générateur)');});
+$('#varAdv').addEventListener('click',()=>{const m=varModelToKeep();dlgVar.close();openGen();genLoad(m);});
+$('#varClose').addEventListener('click',()=>dlgVar.close());
+ov.addEventListener('contextmenu',e=>{if(pres||!docOpen)return;const w=toW(sp(e)),s=varFind(w);if(!s)return;
+  sels=pickable().some(q=>q.o===s.o)?[s]:[];req(2);openVar(s);});
+
+/* ---------- Fichier : enregistrer, exporter, imprimer ---------- */
+async function printDoc(){if(edState)commitText();toast('Préparation de l’impression…');
+  try{const blob=await makePdf(doc.pages.map((_,i)=>i),'a4l'),u=URL.createObjectURL(blob),f=document.createElement('iframe');
+    f.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';f.src=u;document.body.appendChild(f);
+    f.onload=()=>{setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print();}catch(err){window.open(u,'_blank');}},300);setTimeout(()=>f.remove(),60000);};}
+  catch(e){console.error(e);toast('Impression impossible (il faut internet la première fois)');}}
+function saveNowUi(){if(edState)commitText();saveNow(true).then(()=>{const b=$('#saveTop');if(b){b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),1600);}
+  toast('Enregistré ✓ Tu le retrouves sur l’accueil (et hors ligne)');});}
+$('#saveTop').addEventListener('click',()=>openExport());
+
 /* ---------- Divers ---------- */
 let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2800);}
@@ -3619,7 +3797,7 @@ addEventListener('resize',resize);
 syncUI();resize();
 let firstRun=true;try{firstRun=!localStorage.getItem(KEY);}catch(e){}
 if(firstRun){const v=V();v.ox=Math.round(W/2/U)*U;v.oy=Math.round(Hh/2/U)*U;}
-setTab(['board','ins','add','fn','geo'].includes(opt.tab)?opt.tab:'board');
+setTab(['board','ins','add','fn','file','geo'].includes(opt.tab)?opt.tab:'board');
 setTool(document.querySelector(`[data-tool="${opt.tool}"]`)?opt.tool:'pen');onPageChange();initCloud();startApp();
 </script>
 </body>
