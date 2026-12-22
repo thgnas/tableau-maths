@@ -338,6 +338,17 @@ body.present #presLayers:not([hidden]){position:fixed;left:50%;bottom:80px;trans
 .hguidecard:hover{border-color:#a5b4fc;box-shadow:0 10px 26px -14px rgba(79,70,229,.45);transform:translateY(-1px)}
 .hguidecard .gic{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:#fff;font-size:24px;flex:none;box-shadow:0 2px 6px rgba(79,70,229,.15)}
 .hguidecard b{display:block;font-size:15.5px}
+.hminecard{width:100%;font:inherit;text-align:left;cursor:pointer;margin-top:-18px;background:linear-gradient(135deg,#fff7e6,#fff1f2);border-color:#fde3b0}
+.hminecard:hover{border-color:#f59e0b;box-shadow:0 10px 26px -14px rgba(217,119,6,.45)}
+.hminecard .garrow{color:#b45309}
+.mgrp{margin:12px 0 4px;font-size:12px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.mlist{display:flex;flex-wrap:wrap;gap:6px}
+.mchip{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 8px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;font:inherit;font-size:13.5px;color:var(--text)}
+.mchip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mchip i{font:italic 13px Georgia,serif}
+.mchip.on{background:#fef3c7;border-color:#f59e0b;font-weight:600}
+.mchip.on::after{content:"✓";color:#b45309;margin-left:2px}
+.rtab.mine{color:#b45309}
 .hguidecard small{display:block;color:#5b6476;font-size:13.5px;margin-top:2px}
 .hguidecard .garrow{margin-left:auto;flex:none;font-weight:650;font-size:14px;color:#4338ca;white-space:nowrap}
 @media (max-width:720px){.hguidecard .garrow{display:none}}
@@ -482,6 +493,7 @@ body.present #coach{top:auto;bottom:90px}
    <button class="mode" data-mode="class" title="Montrer devant les élèves"><span class="mi">🎓</span>En classe</button>
   </div>
   <div class="subtabs" id="subtabs">
+   <button class="rtab mine" data-tab="mine" id="mineTab" hidden>⭐ Mon onglet</button>
    <button class="rtab" data-tab="board">Écrire</button>
    <button class="rtab" data-tab="ins">Exercice</button>
    <button class="rtab" data-tab="add">Insérer</button>
@@ -541,6 +553,10 @@ body.present #coach{top:auto;bottom:90px}
    <div class="group step" data-label="④ Montrer">
     <button class="btn rb present" data-cmd="classmode" data-icon="present" title="Passer en mode En classe pour montrer l'exercice"><span>Montrer en classe</span></button>
    </div>
+  </div>
+
+  <div class="panel" data-panel="mine">
+   <div class="group" data-label="Mon onglet" id="mineGroup"></div>
   </div>
 
   <div class="panel" data-panel="add">
@@ -746,6 +762,7 @@ body.present #coach{top:auto;bottom:90px}
    <p class="hsub">Que veux-tu préparer aujourd’hui ?</p>
   </section>
   <a class="hguidecard" href="guide.html" target="_blank" rel="noopener"><span class="gic">📘</span><span><b>Le guide complet de Jomath</b><small>Tout est expliqué pas à pas, avec des images : stylet, calques, géométrie, présentation d’un exercice, Canva…</small></span><span class="garrow">Lire le guide →</span></a>
+  <button class="hguidecard hminecard" id="homeMine"><span class="gic">⭐</span><span><b id="homeMineT">Créer mon onglet</b><small id="homeMineS">Choisis les outils que tu utilises le plus : ils seront tous réunis dans un seul onglet, prêt à l’ouverture.</small></span><span class="garrow" id="homeMineA">Choisir mes outils →</span></button>
 
   <section class="htpls hnewrow" aria-label="Créer un tableau">
    <button class="tpl" data-new="board"><span class="tplart t-board"><svg viewBox="0 0 160 96">
@@ -859,6 +876,12 @@ body.present #coach{top:auto;bottom:90px}
   <p class="muted" style="margin:4px 10px">S’applique à la figure sélectionnée (Sélection ou Lasso) : l’image est construite à côté.</p>
 </div>
 <div id="toast" hidden></div>
+<dialog id="dlgMine" class="wide"><form method="dialog">
+  <h3>⭐ Mon onglet</h3>
+  <p class="muted">Touche les outils que tu utilises le plus. Ils apparaîtront dans « Mon onglet », dans l’ordre où tu les touches.</p>
+  <div id="mineList"></div>
+  <menu><button type="button" id="mineClear">Tout enlever</button><button value="cancel">Annuler</button><button value="ok" class="primary">Enregistrer</button></menu>
+</form></dialog>
 <dialog id="dlgAuth"><form method="dialog">
   <h3>Mon compte professeur</h3>
   <p class="muted">Tes tableaux sont enregistrés en ligne et <b>visibles uniquement par toi</b>. Tu les retrouves sur n'importe quel appareil.</p>
@@ -2696,7 +2719,8 @@ $('#redoBtn').addEventListener('click',redo);
 $('#layersBtn').addEventListener('click',()=>{opt.layersOpen=!opt.layersOpen;syncUI();saveOpts();});
 function closePops(){$('#menu').hidden=true;$('#bgPop').hidden=true;$('#xfPop').hidden=true;}
 function togglePop(id,btn){const p=$(id),was=p.hidden;closePops();if(!was)return;p.hidden=false;
-  const r=(typeof btn==='string'?$(btn):btn).getBoundingClientRect();p.style.top=(r.bottom+6)+'px';p.style.left=clamp(r.right-p.offsetWidth,8,innerWidth-p.offsetWidth-8)+'px';}
+  let el=typeof btn==='string'?$(btn):btn;if(!el.offsetWidth&&mineVia)el=mineVia; // ouvert depuis Mon onglet : sous le bouton copié
+  const r=el.getBoundingClientRect();p.style.top=(r.bottom+6)+'px';p.style.left=clamp(r.right-p.offsetWidth,8,innerWidth-p.offsetWidth-8)+'px';}
 $('#menuBtn').addEventListener('click',e=>{e.stopPropagation();togglePop('#menu','#menuBtn');});
 $('#bgBtn').addEventListener('click',e=>{e.stopPropagation();renderBgTiles();togglePop('#bgPop','#bgBtn');});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.pop,#menuBtn,#bgBtn,[data-cmd="xf"],[data-a="xf"],[data-cmd="bgpop"]'))closePops();});
@@ -2997,7 +3021,8 @@ function setBg(p,v){if(isGeoTab())p.bgGeo=v;else p.bg=v;}
 function setTab(t){if(edState)commitText();if(polyPts)finishPoly(false);
   const was=isDark(page());opt.tab=t;
   // Tableau blanc / Insérer = espace tableau ; Géométrie / Fonctions = espace géométrie ; Classe et Page gardent l'espace en cours
-  if(!['board','ins','add','fn','file','geo'].includes(t))t=opt.tab=['board','ins','add','fn','file'].includes(opt.prepTab)?opt.prepTab:'board';
+  const P=['board','ins','add','fn','file'];if((opt.mine||[]).length)P.push('mine');
+  if(!P.concat('geo').includes(t))t=opt.tab=P.includes(opt.prepTab)?opt.prepTab:'board';
   if(t==='geo')opt.space='geo';else{opt.space='board';opt.prepTab=t;}sels=[];construct=null;anglePts=null;if(typeof markXf==='function')markXf();
   ensureMode(page());fixActive();renderLayers();updateHint();req(3);const now=isDark(page());
   if(now&&!was&&opt.color==='#1e293b'){opt.color='#ffffff';syncUI();}else if(!now&&was&&opt.color==='#ffffff'){opt.color='#1e293b';syncUI();}document.querySelectorAll('.rtab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
@@ -3757,7 +3782,7 @@ async function newProject(kind){
   if(kind==='exo'||kind==='gen'){const p=d.pages[0],e=newLayer('Énoncé'),c=newLayer('Correction');p.layers=[e,c];p.active=e.id;}
   loadDoc(d);doc._fresh=true;hideHome();
   {const v=V();v.ox=Math.round(W/2/U)*U;v.oy=Math.round(Hh/2/U)*U;v.z=1;req(3);} // le centre du tableau au milieu de l'écran
-  if(kind==='geo'||kind==='fn'){setTab(kind);setTool('select');}else{setTab('board');setTool('pen');}
+  if(kind==='geo'||kind==='fn'){setTab(kind);setTool('select');}else{setTab((opt.mine||[]).length?'mine':'board');setTool('pen');}
   if(kind==='fn'){const r=newRepere(toW({x:W/2,y:Hh/2}));layer().objects.push(r);changed();openFnDialog();}
   if(kind==='exo'){opt.layersOpen=true;syncUI();toast('Écris l’énoncé, verrouille-le 🔒, puis passe sur le calque « Correction »');}
   if(kind==='pdf')$('#filePdf').click();
@@ -4242,7 +4267,7 @@ function setMode(m){
   $('#coach').hidden=true;
   if(m==='class'){if(!pres)enterClass(false);return;}
   if(pres)exitClass();
-  if(m==='geo')setTab('geo');else setTab(['board','ins','add','fn','file'].includes(opt.prepTab)?opt.prepTab:'board');
+  if(m==='geo')setTab('geo');else setTab(['board','ins','add','fn','file','mine'].includes(opt.prepTab)?opt.prepTab:'board');
   lastMode=m;markModes();showCoachOnce(m);}
 document.querySelector('#rtabs .modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode);});
 function enterClass(fs){
@@ -4379,6 +4404,38 @@ syncUI();resize();
 let firstRun=true;try{firstRun=!localStorage.getItem(KEY);}catch(e){}
 if(firstRun){const v=V();v.ox=Math.round(W/2/U)*U;v.oy=Math.round(Hh/2/U)*U;}
 setTab(['board','ins','add','fn','file','geo'].includes(opt.tab)?opt.tab:'board');
+/* ---------- Mon onglet : les outils préférés réunis dans un seul onglet ---------- */
+const MINE_FROM=[['board','Écrire'],['ins','Exercice'],['add','Insérer'],['fn','Maths'],['geo','Géométrie'],['file','Fichier']];
+const mineKey=b=>b.dataset.tool?'t:'+b.dataset.tool:b.dataset.xf?'x:'+b.dataset.xf:b.dataset.cmd?'c:'+b.dataset.cmd:b.id?'#'+b.id:'';
+function mineSrc(){const m=new Map();for(const [p] of MINE_FROM)document.querySelectorAll(`.panel[data-panel="${p}"] button.rb`).forEach(b=>{const k=mineKey(b);if(k&&!m.has(k))m.set(k,b);});return m;}
+let mineVia=null,mineObs=[];
+function buildMine(){const src=mineSrc(),g=$('#mineGroup');opt.mine=(opt.mine||[]).filter(k=>src.has(k));
+  mineObs.forEach(o=>o.disconnect());mineObs=[];g.innerHTML='';
+  for(const k of opt.mine){const o=src.get(k),c=o.cloneNode(true);c.removeAttribute('id');c.removeAttribute('data-adv');
+    if(c.dataset.tool)c.addEventListener('click',()=>setTool(c.dataset.tool));
+    else if(!c.dataset.cmd&&!c.dataset.xf)c.addEventListener('click',e=>{e.stopPropagation();mineVia=c;o.click();mineVia=null;}); // bouton à id : on relaie au bouton d'origine
+    const ob=new MutationObserver(()=>c.classList.toggle('on',o.classList.contains('on')));ob.observe(o,{attributes:true,attributeFilter:['class']});mineObs.push(ob);
+    g.appendChild(c);}
+  const ed=document.createElement('button');ed.className='btn rb';ed.type='button';ed.title='Choisir les outils de Mon onglet';ed.innerHTML=svg(ICONS.plus)+'<span>Modifier</span>';
+  ed.addEventListener('click',openMine);g.appendChild(ed);
+  const n=opt.mine.length;$('#mineTab').hidden=!n;
+  $('#homeMineT').textContent=n?'Mon onglet':'Créer mon onglet';
+  $('#homeMineS').textContent=n?n+' outil'+(n>1?'s':'')+' : '+opt.mine.map(k=>src.get(k).querySelector('span').textContent).join(', '):'Choisis les outils que tu utilises le plus : ils seront tous réunis dans un seul onglet, prêt à l’ouverture.';
+  $('#homeMineA').textContent=n?'Modifier →':'Choisir mes outils →';}
+let mineDraft=[];
+function openMine(){mineDraft=[...(opt.mine||[])];const src=mineSrc();let h='';
+  for(const [p,name] of MINE_FROM){const items=[...src].filter(([,b])=>b.closest('.panel').dataset.panel===p);if(!items.length)continue;
+    h+=`<div class="mgrp">${name}</div><div class="mlist">`+items.map(([k,b])=>{const ic=b.querySelector('svg')||b.querySelector('i');
+      return `<button type="button" class="mchip" data-k="${esc(k)}" title="${esc(b.title)}">${ic?ic.outerHTML:''}${esc(b.querySelector('span').textContent)}</button>`;}).join('')+'</div>';}
+  $('#mineList').innerHTML=h;markMine();$('#dlgMine').returnValue='';$('#dlgMine').showModal();}
+function markMine(){document.querySelectorAll('#mineList .mchip').forEach(b=>b.classList.toggle('on',mineDraft.includes(b.dataset.k)));}
+$('#mineList').addEventListener('click',e=>{const b=e.target.closest('.mchip');if(!b)return;const i=mineDraft.indexOf(b.dataset.k);if(i<0)mineDraft.push(b.dataset.k);else mineDraft.splice(i,1);markMine();});
+$('#mineClear').addEventListener('click',()=>{mineDraft=[];markMine();});
+$('#dlgMine').addEventListener('close',()=>{if($('#dlgMine').returnValue!=='ok')return;opt.mine=mineDraft;saveOpts();buildMine();
+  if(opt.mine.length){toast('Mon onglet est prêt ⭐ Il s’ouvre tout seul sur tes nouveaux tableaux');if($('#home').hidden&&!pres)setTab('mine');}
+  else if(opt.tab==='mine')setTab('board');});
+$('#homeMine').addEventListener('click',openMine);
+buildMine();
 setTool(document.querySelector(`[data-tool="${opt.tool}"]`)?opt.tool:'pen');onPageChange();initCloud();startApp();
 </script>
 </body>
