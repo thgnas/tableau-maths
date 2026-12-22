@@ -115,10 +115,6 @@ dialog label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var
 dialog input[type=number],dialog input[type=text],#fnInput{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:16px "Cambria Math",Georgia,serif;color:var(--text);width:100%}
 dialog select{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:inherit}
 dialog label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--text)}
-.digchips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;font:26px "Cambria Math",Georgia,serif}
-.digchips button{min-width:42px;height:50px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;cursor:pointer}
-.digchips button.on{outline:3px solid var(--accent);background:var(--accent-soft)}.digchips .gap{width:16px}
-#digCols button.norm{width:auto;border-radius:8px;padding:0 10px;background:#fff;font:inherit;font-size:13px}
 .texcol{display:flex;align-items:center;gap:6px;margin:8px 0 6px;flex-wrap:wrap}.texcol small{color:var(--muted);margin-right:4px}
 .texcol button{width:24px;height:24px;border-radius:50%;border:1px solid #cbd5e1;cursor:pointer;padding:0}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
@@ -886,13 +882,6 @@ body.present #coach{top:auto;bottom:90px}
   <p class="muted" style="margin:4px 10px">S’applique à la figure sélectionnée (Sélection ou Lasso) : l’image est construite à côté.</p>
 </div>
 <div id="toast" hidden></div>
-<dialog id="dlgDig"><form method="dialog">
-  <h3>🎨 Colorier un chiffre</h3>
-  <p class="muted">Touche le ou les chiffres à colorier, puis une couleur.</p>
-  <div id="digChips" class="digchips"></div>
-  <div id="digCols" class="texcol"></div>
-  <menu><button value="ok" class="primary">Terminé</button></menu>
-</form></dialog>
 <dialog id="dlgMine" class="wide"><form method="dialog">
   <h3>⭐ Mon onglet</h3>
   <p class="muted">Touche les outils que tu utilises le plus. Ils apparaîtront dans « Mon onglet », dans l’ordre où tu les touches.</p>
@@ -1337,7 +1326,7 @@ function drawGrid(c,bg,r,z,dark){
 const FRAC=/\(([^()]+)\)\/\(([^()]+)\)|(\d+)\/(\d+)/g;
 function lineSegs(line,fs,bold){
   const segs=[];let last=0,frac=false;const B=bold?'bold ':'';
-  for(const m of line.matchAll(FRAC)){if(m.index>last)segs.push({t:line.slice(last,m.index),i:last});segs.push({n:m[1]??m[3],d:m[2]??m[4],i:m.index});frac=true;last=m.index+m[0].length;}
+  for(const m of line.matchAll(FRAC)){if(m.index>last)segs.push({t:line.slice(last,m.index),i:last});{const n=m[1]??m[3],d=m[2]??m[4];segs.push({n,d,i:m.index,len:m[0].length,ni:m.index+m[0].indexOf(n),di:m.index+m[0].lastIndexOf(d)});}frac=true;last=m.index+m[0].length;}
   if(last<line.length||!segs.length)segs.push({t:line.slice(last),i:last});
   let w=0;
   for(const s of segs){if(s.t!==undefined){mc.font=`${B}${fs}px ${FONT}`;s.w=mc.measureText(s.t).width;}
@@ -1353,8 +1342,8 @@ function drawSegs(c,L,x,mid,fs,K){const B=L.bold?'bold ':'';
       if(!K)c.fillText(s.t,x,mid);
       else{let i=0,xx=x;while(i<s.t.length){const col=colAt(K,K.off+s.i+i);let j=i+1;while(j<s.t.length&&colAt(K,K.off+s.i+j)===col)j++;
         const part=s.t.slice(i,j);c.fillStyle=col;c.fillText(part,xx,mid);xx+=c.measureText(part).width;i=j;}c.fillStyle=K.base;}}
-    else{c.font=`${B}${fs*.8}px ${FONT}`;c.textAlign='center';const cx=x+s.w/2;if(K)c.fillStyle=c.strokeStyle=colAt(K,K.off+s.i);
-      c.fillText(s.n,cx,mid-fs*.5);c.fillText(s.d,cx,mid+fs*.55);c.lineWidth=Math.max(1,fs/18);c.setLineDash([]);seg(c,x+fs*.1,mid,x+s.w-fs*.1,mid);if(K)c.fillStyle=c.strokeStyle=K.base;}
+    else{c.font=`${B}${fs*.8}px ${FONT}`;c.textAlign='center';const cx=x+s.w/2;
+      if(K)c.fillStyle=colAt(K,K.off+s.ni);c.fillText(s.n,cx,mid-fs*.5);if(K)c.fillStyle=colAt(K,K.off+s.di);c.fillText(s.d,cx,mid+fs*.55);if(K)c.fillStyle=K.base;c.lineWidth=Math.max(1,fs/18);c.setLineDash([]);seg(c,x+fs*.1,mid,x+s.w-fs*.1,mid);if(K)c.fillStyle=c.strokeStyle=K.base;}
     x+=s.w;}
 }
 const tfs=o=>Math.round(12+o.size*3);
@@ -1663,6 +1652,48 @@ function selScaleHandle(){if(!sels.length||!['select','lasso'].includes(opt.tool
 // groupes (comme sur Canva) : cliquer un élément sélectionne tout son groupe
 function withGroups(list){const g=new Set(list.map(q=>q.o.grp).filter(Boolean));if(!g.size)return list;
   const out=[...list];for(const q of pickable())if(q.o.grp&&g.has(q.o.grp)&&!out.some(x=>x.o===q.o))out.push(q);return out;}
+/* ---------- Un nombre dans un texte ou une formule : 2e clic dessus = seulement ce nombre ---------- */
+let subSel=null; // {o, idx:[positions dans le texte, ou morceaux de la formule]}
+const subOk=()=>subSel&&sels.length===1&&sels[0].o===subSel.o&&subSel.v===(subSel.o.text??subSel.o.tex); // le texte a changé depuis : on oublie
+function toLocal(o,x,y){if(!(o.rot&&ROTBOX.includes(o.type)))return {x,y};const b=bbox(o),cx=b.x+b.w/2,cy=b.y+b.h/2,C=Math.cos(-o.rot),S=Math.sin(-o.rot),dx=x-cx,dy=y-cy;return {x:cx+dx*C-dy*S,y:cy+dx*S+dy*C};}
+function numAround(str,i,ok){if(!ok(i))return [];if(!/\d/.test(str[i]))return [i]; // un chiffre : on prend tout le nombre (virgule comprise)
+  let a=i,b=i;while(a>0&&ok(a-1)&&/[\d.,]/.test(str[a-1]))a--;while(b<str.length-1&&ok(b+1)&&/[\d.,]/.test(str[b+1]))b++;
+  while(!/\d/.test(str[a]))a++;while(!/\d/.test(str[b]))b--;return [...Array(b-a+1)].map((_,k)=>a+k);}
+function textCharAt(o,x,y){const L=layoutText(o),fs=L.fs;mc.font=`${o.ex?'bold ':''}${fs}px ${FONT}`;
+  const ln=L.lines.find(l=>y<o.y+l.y+l.h)||L.lines[L.lines.length-1];let cx=o.x;
+  for(const sg of ln.L.segs){const last=sg===ln.L.segs[ln.L.segs.length-1];
+    if(x<cx+sg.w||last){if(sg.t!==undefined){for(let k=0;k<sg.t.length;k++)if(x<cx+mc.measureText(sg.t.slice(0,k+1)).width)return ln.off+sg.i+k;return ln.off+sg.i+sg.t.length-1;}
+      const src=o.text.slice(ln.off+sg.i,ln.off+sg.i+sg.len),top=y<o.y+ln.y+ln.h/2;return ln.off+sg.i+(top?src.indexOf(sg.n):src.lastIndexOf(sg.d));}
+    cx+=sg.w;}
+  return -1;}
+function textBoxes(o,idx){const L=layoutText(o),fs=L.fs,out=[];mc.font=`${o.ex?'bold ':''}${fs}px ${FONT}`;
+  for(const ln of L.lines){let cx=o.x;for(const sg of ln.L.segs){const a=ln.off+sg.i,n=sg.t!==undefined?sg.t.length:sg.len,hit=idx.filter(i=>i>=a&&i<a+n);
+      if(hit.length){if(sg.t!==undefined){const i0=Math.min(...hit)-a,i1=Math.max(...hit)-a+1,x0=mc.measureText(sg.t.slice(0,i0)).width,x1=mc.measureText(sg.t.slice(0,i1)).width;out.push({x:cx+x0,y:o.y+ln.y,w:x1-x0,h:ln.h});}
+        else out.push({x:cx,y:o.y+ln.y,w:sg.w,h:ln.h});}
+      cx+=sg.w;}}
+  return out;}
+// position des chiffres dans le dessin de la formule (lu dans le SVG de MathJax)
+function texGlyphs(o){const e=texImg(o);if(!e||!e.ok)return null;const key=o.tex+'|'+tfs(o);if(texGlyphs.k===key)return texGlyphs.v;
+  const r=texSvg(o.tex,o.color,tfs(o)),d=document.createElement('div');d.style.cssText='position:fixed;left:-9999px;top:0';d.innerHTML=r.svg;document.body.appendChild(d);
+  const sv=d.firstElementChild,R=sv.getBoundingClientRect(),out=[...sv.querySelectorAll('[data-c]')].map(n=>{const b=n.getBoundingClientRect();return {c:parseInt(n.getAttribute('data-c'),16),x:b.left-R.left,y:b.top-R.top,w:b.width,h:b.height};});
+  d.remove();texGlyphs.k=key;texGlyphs.v=out;return out;}
+function texDigits(o){const G=texGlyphs(o);if(!G)return null;const T=texToks(o.tex),gd=G.filter(g=>g.c>=48&&g.c<=57),td=T.map((k,i)=>k.pick&&/\d/.test(k.s)?i:-1).filter(i=>i>=0);
+  return gd.length===td.length?{T,gd,td}:null;}
+function subPick(o,w){const p=toLocal(o,w.x,w.y);let idx=[];
+  if(o.type==='text'){const i=textCharAt(o,p.x,p.y);if(i>=0)idx=numAround(o.text,i,k=>!/\s/.test(o.text[k]));}
+  else{const D=texDigits(o);if(!D){toast('Clique sur un nombre de la formule');return;}
+    let best=-1,bd=1e9;D.gd.forEach((g,n)=>{const dx=Math.max(g.x-(p.x-o.x),0,(p.x-o.x)-(g.x+g.w)),dy=Math.max(g.y-(p.y-o.y),0,(p.y-o.y)-(g.y+g.h)),dd=dx*dx+dy*dy;if(dd<bd){bd=dd;best=n;}});
+    if(best<0||bd>400){toast('Clique sur un nombre de la formule');return;}
+    const str=D.T.map(k=>k.pick&&k.s.length===1?k.s:' ').join('');idx=numAround(str,D.td[best],k=>D.T[k].pick);}
+  subSel=idx.length?{o,idx,v:o.text??o.tex}:null;if(subSel&&!opt.subTip){opt.subTip=true;saveOpts();toast('Choisis une pastille de couleur : seul ce nombre change');}req(2);}
+function subBoxes(){const o=subSel.o;if(o.type==='text')return textBoxes(o,subSel.idx);
+  const D=texDigits(o);if(!D)return [];return subSel.idx.map(i=>D.td.indexOf(i)).filter(n=>n>=0).map(n=>{const g=D.gd[n];return {x:o.x+g.x,y:o.y+g.y,w:g.w,h:g.h};});}
+function subColor(c){const o=subSel.o,col=c===o.color?null:c;checkpoint();
+  if(o.type==='formula'){const T=texToks(o.tex);for(const i of subSel.idx)if(T[i])T[i].col=col;o.tex=subSel.v=texJoin(T);}
+  else{const cc=Array(o.text.length).fill(null);for(const [a,b,k] of validCols(o)||[])cc.fill(k,a,b);for(const i of subSel.idx)cc[i]=col;
+    const cols=[];let i=0;while(i<cc.length){if(cc[i]){let j=i;while(j<cc.length&&cc[j]===cc[i])j++;cols.push([i,j,cc[i]]);i=j;}else i++;}
+    if(cols.length){o.cols=cols;o.colsN=o.text.length;}else{delete o.cols;delete o.colsN;}}
+  changed();}
 function selRotHandle(){if(!sels.length||!['select','lasso'].includes(opt.tool)||sels.every(s=>s.o.type==='cover'||s.o.type==='repere'))return null;
   const F=selFrame(),v=V(),p=frameP(F,0,F.h/2+6/v.z+30/v.z);return {x:p.x,y:p.y,b:F.b,F};} // sous la sélection : la barre d'actions est au-dessus
 function moveObj(o,dx,dy){
@@ -2270,6 +2301,8 @@ function renderOverlay(){
   if(sels.length){const m=6/v.z;c.strokeStyle='#3b82f6';c.lineWidth=1.2/v.z;
     const box=(cx,cy,w,h,rot,p)=>{c.save();c.translate(cx,cy);c.rotate(rot);c.strokeRect(-w/2-p,-h/2-p,w+2*p,h+2*p);c.restore();};
     if(sels.length>1){c.globalAlpha=.45;c.setLineDash([3/v.z,3/v.z]);for(const s of sels){const b=bbox(s.o);box(b.x+b.w/2,b.y+b.h/2,b.w,b.h,ROTBOX.includes(s.o.type)&&s.o.rot||0,2/v.z);}c.globalAlpha=1;}
+    if(subOk()){const o=subSel.o,ob=bbox(o);c.save();if(o.rot&&ROTBOX.includes(o.type)){c.translate(ob.x+ob.w/2,ob.y+ob.h/2);c.rotate(o.rot);c.translate(-ob.x-ob.w/2,-ob.y-ob.h/2);}
+      c.fillStyle='rgba(37,99,235,.22)';for(const q of subBoxes())c.fillRect(q.x-2/v.z,q.y-1/v.z,q.w+4/v.z,q.h+2/v.z);c.restore();}
     const F=selFrame();c.lineWidth=1.5/v.z;c.setLineDash([5/v.z,4/v.z]);box(F.cx,F.cy,F.w,F.h,F.rot,m);c.setLineDash([]);
     const rh=selRotHandle();if(rh){c.setLineDash([]);{const a=frameP(F,0,F.h/2+m),z=frameP(F,0,F.h/2+m+21/v.z);seg(c,a.x,a.y,z.x,z.y);}c.fillStyle='#fff';c.lineWidth=1.8/v.z;c.beginPath();c.arc(rh.x,rh.y,9/v.z,0,Math.PI*2);c.fill();c.stroke();
       c.beginPath();c.arc(rh.x,rh.y,4.5/v.z,-Math.PI*.9,Math.PI*.5);c.stroke();tri(c,rh.x,rh.y+4.5/v.z,0,4/v.z);
@@ -2301,10 +2334,10 @@ const ctxBar=$('#ctx');
 function ctxButtons(){
   const b=[],s=one(),o=s&&s.o;
   if(o)switch(o.type){
-    case 'text':b.push(['digit','🎨 Un chiffre','star'],['var','✨ Variantes','star'],['edit','Modifier'],['totex','→ Formule']);break;
+    case 'text':b.push(['var','✨ Variantes','star'],['edit','Modifier'],['totex','→ Formule']);break;
     case 'point':b.push(['edit','Renommer']);break;
     case 'repere':b.push(['fn','+ Fonction'],['pt','Point (x ; y)'],['vals','Tableau de valeurs'],['edit','Régler']);break;
-    case 'formula':b.push(['digit','🎨 Un chiffre','star'],['qfix','⌨️ Corriger vite','star'],['edit','Modifier']);break;
+    case 'formula':b.push(['qfix','⌨️ Corriger vite','star'],['edit','Modifier']);break;
     case 'table':case 'numline':case 'chart':b.push(['edit','Modifier']);break;
     case 'frac':b.push(['edit','Parts…']);break;
     case 'line':b.push(['mid','Milieu'],['medi','Médiatrice'],['par','Parallèle'],['perp','Perpendiculaire'],['inf',o.inf?'→ Demi-droite':o.ray?'→ Segment':'→ Droite'],['code','Codage'],['len',o.showLen?'Cacher longueur':'Longueur']);break;
@@ -2317,7 +2350,7 @@ function ctxButtons(){
   if(sels.some(s=>s.o.type==='stroke'))b.push(['ocr','✍ En texte','star'],['ocrm','✍ En maths','star']);
   if(!(o&&o.type==='cover'))b.push(['ring','◯ Entourer','star'],['box','▭ Encadrer','star'],['under','▁ Souligner','star'],['hide','Cacher']);
   if(sels.some(s=>XF_OK(s.o)))b.push(['xf','Transformer']);
-  b.push(['|']);for(const c of COLORS)b.push(['col:'+c,'','csw']);
+  b.push(['|']);if(subOk())b.push(['subx','🎨 Ce nombre :','star']);for(const c of COLORS)b.push(['col:'+c,'','csw']);
   if(sels.some(q=>!['image','cover','repere'].includes(q.o.type)))b.push(['thin','Trait −'],['thick','Trait +']);
   if(sels.some(q=>q.o.rot&&!q.o.tie))b.push(['straight','⟲ Remettre droit','star']);
   if(sels.length>1){const g=sels[0].o.grp;b.push(g&&sels.every(q=>q.o.grp===g)?['ungroup','Dégrouper']:['group','🔗 Grouper','star']);}
@@ -2326,7 +2359,7 @@ function ctxButtons(){
 }
 function placeCtxBar(){
   if(!sels.length||(drag&&(drag.moved||drag.mode==='marquee'||drag.mode==='lasso'))||edState||construct){ctxBar.hidden=true;return;}
-  const key=sels.map(s=>s.o.id+(s.o.inf?'i':'')+(s.o.ray?'r':'')+(s.o.showLen?'l':'')+(s.o.open?'o':'')+(s.o.grp||'')+(s.o.rot?'r':'')).join();
+  const key=sels.map(s=>s.o.id+(s.o.inf?'i':'')+(s.o.ray?'r':'')+(s.o.showLen?'l':'')+(s.o.open?'o':'')+(s.o.grp||'')+(s.o.rot?'r':'')).join()+(subOk()?'n':'');
   if(ctxBar._key!==key){ctxBar._key=key;ctxBar.innerHTML=ctxButtons();}
   const b=selBox(),v=V(),sx=(b.x+b.w/2)*v.z+v.ox,top=b.y*v.z+v.oy,bottom=(b.y+b.h)*v.z+v.oy;
   ctxBar.hidden=false;const w=ctxBar.offsetWidth,h=ctxBar.offsetHeight;
@@ -2335,6 +2368,7 @@ function placeCtxBar(){
 }
 ctxBar.addEventListener('click',e=>{
   const a=e.target.closest('[data-a]')?.dataset.a;if(!a||!sels.length)return;const s=one(),o=s&&s.o;
+  if(a.startsWith('col:')&&subOk()){subColor(a.slice(4));return;}
   if(a.startsWith('col:')){const c=a.slice(4);checkpoint();for(const q of sels)if(!['image','cover'].includes(q.o.type))q.o.color=c;changed();return;} // seulement la sélection, le stylo garde sa couleur
   switch(a){
     case 'del':delSel();break;
@@ -2353,7 +2387,7 @@ ctxBar.addEventListener('click',e=>{
     case 'thin':case 'thick':{checkpoint();const f=a==='thick'?1.35:1/1.35;for(const q of sels){const t=q.o;if(['image','cover','repere'].includes(t.type))continue;
       if(['text','formula','table'].includes(t.type))t.size=Math.max(-2,(tfs(t)*f-12)/3);else t.size=clamp((t.size||2)*f,.5,60);}changed();break;}
     case 'straight':straightenSel();break;
-    case 'digit':openDig(o);break;
+    case 'subx':subSel=null;req(2);break;
     case 'group':{checkpoint();const g=uid();for(const q of sels)q.o.grp=g;changed();toast('Groupé 🔗 Un clic sur un élément prend tout le groupe');break;}
     case 'ungroup':checkpoint();for(const q of sels)delete q.o.grp;changed();break;
     case 'reveal':checkpoint();o.open=!o.open;changed();break;
@@ -2566,11 +2600,12 @@ function toolDown(e,s,w){
     if(sels.length>1&&!e.shiftKey&&inB(selBox(),w.x,w.y,6/v.z)){drag={mode:'move',lx:w.x,ly:w.y,moved:false};req(2);return;}
     const h=pick(w);
     if(h){
+      const again=!e.shiftKey&&sels.length===1&&sels[0].o===h.o&&['text','formula'].includes(h.o.type);if(!again)subSel=null;
       if(e.shiftKey){const i=sels.findIndex(q=>q.o===h.o);if(i>=0)sels=sels.filter(q=>!(q.o===h.o||(h.o.grp&&q.o.grp===h.o.grp)));else sels=withGroups([...sels,h]);}
       else if(!sels.some(q=>q.o===h.o))sels=withGroups([h]);
       if(page().active!==h.layer.id){page().active=h.layer.id;renderLayers();}
-      drag={mode:'move',lx:w.x,ly:w.y,moved:false};
-    }else{if(!e.shiftKey)sels=[];drag={mode:'marquee',x0:w.x,y0:w.y,x1:w.x,y1:w.y};}
+      drag={mode:'move',lx:w.x,ly:w.y,moved:false,sub:again};
+    }else{if(!e.shiftKey)sels=[];subSel=null;drag={mode:'marquee',x0:w.x,y0:w.y,x1:w.x,y1:w.y};}
     req(2);return;
   }
   if(t==='lasso'){sels=[];drag={mode:'lasso',pts:[[w.x,w.y]]};req(2);return;}
@@ -2683,7 +2718,7 @@ function onUp(e,cancel){
   else if(d.mode==='arc1'){measure=null;if(d.r>3){arcSt={cx:d.cx,cy:d.cy,r:d.r,a0:d.a0,sw:0,last:d.a0};}updateHint();}
   else if(d.mode==='rotate'||d.mode==='scale'){if(d.moved)changed();}
   else if(d.mode==='move'||d.mode==='resize'){if(d.moved)changed();
-    else{const s1=one();if(s1&&s1.o.type==='frac')toggleFracPart(s1.o,{x:d.lx,y:d.ly});}}
+    else{const s1=one();if(d.sub&&s1)subPick(s1.o,{x:d.lx,y:d.ly});else if(s1&&s1.o.type==='frac')toggleFracPart(s1.o,{x:d.lx,y:d.ly});}}
   else if(d.mode==='erase'){if(d.done)changed();}
   else if(d.mode==='marquee'){const x0=Math.min(d.x0,d.x1),x1=Math.max(d.x0,d.x1),y0=Math.min(d.y0,d.y1),y1=Math.max(d.y0,d.y1);
     if((x1-x0)*V().z>4||(y1-y0)*V().z>4){for(const q of pickable()){const b=bbox(q.o),cx=b.x+b.w/2,cy=b.y+b.h/2;
@@ -3727,24 +3762,6 @@ function texToks(t){const out=[];let i=0;
   return out;}
 const rgb=h=>[1,3,5].map(n=>parseInt(h.slice(n,n+2),16)).join(',');
 function texJoin(T){let s='',i=0;while(i<T.length){const k=T[i];if(k.pick&&k.col){let j=i,run='';while(j<T.length&&T[j].pick&&T[j].col===k.col)run+=T[j++].s;s+=`{\\textcolor[RGB]{${rgb(k.col)}}{${run}}}`;i=j;}else{s+=k.s;i++;}}return s;}
-let dig=null;
-function openDig(o){if(!o||!canEdit())return;
-  let toks;if(o.type==='formula')toks=texToks(o.tex);
-  else{const C=validCols(o)||[];toks=[...Array(o.text.length)].map((_,i)=>({s:o.text[i],pick:!/\s/.test(o.text[i]),col:(C.find(r=>i>=r[0]&&i<r[1])||[])[2]||null}));}
-  if(!toks.some(k=>k.pick)){toast('Rien à colorier ici');return;}
-  dig={o,toks,on:new Set(),ck:false};renderDig();$('#dlgDig').showModal();}
-function renderDig(){const o=dig.o;
-  $('#digChips').innerHTML=dig.toks.map((k,i)=>k.pick?`<button type="button" data-i="${i}" class="${dig.on.has(i)?'on':''}" style="color:${k.col||o.color}">${esc(k.s)}</button>`:/\s/.test(k.s)||k.s==='\\,'||k.s==='\\ '?'<span class="gap"></span>':'').join('');}
-$('#digCols').innerHTML=COLORS.filter(c=>c!=='#ffffff').map(c=>`<button type="button" data-dc="${c}" style="background:${c}" title="Mettre en cette couleur"></button>`).join('')+'<button type="button" class="norm" data-dc="">Couleur normale</button>';
-$('#digChips').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;dig.on.has(i)?dig.on.delete(i):dig.on.add(i);renderDig();});
-$('#digCols').addEventListener('click',e=>{const b=e.target.closest('[data-dc]');if(!b||!dig)return;if(!dig.on.size){toast('Touche d’abord un chiffre');return;}
-  const o=dig.o,c=b.dataset.dc&&b.dataset.dc!==o.color?b.dataset.dc:null;if(!dig.ck){checkpoint();dig.ck=true;}
-  for(const i of dig.on)dig.toks[i].col=c;dig.on.clear();
-  if(o.type==='formula')o.tex=texJoin(dig.toks);
-  else{const T=dig.toks,cols=[];let i=0;while(i<T.length){if(T[i].col){let j=i;while(j<T.length&&T[j].col===T[i].col)j++;cols.push([i,j,T[i].col]);i=j;}else i++;}
-    if(cols.length){o.cols=cols;o.colsN=o.text.length;}else{delete o.cols;delete o.colsN;}}
-  renderDig();changed();});
-$('#dlgDig').addEventListener('close',()=>{dig=null;});
 function setTexMode(m){document.querySelectorAll('#texMode button').forEach(b=>b.classList.toggle('on',b.dataset.tm===m));
   $('#texSym').hidden=$('#texEx').hidden=m!=='sym';$('#texForm').hidden=m!=='form';opt.texMode=m;renderTexCards();}
 $('#texMode').addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(b)setTexMode(b.dataset.tm);});
