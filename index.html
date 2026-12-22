@@ -1039,7 +1039,7 @@ body.present #coach{top:auto;bottom:90px}
     <b>Transformer</b><span>Sélectionne une figure → symétrie axiale ou centrale, translation, rotation, homothétie</span>
     <b>Règle</b><span>Déplace-la, tourne-la avec ⟳, puis trace au stylo le long du bord gradué : trait parfaitement droit</span>
     <b>Onglet Classe</b><span>Laser, projecteur, cache, rideau, minuteur, dé, tirage au sort</span>
-    <b>Sélection</b><span>◯ Entourer, ▭ Encadrer, Cacher, ✍ Convertir en texte</span>
+    <b>Sélection</b><span>◯ Entourer, ▁ Souligner, Cacher, ✍ Convertir en texte</span>
     <b>Maj</b><span>Segments à 15°, rectangle → carré, ajouter à la sélection</span>
     <b>Espace</b><span>Maintenir pour se déplacer</span>
     <b>Ctrl+Entrée</b><span>Nouveau calque (on écrit tout de suite dessus)</span>
@@ -2210,7 +2210,7 @@ function ctxButtons(){
   }
   if(b.length)b.push(['|']);
   if(sels.some(s=>s.o.type==='stroke'))b.push(['ocr','✍ En texte','star'],['ocrm','✍ En maths','star']);
-  if(!(o&&o.type==='cover'))b.push(['ring','◯ Entourer','star'],['box','▭ Encadrer','star'],['hide','Cacher']);
+  if(!(o&&o.type==='cover'))b.push(['ring','◯ Entourer','star'],['under','▁ Souligner','star'],['hide','Cacher']);
   if(sels.some(s=>XF_OK(s.o)))b.push(['xf','Transformer']);
   b.push(['|'],['dup','Dupliquer'],['front','Devant'],['back','Derrière'],['del','Supprimer','danger']);
   return b.map(([a,l,cl])=>a==='|'?'<span class="sep"></span>':`<button data-a="${a}" class="${cl||''}">${l}</button>`).join('');
@@ -2239,7 +2239,7 @@ ctxBar.addEventListener('click',e=>{
     case 'ocrm':convertStrokes(sels.map(q=>q.o),true);break;
     case 'totex':{checkpoint();const t=o,f={id:uid(),type:'formula',x:t.x,y:t.y,tex:textToTex(t.text),color:t.color,size:t.size};
       const arr=s.layer.objects;arr.splice(arr.indexOf(t),1,f);sels=[{o:f,layer:s.layer}];changed();break;}
-    case 'ring':case 'box':case 'hide':wrapSel(a);break;
+    case 'ring':case 'box':case 'under':case 'hide':wrapSel(a);break;
     case 'reveal':checkpoint();o.open=!o.open;changed();break;
     case 'inf':checkpoint();if(o.inf){o.inf=false;o.ray=true;}else if(o.ray)o.ray=false;else o.inf=true;changed();break;
     case 'len':checkpoint();o.showLen=!o.showLen;changed();break;
@@ -2326,6 +2326,7 @@ function wrapSel(kind){
   const b=selBox(),L=layer();if(!canEdit())return;checkpoint();let o;
   if(kind==='ring')o={type:'ellipse',cx:b.x+b.w/2,cy:b.y+b.h/2,rx:b.w/2*1.22+14,ry:b.h/2*1.3+14};
   else if(kind==='box')o={type:'rect',round:true,x:b.x-14,y:b.y-12,w:b.w+28,h:b.h+24};
+  else if(kind==='under')o={type:'line',x1:b.x-4,y1:b.y+b.h+8,x2:b.x+b.w+4,y2:b.y+b.h+8};
   else o={type:'cover',x:b.x-10,y:b.y-10,w:b.w+20,h:b.h+20,open:false};
   Object.assign(o,{id:uid(),color:kind==='ring'&&opt.color==='#1e293b'?'#dc2626':opt.color,size:Math.max(2.5,Math.min(opt.size,6)),dash:false,fill:false});
   L.objects.push(o);sels=[{o,layer:L}];changed();
