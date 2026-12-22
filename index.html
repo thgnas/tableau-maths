@@ -1859,12 +1859,25 @@ function lineOf(list){const out=[];let i=0,depth=0;
 /* 5. LaTeX */
 const TEXOF={'×':'\\times ','÷':'\\div ','≤':'\\leq ','≥':'\\geq ','≠':'\\neq ','±':'\\pm ','≈':'\\approx ','π':'\\pi ','∞':'\\infty ','θ':'\\theta ','α':'\\alpha ','β':'\\beta ','Δ':'\\Delta ','λ':'\\lambda ','⇒':'\\Rightarrow ','⇔':'\\Leftrightarrow ','→':'\\to ','√':'\\sqrt ','{':'\\{','}':'\\}','%':'\\%'};
 const FUNCS=['sin','cos','tan','ln','log','exp','lim'];
+/* x lettre ou × multiplier ? un × est entre deux « nombres » (chiffre, parenthèse, fraction, racine), une lettre x touche + − = ou porte un exposant
+   XMODE : 0 = on décide, 1 = toujours la lettre x, 2 = × dès que c'est possible (pour les propositions) */
+let XMODE=0;
+function isTimes(line,i){const e=line[i],pe=line[i-1],qe=line[i+1];if(!pe||!qe||e.sup||e.sub||XMODE===1)return false;
+  const p=pe.n,q=qe.n,num=n=>n.k==='sym'&&DIG.test(n.l);
+  const pOk=p.k==='frac'||p.k==='sqrt'||num(p)||p.k==='sym'&&p.l===')',qOk=q.k==='frac'||q.k==='sqrt'||num(q)||q.k==='sym'&&q.l==='(';
+  if(!pOk||!qOk)return false;if(XMODE===2)return true;
+  const b=nb(e.n),pb=nb(p),qb=nb(q);
+  // chiffre juste après, nettement plus haut : c'est un exposant mal placé (x²), donc une lettre
+  if(num(q)&&!qe.sup&&qb.y+qb.h<b.y+b.h-.3*b.h&&qb.h<.85*b.h+.3*pb.h)return false;
+  // 3x(x+1) ou 3×(x+1), 2x√3 ou 2×√3 : le × est plus petit que le chiffre et ne repose pas sur la ligne
+  if(num(p)&&(q.k==='sqrt'||q.k==='sym'&&q.l==='('))return b.h<.72*pb.h&&(pb.y+pb.h)-(b.y+b.h)>.08*pb.h;
+  return true;}
 function texList(list){const line=lineOf(list);let s='',labs=line.map(e=>e.n.k==='sym'?e.n.l:null);
   for(let i=0;i<line.length;i++){const e=line[i],n=e.n;
     if(n.k==='sym'){const f=FUNCS.find(f=>labs.slice(i,i+f.length).join('').toLowerCase()===f&&line.slice(i,i+f.length-1).every(x=>!x.sup&&!x.sub));
       if(f){s+='\\'+f+' ';i+=f.length-1;const last=line[i];if(last.sub)s+='_{'+texList(last.sub)+'}';if(last.sup)s+='^{'+texList(last.sup)+'}';continue;}
       let l=n.l;
-      if(l==='x'&&i>0&&i<line.length-1&&/^[0-9)]$/.test(labs[i-1]||'')&&/^[0-9(]$/.test(labs[i+1]||'')&&!e.sup&&!line[i-1].sup)l='×';
+      if(l==='x'&&isTimes(line,i))l='×';
       if(l===','&&DIG.test(labs[i-1]||'')&&DIG.test(labs[i+1]||''))s+='{,}';else s+=TEXOF[l]||l;}
     else if(n.k==='frac')s+='\\frac{'+texList(n.num)+'}{'+texList(n.den)+'}';
     else if(n.k==='div')s+='\\div ';
@@ -1881,6 +1894,9 @@ async function inkToTex(strokes,opts){
   const unsure=all.filter(n=>n.cands.length>1).map(n=>({n,m:n.cands[1].s/n.cands[0].s})).sort((a,b)=>b.m-a.m).slice(0,6).map(u=>u.n);
   const swap=(ns,f)=>{const keep=ns.map(n=>n.l);ns.forEach(n=>n.l=n.cands[1].l);const t=texList(tree);ns.forEach((n,i)=>n.l=keep[i]);return t;};
   unsure.forEach(n=>add(swap([n])));if(unsure.length>1)add(swap(unsure.slice(0,2)));
+  // x ⇄ × : les deux lectures sont toujours proposées
+  for(const m of [2,1]){XMODE=m;const t=texList(tree);XMODE=0;if(t!==tex){alts.splice(0,0,t);}}
+  for(let k=alts.length-1;k>=0;k--)if(alts.indexOf(alts[k])!==k||alts[k]===tex)alts.splice(k,1);
   // et la lecture « en ligne » de Google pour toute la formule
   const whole=(res[rowsL.length]||[])[0];if(whole&&typeof textToTex==='function')add(textToTex(mathify(whole.replace(/\s+/g,'').replace(/[хХ]/g,'x'))));
   alts.splice(7);
