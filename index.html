@@ -1917,13 +1917,60 @@ async function convertStrokes(strokes,math){
   checkpoint();for(const o of strokes){const l=layerOf(o);l.objects.splice(l.objects.indexOf(o),1);}
   L.objects.push(t);sels=[];changed();showCands(t,cands);
 }
+/* ---------- TeXlet : modèle libre (AGPL-3.0, models/texlet) qui lit l'écriture des formules directement dans la page ----------
+   image des traits (≈40 px par chiffre, trait 3 px) → rognée, mise à 384 px de grand côté, centrée sur fond noir → encodeur → décodage mot à mot */
+const ORT_DIR='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/',TL_DIR='models/texlet/';
+let tlP=null,tlReady=false;
+function loadTexlet(){
+  if(!tlP)tlP=(async()=>{
+    if(!window.ort)await new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=ORT_DIR+'ort.wasm.min.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc);});
+    ort.env.wasm.wasmPaths=ORT_DIR;ort.env.wasm.numThreads=1;
+    const [enc,dec,voc]=await Promise.all([ort.InferenceSession.create(TL_DIR+'encoder.onnx'),ort.InferenceSession.create(TL_DIR+'decoder.onnx'),fetch(TL_DIR+'vocab.json').then(r=>r.json())]);
+    tlReady=true;return {enc,dec,voc};})().catch(e=>{tlP=null;throw e;});
+  return tlP;}
+function texletPixels(strokes){
+  const S=strokes.map(o=>o.pts).filter(P=>P&&P.length),hs=S.map(P=>ptsB(P,0).h).sort((a,b)=>a-b),med=hs[Math.floor(hs.length*.7)]||1,k=40/Math.max(med,1);
+  const B=unionB(S.map(P=>ptsB(P,0))),pad=16,w=Math.max(8,Math.round(B.w*k)+2*pad),h=Math.max(8,Math.round(B.h*k)+2*pad);
+  const c1=document.createElement('canvas');c1.width=w;c1.height=h;const g=c1.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,w,h);g.strokeStyle='#000';g.fillStyle='#000';g.lineWidth=3;g.lineCap='round';g.lineJoin='round';
+  for(const P of S){const X=q=>(q[0]-B.x)*k+pad,Y=q=>(q[1]-B.y)*k+pad;
+    if(P.length===1){g.beginPath();g.arc(X(P[0]),Y(P[0]),1.5,0,7);g.fill();continue;}
+    g.beginPath();g.moveTo(X(P[0]),Y(P[0]));for(const q of P.slice(1))g.lineTo(X(q),Y(q));g.stroke();}
+  // rognage au contenu, puis grand côté à 384 px, centré sur fond noir (comme à l'entraînement)
+  const d=g.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4]<200){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+  if(x1<0){x0=0;y0=0;x1=w-1;y1=h-1;}
+  const cw=x1-x0+1,ch=y1-y0+1,sc=384/Math.max(cw,ch),tw=Math.max(1,Math.round(cw*sc)),th=Math.max(1,Math.round(ch*sc));
+  const c2=document.createElement('canvas');c2.width=c2.height=384;const g2=c2.getContext('2d');g2.fillStyle='#000';g2.fillRect(0,0,384,384);
+  g2.imageSmoothingEnabled=true;g2.imageSmoothingQuality='high';g2.drawImage(c1,x0,y0,cw,ch,Math.floor((384-tw)/2),Math.floor((384-th)/2),tw,th);
+  const e=g2.getImageData(0,0,384,384).data,x=new Float32Array(384*384);
+  for(let i=0;i<x.length;i++)x[i]=((e[i*4]*.299+e[i*4+1]*.587+e[i*4+2]*.114)/255-.7931)/.1738;
+  return x;}
+function texletTex(toks){let t='';for(const k of toks){if(/\\[a-zA-Z]+$/.test(t)&&/^[a-zA-Z]/.test(k))t+=' ';t+=k;}
+  return t.replace(/\\(mathrm|mathbf|mathit)\s*\{([^{}]*)\}/g,'$2').replace(/\\(,|;|!|quad|qquad)/g,'').replace(/\\cdot(?![a-z])/g,'\\times ').replace(/\s+$/,'');}
+async function texletRead(strokes){const m=await loadTexlet(),T=(a,dims)=>new ort.Tensor('float32',a,dims);
+  const o=await m.enc.run({pixel_values:T(texletPixels(strokes),[1,1,384,384])});
+  const cross={cross_k_0:o.cross_k_0,cross_v_0:o.cross_v_0,cross_k_1:o.cross_k_1,cross_v_1:o.cross_v_1};
+  let past={past_k_0:T(new Float32Array(0),[1,16,0,24]),past_v_0:T(new Float32Array(0),[1,16,0,24]),past_k_1:T(new Float32Array(0),[1,16,0,24]),past_v_1:T(new Float32Array(0),[1,16,0,24])};
+  let t=0;const out=[];
+  for(let n=0;n<160;n++){const r=await m.dec.run({input_ids:new ort.Tensor('int64',BigInt64Array.from([BigInt(t)]),[1,1]),...past,...cross});
+    const L=r.logits.data;let bi=0;for(let i=1;i<L.length;i++)if(L[i]>L[bi])bi=i;t=bi;if(t===2)break;
+    out.push(m.voc[t]);past={past_k_0:r.present_k_0,past_v_0:r.present_v_0,past_k_1:r.present_k_1,past_v_1:r.present_v_1};}
+  return texletTex(out);}
 async function convertMath(strokes){
   busy=true;$('#hint').textContent='✍ Lecture de la formule…';loadMathJax();
+  // les deux lectures en même temps : TeXlet (dans la page) et la lecture symbole par symbole (Google)
+  const wasReady=tlReady,pT=texletRead(strokes).catch(()=>null);
   let r=null;try{r=await inkToTex(strokes);}catch(e){r=null;}
+  // la première fois, le modèle se télécharge (≈20 Mo) : on ne l'attend pas trop longtemps
+  const tl=await (wasReady||!r?pT:Promise.race([pT,new Promise(q=>setTimeout(()=>q(null),2500))]));
   busy=false;updateHint();
-  if(!r||!r.tex){toast('Reconnaissance impossible : il faut une connexion internet');return;}
+  const main=tl||r&&r.tex;
+  if(!main){toast('Reconnaissance impossible : vérifie la connexion internet (la première fois, le lecteur de formules se télécharge)');return;}
   if(!strokes.every(o=>layerOf(o)))return;
-  const b=unionB(strokes.map(bbox)),L=layerOf(strokes[0]),fs=clamp(r.L/.7,16,220);
+  const hs=strokes.map(o=>ptsB(o.pts,0).h).sort((a,c)=>a-c),Lh=r?r.L:hs[Math.floor(hs.length*.75)]||30;
+  const b=unionB(strokes.map(bbox)),L=layerOf(strokes[0]),fs=clamp(Lh/.7,16,220);
+  r={tex:main,alts:r?[r.tex,...r.alts]:[]};
   const f={id:uid(),type:'formula',x:b.x,y:b.y,tex:r.tex,color:strokes[0].color,size:(fs-12)/3};
   checkpoint();for(const o of strokes){const l=layerOf(o);l.objects.splice(l.objects.indexOf(o),1);}
   L.objects.push(f);sels=[];changed();
@@ -1977,7 +2024,7 @@ function plainToTex(src){
       while(s[i]===' ')i++;const b=atom();const r=b?(b.paren!=null?b.paren:b.tex):'';a={tex:(k?'\\sqrt['+k+']{':'\\sqrt{')+r+'}'};}
     else if(c==='\\'){const m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));i+=m[0].length;a={tex:m[0]+(/[a-zA-Z]$/.test(m[0])?' ':'')};}
     else if(SYM[c]){i++;a={tex:SYM[c]};}
-    else if(c==='∠'){i++;const m=/^[A-Za-z]*/.exec(s.slice(i))[0];i+=m.length;a={tex:'\widehat{'+m+'}'};}
+    else if(c==='∠'){i++;const m=/^[A-Za-z]*/.exec(s.slice(i))[0];i+=m.length;a={tex:'\\widehat{'+m+'}'};}
     else if(/[A-Za-zÀ-ÖØ-öø-ÿ]/.test(c)){const f=PL_FN.find(f=>s.startsWith(f,i)&&!/[A-Za-z]/.test(s[i+f.length]||''));
       if(f){i+=f.length;a={tex:'\\'+f+' '};}else{i++;a={tex:c};}}
     else return null;
@@ -2588,7 +2635,7 @@ function updateHint(){let h=HINTS[opt.tool]||'';
     h+=' (Échap pour terminer)';}
   $('#hint').textContent=h;}
 function setCursor(){if(typeof renderDock==='function')renderDock();ov.style.cursor=spaceDown||opt.tool==='hand'?'grab':opt.tool==='select'?'default':opt.tool==='text'?'text':'crosshair';}
-function setTool(t){
+function setTool(t){if(t==='hwm')loadTexlet().catch(()=>{});
   if(edState)commitText();
   if(polyPts&&t!=='poly')finishPoly(false);
   if((opt.tool==='hw'||opt.tool==='hwm')&&t!==opt.tool)flushHw();
