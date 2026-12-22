@@ -72,6 +72,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #ctx button:hover{background:#f1f5f9}
 #ctx button.danger{color:var(--danger)}
 #ctx button.star{color:var(--accent);font-weight:600}
+#ctx button.csw{width:22px;height:22px;padding:0;margin:4px 1px;border-radius:50%;border:1px solid #cbd5e1;align-self:center}
 #ctx .sep{width:1px;background:var(--line);margin:4px 2px}
 #cands{position:absolute;z-index:7;display:flex;flex-wrap:wrap;gap:4px;padding:6px;max-width:min(480px,calc(100vw - 16px))}
 #cands button{border:1px solid var(--line);background:#f8fafc;border-radius:8px;padding:5px 10px;cursor:pointer;font:16px "Cambria Math",Georgia,serif}
@@ -1622,6 +1623,7 @@ function rotObj(o,cx,cy,a){if(o.tie)return;const C=Math.cos(a),S=Math.sin(a),R=(
   }}
 function scaleObj(o,ax,ay,k){if(o.tie)return;const S=(x,y)=>[ax+(x-ax)*k,ay+(y-ay)*k],SP=p=>{const q=S(p[0],p[1]);p[0]=q[0];p[1]=q[1];};
   const fs=()=>{o.size=Math.max(-2,(tfs(o)*k-12)/3);};
+  if(!['text','formula','table','image','cover','repere','numline','chart','frac'].includes(o.type)&&o.size)o.size=Math.max(.5,o.size*k); // le trait grossit avec
   switch(o.type){
     case 'stroke':case 'poly':o.pts.forEach(SP);break;
     case 'line':case 'arrow':case 'dim':[o.x1,o.y1]=S(o.x1,o.y1);[o.x2,o.y2]=S(o.x2,o.y2);if(o.mark)[o.mark.x,o.mark.y]=S(o.mark.x,o.mark.y);break;
@@ -2291,9 +2293,12 @@ function ctxButtons(){
   if(sels.some(s=>s.o.type==='stroke'))b.push(['ocr','✍ En texte','star'],['ocrm','✍ En maths','star']);
   if(!(o&&o.type==='cover'))b.push(['ring','◯ Entourer','star'],['box','▭ Encadrer','star'],['under','▁ Souligner','star'],['hide','Cacher']);
   if(sels.some(s=>XF_OK(s.o)))b.push(['xf','Transformer']);
+  b.push(['|']);for(const c of COLORS)b.push(['col:'+c,'','csw']);
+  if(sels.some(q=>!['image','cover','repere'].includes(q.o.type)))b.push(['thin','Trait −'],['thick','Trait +']);
+  b.push(['recenter','⌖ Centrer']);
   if(sels.length>1){const g=sels[0].o.grp;b.push(g&&sels.every(q=>q.o.grp===g)?['ungroup','Dégrouper']:['group','🔗 Grouper','star']);}
   b.push(['|'],['dup','Dupliquer'],['front','Devant'],['back','Derrière'],['del','Supprimer','danger']);
-  return b.map(([a,l,cl])=>a==='|'?'<span class="sep"></span>':`<button data-a="${a}" class="${cl||''}">${l}</button>`).join('');
+  return b.map(([a,l,cl])=>a==='|'?'<span class="sep"></span>':cl==='csw'?`<button data-a="${a}" class="csw" style="background:${a.slice(4)}" title="Mettre en cette couleur"></button>`:`<button data-a="${a}" class="${cl||''}">${l}</button>`).join('');
 }
 function placeCtxBar(){
   if(!sels.length||(drag&&(drag.moved||drag.mode==='marquee'||drag.mode==='lasso'))||edState||construct){ctxBar.hidden=true;return;}
@@ -2306,6 +2311,7 @@ function placeCtxBar(){
 }
 ctxBar.addEventListener('click',e=>{
   const a=e.target.closest('[data-a]')?.dataset.a;if(!a||!sels.length)return;const s=one(),o=s&&s.o;
+  if(a.startsWith('col:')){const c=a.slice(4);checkpoint();for(const q of sels)if(!['image','cover'].includes(q.o.type))q.o.color=c;changed();return;} // seulement la sélection, le stylo garde sa couleur
   switch(a){
     case 'del':delSel();break;
     case 'dup':dupSel();break;
@@ -2320,6 +2326,9 @@ ctxBar.addEventListener('click',e=>{
     case 'totex':{checkpoint();const t=o,f={id:uid(),type:'formula',x:t.x,y:t.y,tex:textToTex(t.text),color:t.color,size:t.size};
       const arr=s.layer.objects;arr.splice(arr.indexOf(t),1,f);sels=[{o:f,layer:s.layer}];changed();break;}
     case 'ring':case 'box':case 'under':case 'hide':wrapSel(a);break;
+    case 'thin':case 'thick':{checkpoint();const f=a==='thick'?1.35:1/1.35;for(const q of sels){const t=q.o;if(['image','cover','repere'].includes(t.type))continue;
+      if(['text','formula','table'].includes(t.type))t.size=Math.max(-2,(tfs(t)*f-12)/3);else t.size=clamp((t.size||2)*f,.5,60);}changed();break;}
+    case 'recenter':{checkpoint();const b=selBox(),c=toW({x:W/2,y:Hh/2});moveGroup(moveSetOf(sels),c.x-b.x-b.w/2,c.y-b.y-b.h/2);changed();break;}
     case 'group':{checkpoint();const g=uid();for(const q of sels)q.o.grp=g;changed();toast('Groupé 🔗 Un clic sur un élément prend tout le groupe');break;}
     case 'ungroup':checkpoint();for(const q of sels)delete q.o.grp;changed();break;
     case 'reveal':checkpoint();o.open=!o.open;changed();break;
