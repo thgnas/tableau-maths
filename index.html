@@ -1912,7 +1912,7 @@ async function convertStrokes(strokes,math){
   busy=false;updateHint();
   if(!cands||!cands.length){toast('Reconnaissance impossible : il faut une connexion internet');return;}
   if(!strokes.every(o=>layerOf(o)))return;
-  const txt=mathify(cands[0]),b=unionB(strokes.map(bbox)),fs=clamp(b.h*.95,14,150),L=layerOf(strokes[0]);
+  const txt=fixTimesText(mathify(cands[0])),b=unionB(strokes.map(bbox)),fs=clamp(b.h*.95,14,150),L=layerOf(strokes[0]);
   const t={id:uid(),type:'text',x:b.x,y:b.y+b.h/2-layoutText({text:txt,size:(fs-12)/3}).h/2,text:txt,color:strokes[0].color,size:(fs-12)/3};
   checkpoint();for(const o of strokes){const l=layerOf(o);l.objects.splice(l.objects.indexOf(o),1);}
   L.objects.push(t);sels=[];changed();showCands(t,cands);
@@ -1962,13 +1962,21 @@ async function texletRead(strokes){const m=await loadTexlet(),T=(a,dims)=>new or
    - x entre deux nombres (chiffre, parenthèse, fraction, racine) : 4x3, (a+b)x(a-b), ²x5 */
 function fixTimes(t){if(!t)return t;
   const NL='(^|[^a-zA-Z\\\\])';
-  t=t.replace(new RegExp(NL+'x\\s*x\\s*x(?![a-zA-Z])','g'),'$1x\\times x');
-  t=t.replace(new RegExp(NL+'x\\s*x(?=\\s*\\^)','g'),'$1\\times x');
+  // (le × est parfois lu comme un X majuscule)
+  t=t.replace(new RegExp(NL+'x\\s*[xX]\\s*[xX](?![a-zA-Z])','g'),'$1x\\times x');
+  t=t.replace(new RegExp(NL+'x\\s*[xX](?=\\s*\\^)','g'),'$1\\times x');
   // (un × est toujours suivi de quelque chose à multiplier)
-  t=t.replace(new RegExp(NL+'x\\s*x\\s*(?=[0-9(\\\\]|[a-wyzA-Z])','g'),'$1x\\times ');
-  t=t.replace(/([0-9)}])\s*x\s*(?=[0-9]|\\frac|\\sqrt)/g,'$1\\times ');
+  t=t.replace(new RegExp(NL+'x\\s*[xX]\\s*(?=[0-9(\\\\]|[a-wyzA-Z])','g'),'$1x\\times ');
+  t=t.replace(/([0-9)}])\s*[xX]\s*(?=[0-9]|\\frac|\\sqrt)/g,'$1\\times ');
   t=t.replace(/\)\s*x\s*(?=\()/g,')\\times ');
   return t;}
+// même règle pour « → Texte » : 4xx3 → 4x×3, 3xx² → 3×x², 4x3 → 4×3, (a+b)x(a-b) → (a+b)×(a-b)
+function fixTimesText(s){if(!s)return s;
+  s=s.replace(/(^|[^a-zA-Z])x\s*[xX]\s*[xX](?![a-zA-Z])/g,'$1x×x');
+  s=s.replace(/(^|[^a-zA-Z])x\s*[xX](?=[²³⁴⁵⁶⁷⁸⁹ⁿ]|\s*\^)/g,'$1×x');
+  s=s.replace(/(^|[^a-zA-Z])x\s*[xX]\s*(?=[0-9(a-wyzA-Z√π])/g,'$1x×');
+  s=s.replace(/([0-9)²³])\s*[xX]\s*(?=[0-9√])/g,'$1×');
+  return s.replace(/\)\s*[xX]\s*(?=\()/g,')×');}
 async function convertMath(strokes){
   busy=true;$('#hint').textContent='✍ Lecture de la formule…';loadMathJax();
   // les deux lectures en même temps : TeXlet (dans la page) et la lecture symbole par symbole (Google)
@@ -2067,7 +2075,7 @@ function plainToTex(src){
   return fixTimes(seq(null).replace(/\s+/g,' ').replace(/ ([}^_)])/g,'$1').trim());}
 const candsEl=$('#cands');let candsT=0,candsFor=null;
 function showCands(t,list){
-  candsFor=t;const u=[...new Set(list.map(mathify))].slice(0,7);
+  candsFor=t;const u=[...new Set([...list.map(s=>fixTimesText(mathify(s))),...list.map(mathify)])].slice(0,7);
   candsEl.innerHTML='<div class="lbl">Ce n’est pas ça ? Choisis :</div>'+u.map(s=>`<button data-c="${esc(s)}">${esc(s)}</button>`).join('')+'<button data-undo="1">↶ Garder l’écriture</button>';
   candsEl.hidden=false;placeCands();clearTimeout(candsT);candsT=setTimeout(hideCands,8000);
 }
