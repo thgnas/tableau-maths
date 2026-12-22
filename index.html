@@ -2785,7 +2785,7 @@ function openEditor(o,w){
   setTimeout(()=>{ed.focus();const n=ed.value.length;ed.setSelectionRange(n,n);},0);
 }
 function placeEditor(){if(!edState)return;const o=edState.o,v=V();
-  Object.assign(ed.style,{left:(o.x*v.z+v.ox)+'px',top:(o.y*v.z+v.oy)+'px',fontSize:(tfs(o)*v.z)+'px',color:o.color,caretColor:o.color,background:DARK?'rgba(15,23,42,.75)':'rgba(255,255,255,.9)'});autosize();}
+  Object.assign(ed.style,{left:(o.x*v.z+v.ox)+'px',top:(o.y*v.z+v.oy)+'px',fontSize:(tfs(o)*v.z)+'px',color:o.color,caretColor:o.color,background:'transparent'});autosize();}
 function autosize(){const fs=parseFloat(ed.style.fontSize)||20;mc.font=`${fs}px ${FONT}`;
   ed.style.width=(Math.max(fs*2,...ed.value.split('\n').map(l=>mc.measureText(l).width))+fs)+'px';ed.style.height='auto';ed.style.height=ed.scrollHeight+'px';ccSync();}
 // couleurs mot par mot pendant la frappe : cc[i] = couleur du caractère i (null = couleur du texte)
