@@ -1616,11 +1616,17 @@ function rotObj(o,cx,cy,a){if(o.tie)return;const C=Math.cos(a),S=Math.sin(a),R=(
       for(const k of ['x','y','w','h','round'])delete o[k];o.type='poly';o.closed=true;o.pts=P;break;} // un rectangle tourné devient un polygone
     case 'circle':[o.cx,o.cy]=R(o.cx,o.cy);break;
     case 'arc':[o.cx,o.cy]=R(o.cx,o.cy);o.a0+=a;break;
-    case 'ellipse':[o.cx,o.cy]=R(o.cx,o.cy);o.rot=(o.rot||0)+a;break;
+    case 'ellipse':[o.cx,o.cy]=R(o.cx,o.cy);break;
     case 'angle':[o.o,o.a,o.b].forEach(RP);break;
     case 'point':[o.x,o.y]=R(o.x,o.y);break;
-    default:if(ROTBOX.includes(o.type)){const b=bbox(o),q=R(b.x+b.w/2,b.y+b.h/2);moveObj(o,q[0]-b.x-b.w/2,q[1]-b.y-b.h/2);o.rot=((o.rot||0)+a)%(2*Math.PI);if(Math.abs(o.rot)<1e-6)delete o.rot;}
-  }}
+    default:if(ROTBOX.includes(o.type)){const b=bbox(o),q=R(b.x+b.w/2,b.y+b.h/2);moveObj(o,q[0]-b.x-b.w/2,q[1]-b.y-b.h/2);}
+  }
+  if(!['point','circle'].includes(o.type)){let t=((o.rot||0)+a)%(2*Math.PI);if(t>Math.PI)t-=2*Math.PI;if(t<=-Math.PI)t+=2*Math.PI;if(Math.abs(t)<1e-6)delete o.rot;else o.rot=t;}}
+function straightenSel(){const rotd=sels.filter(q=>q.o.rot);if(!rotd.length)return;checkpoint();const r0=rotd[0].o.rot;
+  const turn=items=>{const r=(items.find(q=>q.o.rot)||{o:{}}).o.rot;if(!r)return;const b=unionB(items.map(q=>bbox(q.o)));for(const o of moveSetOf(items))rotObj(o,b.x+b.w/2,b.y+b.h/2,-r);};
+  if(rotd.every(q=>Math.abs(q.o.rot-r0)<1e-6))turn(sels); // tournés ensemble : on les redresse ensemble
+  else{const m=new Map();for(const q of sels){const k=q.o.grp||q.o.id;if(!m.has(k))m.set(k,[]);m.get(k).push(q);}m.forEach(turn);}
+  solve();changed();}
 function scaleObj(o,ax,ay,k){if(o.tie)return;const S=(x,y)=>[ax+(x-ax)*k,ay+(y-ay)*k],SP=p=>{const q=S(p[0],p[1]);p[0]=q[0];p[1]=q[1];};
   const fs=()=>{o.size=Math.max(-2,(tfs(o)*k-12)/3);};
   if(!['text','formula','table','image','cover','repere','numline','chart','frac'].includes(o.type)&&o.size)o.size=Math.max(.5,o.size*k); // le trait grossit avec
@@ -2295,14 +2301,14 @@ function ctxButtons(){
   if(sels.some(s=>XF_OK(s.o)))b.push(['xf','Transformer']);
   b.push(['|']);for(const c of COLORS)b.push(['col:'+c,'','csw']);
   if(sels.some(q=>!['image','cover','repere'].includes(q.o.type)))b.push(['thin','Trait −'],['thick','Trait +']);
-  b.push(['recenter','⌖ Centrer']);
+  if(sels.some(q=>q.o.rot&&!q.o.tie))b.push(['straight','⟲ Remettre droit','star']);
   if(sels.length>1){const g=sels[0].o.grp;b.push(g&&sels.every(q=>q.o.grp===g)?['ungroup','Dégrouper']:['group','🔗 Grouper','star']);}
   b.push(['|'],['dup','Dupliquer'],['front','Devant'],['back','Derrière'],['del','Supprimer','danger']);
   return b.map(([a,l,cl])=>a==='|'?'<span class="sep"></span>':cl==='csw'?`<button data-a="${a}" class="csw" style="background:${a.slice(4)}" title="Mettre en cette couleur"></button>`:`<button data-a="${a}" class="${cl||''}">${l}</button>`).join('');
 }
 function placeCtxBar(){
   if(!sels.length||(drag&&(drag.moved||drag.mode==='marquee'||drag.mode==='lasso'))||edState||construct){ctxBar.hidden=true;return;}
-  const key=sels.map(s=>s.o.id+(s.o.inf?'i':'')+(s.o.ray?'r':'')+(s.o.showLen?'l':'')+(s.o.open?'o':'')+(s.o.grp||'')).join();
+  const key=sels.map(s=>s.o.id+(s.o.inf?'i':'')+(s.o.ray?'r':'')+(s.o.showLen?'l':'')+(s.o.open?'o':'')+(s.o.grp||'')+(s.o.rot?'r':'')).join();
   if(ctxBar._key!==key){ctxBar._key=key;ctxBar.innerHTML=ctxButtons();}
   const b=selBox(),v=V(),sx=(b.x+b.w/2)*v.z+v.ox,top=b.y*v.z+v.oy,bottom=(b.y+b.h)*v.z+v.oy;
   ctxBar.hidden=false;const w=ctxBar.offsetWidth,h=ctxBar.offsetHeight;
@@ -2328,7 +2334,7 @@ ctxBar.addEventListener('click',e=>{
     case 'ring':case 'box':case 'under':case 'hide':wrapSel(a);break;
     case 'thin':case 'thick':{checkpoint();const f=a==='thick'?1.35:1/1.35;for(const q of sels){const t=q.o;if(['image','cover','repere'].includes(t.type))continue;
       if(['text','formula','table'].includes(t.type))t.size=Math.max(-2,(tfs(t)*f-12)/3);else t.size=clamp((t.size||2)*f,.5,60);}changed();break;}
-    case 'recenter':{checkpoint();const b=selBox(),c=toW({x:W/2,y:Hh/2});moveGroup(moveSetOf(sels),c.x-b.x-b.w/2,c.y-b.y-b.h/2);changed();break;}
+    case 'straight':straightenSel();break;
     case 'group':{checkpoint();const g=uid();for(const q of sels)q.o.grp=g;changed();toast('Groupé 🔗 Un clic sur un élément prend tout le groupe');break;}
     case 'ungroup':checkpoint();for(const q of sels)delete q.o.grp;changed();break;
     case 'reveal':checkpoint();o.open=!o.open;changed();break;
@@ -2422,9 +2428,14 @@ function decoGeom(o,b){
   else if(o.type==='line')Object.assign(o,{x1:b.x-4,y1:b.y+b.h+6,x2:b.x+b.w+4,y2:b.y+b.h+6});}
 function tieFit(o){const L=[];for(const l of page().layers)for(const q of l.objects)if(q!==o&&o.tie.includes(q.id))L.push(q);const B=L.map(bbox).filter(Boolean);if(B.length)decoGeom(o,unionB(B));}
 function wrapSel(kind){
-  const b=selBox(),L=layer();if(!canEdit())return;checkpoint();let o;
+  const b=selBox(),L=layer();if(!canEdit())return;let o;
+  if(kind!=='hide'){const ids=sels.filter(q=>!q.o.tie).map(q=>q.o.id),t=kind==='ring'?'ellipse':kind==='box'?'rect':'line';if(!ids.length)return;
+    const same=q=>q.type===t&&q.tie&&q.tie.length===ids.length&&ids.every(id=>q.tie.includes(id));
+    if(page().layers.some(l=>l.objects.some(same))){checkpoint();for(const l of page().layers)l.objects=l.objects.filter(q=>!same(q));
+      changed();toast({ring:'Entourage',box:'Cadre',under:'Soulignement'}[kind]+' retiré');return;}} // déjà fait : un 2e clic l'enlève
+  checkpoint();
   if(kind==='hide')o={type:'cover',x:b.x-10,y:b.y-10,w:b.w+20,h:b.h+20,open:false};
-  else{o={type:kind==='ring'?'ellipse':kind==='box'?'rect':'line',tie:sels.map(s=>s.o.id)};decoGeom(o,b);} // suit l'objet s'il bouge ou change de taille
+  else{o={type:kind==='ring'?'ellipse':kind==='box'?'rect':'line',tie:sels.filter(q=>!q.o.tie).map(q=>q.o.id)};decoGeom(o,b);} // suit l'objet s'il bouge ou change de taille
   Object.assign(o,{id:uid(),color:kind==='ring'&&opt.color==='#1e293b'?'#dc2626':opt.color,size:Math.max(2.5,Math.min(opt.size,6)),dash:false,fill:false});
   L.objects.push(o);sels=[{o,layer:L}];changed();
 }
