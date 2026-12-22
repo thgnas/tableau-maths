@@ -1957,6 +1957,18 @@ async function texletRead(strokes){const m=await loadTexlet(),T=(a,dims)=>new or
     const L=r.logits.data;let bi=0;for(let i=1;i<L.length;i++)if(L[i]>L[bi])bi=i;t=bi;if(t===2)break;
     out.push(m.voc[t]);past={past_k_0:r.present_k_0,past_v_0:r.present_v_0,past_k_1:r.present_k_1,past_v_1:r.present_v_1};}
   return texletTex(out);}
+/* x lettre ou × : règles sûres appliquées à toute lecture
+   - au collège on n'écrit jamais deux x collés (ce serait x²) : dans 4xx3, l'un des deux est un × (le 2e, ou le 1er si le 2e porte un exposant : 3xx² = 3 × x²)
+   - x entre deux nombres (chiffre, parenthèse, fraction, racine) : 4x3, (a+b)x(a-b), ²x5 */
+function fixTimes(t){if(!t)return t;
+  const NL='(^|[^a-zA-Z\\\\])';
+  t=t.replace(new RegExp(NL+'x\\s*x\\s*x(?![a-zA-Z])','g'),'$1x\\times x');
+  t=t.replace(new RegExp(NL+'x\\s*x(?=\\s*\\^)','g'),'$1\\times x');
+  // (un × est toujours suivi de quelque chose à multiplier)
+  t=t.replace(new RegExp(NL+'x\\s*x\\s*(?=[0-9(\\\\]|[a-wyzA-Z])','g'),'$1x\\times ');
+  t=t.replace(/([0-9)}])\s*x\s*(?=[0-9]|\\frac|\\sqrt)/g,'$1\\times ');
+  t=t.replace(/\)\s*x\s*(?=\()/g,')\\times ');
+  return t;}
 async function convertMath(strokes){
   busy=true;$('#hint').textContent='✍ Lecture de la formule…';loadMathJax();
   // les deux lectures en même temps : TeXlet (dans la page) et la lecture symbole par symbole (Google)
@@ -1965,12 +1977,15 @@ async function convertMath(strokes){
   // la première fois, le modèle se télécharge (≈20 Mo) : on ne l'attend pas trop longtemps
   const tl=await (wasReady||!r?pT:Promise.race([pT,new Promise(q=>setTimeout(()=>q(null),2500))]));
   busy=false;updateHint();
-  const main=tl||r&&r.tex;
+  // si les deux lectures ne diffèrent que sur des x et des ×, on suit la lecture symbole par symbole (elle voit chaque trait : 4x × 3)
+  const strip=t=>t.replace(/\\times|\\cdot|[xX\s]/g,''),g=r&&fixTimes(r.tex);
+  const raw=tl&&g&&strip(fixTimes(tl))===strip(g)?g:tl||r&&r.tex,main=raw&&fixTimes(raw);
   if(!main){toast('Reconnaissance impossible : vérifie la connexion internet (la première fois, le lecteur de formules se télécharge)');return;}
   if(!strokes.every(o=>layerOf(o)))return;
   const hs=strokes.map(o=>ptsB(o.pts,0).h).sort((a,c)=>a-c),Lh=r?r.L:hs[Math.floor(hs.length*.75)]||30;
   const b=unionB(strokes.map(bbox)),L=layerOf(strokes[0]),fs=clamp(Lh/.7,16,220);
-  r={tex:main,alts:r?[r.tex,...r.alts]:[]};
+  // les lectures brutes restent en propositions, au cas où
+  r={tex:main,alts:[...(r?[r.tex,...r.alts]:[]).map(fixTimes),...(tl?[fixTimes(tl),tl]:[]),raw,...(r?[r.tex]:[])]};
   const f={id:uid(),type:'formula',x:b.x,y:b.y,tex:r.tex,color:strokes[0].color,size:(fs-12)/3};
   checkpoint();for(const o of strokes){const l=layerOf(o);l.objects.splice(l.objects.indexOf(o),1);}
   L.objects.push(f);sels=[];changed();
@@ -2049,7 +2064,7 @@ function plainToTex(src){
       const part=l=>l.length===1&&l[0].paren!=null?l[0].paren:l.map(x=>x.tex).join('');
       items.splice(a,b-a,{tex:'\\frac{'+part(num)+'}{'+part(den)+'}'});k=a;}
     return items.map(x=>x.tex!=null?x.tex:x.sep!=null?x.sep:'/').join('');}
-  return seq(null).replace(/\s+/g,' ').replace(/ ([}^_)])/g,'$1').trim();}
+  return fixTimes(seq(null).replace(/\s+/g,' ').replace(/ ([}^_)])/g,'$1').trim());}
 const candsEl=$('#cands');let candsT=0,candsFor=null;
 function showCands(t,list){
   candsFor=t;const u=[...new Set(list.map(mathify))].slice(0,7);
