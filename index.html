@@ -76,6 +76,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #cands button:first-child{background:var(--accent-soft);border-color:#bfdbfe}
 #cands button[data-tex]{background:#fff;min-height:34px;display:inline-flex;align-items:center}
 #cands .lbl{font-size:12px;color:var(--muted);width:100%;padding:0 2px}
+.qfix{display:flex;gap:4px;width:100%;margin-top:2px}
+#qfIn{flex:1;min-width:0;height:40px;border:2px solid #93c5fd;border-radius:9px;padding:0 10px;font:20px "Cambria Math",Georgia,serif;color:#0f172a;background:#fff}
+#qfIn:focus{outline:none;border-color:var(--accent)}
+#cands .qfix button{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;min-width:44px}
+.qkeys{display:none;flex-wrap:wrap;gap:4px;width:100%}
+#cands.editing .qkeys{display:flex}
+#cands.editing [data-tex],#cands.editing .lbl.qalt{display:none}
+#cands .qkeys button{min-width:40px;height:38px;padding:0 8px;font-size:18px;background:#fff}
+#cands .qmore{display:flex;gap:4px;width:100%;justify-content:flex-end}
+#cands .qmore button{font:13px system-ui,sans-serif;color:#475569;background:transparent;border-color:transparent}
 .pop{position:fixed;z-index:20;padding:8px}
 #menu{top:54px;right:8px;width:300px;padding:6px;display:flex;flex-direction:column}
 #menu button,#menu .mi{border:0;background:none;text-align:left;padding:9px 10px;border-radius:8px;cursor:pointer;font:inherit;color:inherit;display:flex;align-items:center;gap:8px}
@@ -1905,24 +1915,116 @@ async function convertMath(strokes){
   const cyI=b.y+b.h/2;for(let k=0;k<40;k++){const e=texImg(f);if(e&&e.ok){if(layerOf(f)){f.y=cyI-e.h/2;req(3);scheduleSave();}break;}await new Promise(q=>setTimeout(q,100));}
   showMathCands(f,[r.tex,...r.alts]);
 }
+/* ---------- Correction rapide : formule ⇄ écriture simple (x² + 3/4 = √2) ---------- */
+const PL_SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','+':'⁺','n':'ⁿ','x':'ˣ'};
+const PL_SUB={'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉'};
+const PL_CMD={times:'×',cdot:'×',div:'÷',leq:'≤',le:'≤',geq:'≥',ge:'≥',neq:'≠',ne:'≠',pm:'±',approx:'≈',pi:'π',infty:'∞',theta:'θ',alpha:'α',beta:'β',Delta:'Δ',lambda:'λ',
+  Rightarrow:'⇒',iff:'⇔',Leftrightarrow:'⇔',to:'→',parallel:'∥',perp:'⊥',circ:'°',ldots:'…',cdots:'…',left:'',right:'',',':' ',' ':' ',';':' ',quad:' ',qquad:' ','{':'{','}':'}','%':'%'};
+const PL_FN=['cos','sin','tan','ln','log','exp','lim'];
+const plSimple=p=>/^(\d+(,\d+)?|[A-Za-zπθαβΔλ])$/.test(p)||/^\((?:[^()]|\([^()]*\))*\)$/.test(p);
+const plWrap=p=>plSimple(p)?p:'('+p+')';
+function texToPlain(s){let i=0,out='';
+  const group=()=>{let d=1,j=i+1;for(;j<s.length&&d;j++){if(s[j]==='{')d++;else if(s[j]==='}')d--;}const inner=s.slice(i+1,j-1);i=j;return inner;};
+  const arg=()=>{while(s[i]===' ')i++;if(s[i]==='{')return texToPlain(group());if(s[i]==='\\'){const m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));i+=m[0].length;return cmd(m[1]);}return s[i++]||'';};
+  const script=(map,mark)=>{const a=arg();if([...a].every(c=>map[c]))return [...a].map(c=>map[c]).join('');return mark+plWrap(a);};
+  function cmd(n){
+    if(n==='widehat'||n==='hat'){return '∠'+arg();}
+    if(n==='frac'||n==='dfrac'){const a=arg(),b=arg();return (/[\w)²³]$/.test(out)?' ':'')+plWrap(a).replace(/^\((.*)\)$/,(m,x)=>/[+\-=<>≤≥≠×÷*:\s/]/.test(x)?m:x)+'/'+plWrap(b).replace(/^\((.*)\)$/,(m,x)=>/[+\-=<>≤≥≠×÷*:\s/]/.test(x)?m:x)+' ';}
+    if(n==='sqrt'){let k='';if(s[i]==='['){const j=s.indexOf(']',i);k=texToPlain(s.slice(i+1,j));i=j+1;}const a=arg();return (k?'√['+k+']':'√')+plWrap(a);}
+    if(PL_FN.includes(n))return n+' ';
+    if(n in PL_CMD)return PL_CMD[n];
+    if(n==='text'||n==='mathrm'||n==='operatorname')return arg();
+    return '\\'+n;}
+  while(i<s.length){const c=s[i];
+    if(c==='\\'){const m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));i+=m[0].length;out+=cmd(m[1]);}
+    else if(c==='^'){i++;while(s[i]===' ')i++;if(s.startsWith('{\\circ}',i)){i+=7;out+='°';}else out+=script(PL_SUP,'^');}
+    else if(c==='_'){i++;out+=script(PL_SUB,'_');}
+    else if(c==='{'){const g=group();out+=g===','?',':texToPlain(g);}
+    else if(c===','){i++;out+=', ';}
+    else if(c===' '){i++;}
+    else{out+=c;i++;}}
+  return out.replace(/ +([+\-=<>≤≥≠⇔⇒×÷),]|$)/g,'$1').replace(/\s*([=<>≤≥≠⇔⇒])\s*/g,' $1 ').replace(/ {2,}/g,' ').trim();}
+function plainToTex(src){
+  let s=src.replace(/<=|=</g,'≤').replace(/>=|=>/g,'≥').replace(/!=|=\//g,'≠').replace(/\*/g,'×').replace(/[−–]/g,'-').replace(/\+-/g,'±')
+    .replace(/\b(racine|sqrt|rac)\b\s*/gi,'√').replace(/(^|[^A-Za-z])pi(?![A-Za-z])/gi,'$1π');
+  const SUPR=Object.fromEntries(Object.entries(PL_SUP).map(([a,b])=>[b,a])),SUBR=Object.fromEntries(Object.entries(PL_SUB).map(([a,b])=>[b,a]));
+  const OPT={'×':'\\times ','÷':'\\div ','≤':'\\leq ','≥':'\\geq ','≠':'\\neq ','±':'\\pm ','≈':'\\approx ','⇒':'\\Rightarrow ','⇔':'\\iff ','→':'\\to ','∥':'\\parallel ','⊥':'\\perp ','…':'\\ldots ','%':'\\%'};
+  const SYM={'π':'\\pi ','θ':'\\theta ','α':'\\alpha ','β':'\\beta ','Δ':'\\Delta ','λ':'\\lambda ','∞':'\\infty '};
+  let i=0;
+  const peek=()=>s[i];
+  function atom(){let a=null;const c=s[i];
+    if(c===undefined)return null;
+    if(/\d/.test(c)){const m=/^\d+([.,]\d+)?/.exec(s.slice(i));i+=m[0].length;a={tex:m[0].replace(',','{,}')};}
+    else if(c==='('||c==='['||c==='{'){const close={'(':')','[':']','{':'}'}[c];i++;const inner=seq(close);if(s[i]===close)i++;
+      a=c==='{'?{tex:'{'+inner+'}',paren:inner}:{tex:(c==='('?'(':'[')+inner+(c==='('?')':']'),paren:c==='('?inner:null};}
+    else if(c==='√'){i++;let k=null;if(s[i]==='['){const j=s.indexOf(']',i);k=plainToTex(s.slice(i+1,j<0?s.length:j));i=j<0?s.length:j+1;}
+      while(s[i]===' ')i++;const b=atom();const r=b?(b.paren!=null?b.paren:b.tex):'';a={tex:(k?'\\sqrt['+k+']{':'\\sqrt{')+r+'}'};}
+    else if(c==='\\'){const m=/^\\([a-zA-Z]+|.)/.exec(s.slice(i));i+=m[0].length;a={tex:m[0]+(/[a-zA-Z]$/.test(m[0])?' ':'')};}
+    else if(SYM[c]){i++;a={tex:SYM[c]};}
+    else if(c==='∠'){i++;const m=/^[A-Za-z]*/.exec(s.slice(i))[0];i+=m.length;a={tex:'\widehat{'+m+'}'};}
+    else if(/[A-Za-zÀ-ÖØ-öø-ÿ]/.test(c)){const f=PL_FN.find(f=>s.startsWith(f,i)&&!/[A-Za-z]/.test(s[i+f.length]||''));
+      if(f){i+=f.length;a={tex:'\\'+f+' '};}else{i++;a={tex:c};}}
+    else return null;
+    // exposants, indices, degré
+    for(;;){const d=s[i];
+      if(SUPR[d]){let r='';while(SUPR[s[i]])r+=SUPR[s[i++]];a={tex:a.tex+'^{'+r+'}'};}
+      else if(SUBR[d]){let r='';while(SUBR[s[i]])r+=SUBR[s[i++]];a={tex:a.tex+'_{'+r+'}'};}
+      else if(d==='^'||d==='_'){i++;let neg='';if(s[i]==='-'){neg='-';i++;}const b=atom();a={tex:a.tex+d+'{'+neg+(b?(b.paren!=null?b.paren:b.tex):'')+'}'};}
+      else if(d==='°'){i++;a={tex:a.tex+'^{\\circ}'};}
+      else break;}
+    return a;}
+  function seq(close){const items=[];
+    while(i<s.length&&s[i]!==close){const c=s[i];
+      if(c===' '){i++;items.push({sep:''});continue;}
+      if(c==='/'){i++;items.push({slash:1});continue;}
+      const a=atom();if(a){items.push(a);continue;}
+      i++;if(close&&(c===')'||c===']'||c==='}'))continue;items.push({sep:OPT[c]||(c==='°'?'^{\\circ}':c)});}
+    // fractions : la suite d'éléments collés avant / sur celle collée après (2x/3, 1/2, (x+1)/4)
+    for(let k=0;k<items.length;k++){if(!items[k].slash)continue;
+      let a=k;while(a>0&&items[a-1].tex!=null)a--;let b=k+1;while(b<items.length&&items[b].tex!=null)b++;
+      const num=items.slice(a,k),den=items.slice(k+1,b);if(!num.length||!den.length){items[k]={sep:'/'};continue;}
+      const part=l=>l.length===1&&l[0].paren!=null?l[0].paren:l.map(x=>x.tex).join('');
+      items.splice(a,b-a,{tex:'\\frac{'+part(num)+'}{'+part(den)+'}'});k=a;}
+    return items.map(x=>x.tex!=null?x.tex:x.sep!=null?x.sep:'/').join('');}
+  return seq(null).replace(/\s+/g,' ').replace(/ ([}^_)])/g,'$1').trim();}
 const candsEl=$('#cands');let candsT=0,candsFor=null;
 function showCands(t,list){
   candsFor=t;const u=[...new Set(list.map(mathify))].slice(0,7);
   candsEl.innerHTML='<div class="lbl">Ce n’est pas ça ? Choisis :</div>'+u.map(s=>`<button data-c="${esc(s)}">${esc(s)}</button>`).join('')+'<button data-undo="1">↶ Garder l’écriture</button>';
   candsEl.hidden=false;placeCands();clearTimeout(candsT);candsT=setTimeout(hideCands,8000);
 }
-function showMathCands(f,list){
-  candsFor=f;const u=[...new Set(list)].slice(0,7);
+function showMathCands(f,list,edit){
+  candsFor=f;qf.cp=false;qf.orig=f.tex;candsEl.classList.remove('editing');const u=[...new Set(list)].slice(0,7);
   const pic=t=>{if(mjState!==2)return esc(t);try{const r=texSvg(t,'#0f172a',22);return r&&!r.err?`<img alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(r.svg)}" style="height:${Math.min(64,Math.max(18,r.h))}px;vertical-align:middle">`:esc(t);}catch(e){return esc(t);}};
-  candsEl.innerHTML='<div class="lbl">C’est bien ça ? Sinon choisis :</div>'+u.map(t=>`<button data-tex="${esc(t)}" title="${esc(t)}">${pic(t)}</button>`).join('')+
-    '<button data-fix="1">✏️ Corriger…</button><button data-undo="1">↶ Garder l’écriture</button>';
-  candsEl.hidden=false;placeCands();clearTimeout(candsT);candsT=setTimeout(hideCands,12000);}
-function placeCands(){if(candsEl.hidden||!candsFor)return;const b=bbox(candsFor),s=toS({x:b.x,y:b.y+b.h});
-  candsEl.style.left=clamp(s.x,8,Math.max(8,W-candsEl.offsetWidth-8))+'px';candsEl.style.top=clamp(s.y+8,8,Math.max(8,Hh-candsEl.offsetHeight-60))+'px';}
-function hideCands(){candsEl.hidden=true;candsFor=null;}
+  candsEl.innerHTML=(u.length>1?'<div class="lbl qalt">C’est bien ça ? Sinon touche la bonne :</div>'+u.map(t=>`<button data-tex="${esc(t)}" title="${esc(t)}">${pic(t)}</button>`).join(''):'')+
+    `<div class="lbl">${u.length>1?'Ou corrige juste ce qui ne va pas :':'Corrige juste ce qui ne va pas :'}</div>`+
+    `<div class="qfix"><input id="qfIn" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(texToPlain(f.tex))}"><button data-qok="1" title="Valider (Entrée)">✓</button></div>`+
+    '<div class="qkeys">'+QKEYS.map(k=>`<button data-k="${esc(k)}">${esc(k==='√('?'√':k==='^'?'xⁿ':k)}</button>`).join('')+'</div>'+
+    '<div class="qmore">'+(edit?'':'<button data-undo="1">↶ Garder l’écriture</button>')+'<button data-fix="1">Éditeur complet…</button></div>';
+  candsEl.hidden=false;placeCands();clearTimeout(candsT);candsT=setTimeout(()=>{if(!candsEl.classList.contains('editing'))hideCands();},12000);
+  if(edit){const i=$('#qfIn');i.focus();i.setSelectionRange(i.value.length,i.value.length);}}
+/* correction rapide : on retouche l'écriture simple, la formule suit en direct */
+const QKEYS=['²','³','√(','/','(',')','π','×','÷','≤','≥','°','^'],qf={cp:false,orig:''};
+function qfApply(v){const f=candsFor;if(!f||!layerOf(f))return;if(!qf.cp){checkpoint();qf.cp=true;}
+  let t='';try{t=plainToTex(v);}catch(e){t='';}f.tex=t||qf.orig;texCache.size>400&&texCache.clear();req(3);scheduleSave();}
+candsEl.addEventListener('focusin',e=>{if(e.target.id==='qfIn'){clearTimeout(candsT);candsEl.classList.add('editing');requestAnimationFrame(placeCands);}});
+candsEl.addEventListener('input',e=>{if(e.target.id==='qfIn'){clearTimeout(candsT);if(!candsEl.classList.contains('editing')){candsEl.classList.add('editing');requestAnimationFrame(placeCands);}qfApply(e.target.value);}});
+candsEl.addEventListener('keydown',e=>{if(e.target.id!=='qfIn')return;e.stopPropagation();
+  if(e.key==='Enter'){e.preventDefault();hideCands();changed();}
+  else if(e.key==='Escape'){e.preventDefault();const f=candsFor;if(f&&layerOf(f)){f.tex=qf.orig;changed();}hideCands();}});
+// les touches ² √ π… écrivent dans le champ sans lui faire perdre le curseur
+candsEl.addEventListener('pointerdown',e=>{if(e.target.closest('[data-k]'))e.preventDefault();if(e.target.id==='qfIn'){clearTimeout(candsT);candsEl.classList.add('editing');}});
+function placeCands(){if(candsEl.hidden||!candsFor)return;const b=bbox(candsFor),s=toS({x:b.x,y:b.y+b.h}),t=toS({x:b.x,y:b.y}),h=candsEl.offsetHeight;
+  // sous la formule, ou au-dessus s'il n'y a pas la place : la formule reste visible pendant qu'on corrige
+  const y=s.y+8+h>Hh-60&&t.y-8-h>8?t.y-8-h:s.y+8;
+  candsEl.style.left=clamp(s.x,8,Math.max(8,W-candsEl.offsetWidth-8))+'px';candsEl.style.top=clamp(y,8,Math.max(8,Hh-h-60))+'px';}
+function hideCands(){candsEl.hidden=true;candsFor=null;candsEl.classList.remove('editing');}
 candsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!candsFor)return;
-  if(b.dataset.undo){hideCands();undo();return;}
+  if(b.dataset.undo){const two=qf.cp;hideCands();if(two)undo();undo();return;}
   if(b.dataset.fix){const f=candsFor;hideCands();if(layerOf(f))openTex(f);return;}
+  if(b.dataset.qok){hideCands();changed();return;}
+  if(b.dataset.k){const i=$('#qfIn'),k=b.dataset.k,a=i.selectionStart,z=i.selectionEnd,ins=k==='√('?'√('+i.value.slice(a,z)+')':k;
+    i.value=i.value.slice(0,a)+ins+i.value.slice(z);const pos=k==='√('&&a===z?a+2:a+ins.length;i.focus();i.setSelectionRange(pos,pos);qfApply(i.value);return;}
   if(b.dataset.tex!==undefined){const f=candsFor;if(f.tex!==b.dataset.tex&&layerOf(f)){checkpoint();f.tex=b.dataset.tex;changed();}hideCands();return;}
   if(candsFor.text!==b.dataset.c&&layerOf(candsFor)){checkpoint();candsFor.text=b.dataset.c;changed();}hideCands();});
 let hwPending=[],hwT=0,hwMath=false;
@@ -2011,7 +2113,8 @@ function ctxButtons(){
     case 'text':b.push(['var','✨ Variantes','star'],['edit','Modifier'],['totex','→ Formule']);break;
     case 'point':b.push(['edit','Renommer']);break;
     case 'repere':b.push(['fn','+ Fonction'],['pt','Point (x ; y)'],['vals','Tableau de valeurs'],['edit','Régler']);break;
-    case 'table':case 'numline':case 'chart':case 'formula':b.push(['edit','Modifier']);break;
+    case 'formula':b.push(['qfix','⌨️ Corriger vite','star'],['edit','Modifier']);break;
+    case 'table':case 'numline':case 'chart':b.push(['edit','Modifier']);break;
     case 'frac':b.push(['edit','Parts…']);break;
     case 'line':b.push(['mid','Milieu'],['medi','Médiatrice'],['par','Parallèle'],['perp','Perpendiculaire'],['inf',o.inf?'→ Demi-droite':o.ray?'→ Segment':'→ Droite'],['code','Codage'],['len',o.showLen?'Cacher longueur':'Longueur']);break;
     case 'poly':b.push(['len',o.showLen?'Cacher longueurs':'Longueurs']);break;
@@ -2044,6 +2147,7 @@ ctxBar.addEventListener('click',e=>{
     case 'fn':openFnDialog();break;
     case 'vals':valuesTable(o);break;
     case 'edit':editSel();break;
+    case 'qfix':{const s=one();if(s&&s.o.type==='formula')showMathCands(s.o,[s.o.tex],true);break;}
     case 'var':openVar(s);break;
     case 'ocr':convertStrokes(sels.map(q=>q.o));break;
     case 'ocrm':convertStrokes(sels.map(q=>q.o),true);break;
@@ -2447,7 +2551,7 @@ $('#exBtn').addEventListener('click',()=>{if(!canEdit())return;
 const HINTS={select:'Déplace un point : toute la figure suit (segments, milieux, parallèles…) · glisse dans le vide pour sélectionner une zone',
   lasso:'Entoure à main levée ce que tu veux sélectionner (exercice, figure…)',hand:'Glisse pour te déplacer · pince ou Ctrl+molette pour zoomer',
   pen:'Écris ou dessine · reste appuyé à la fin d’un tracé pour en faire une forme parfaite',hw:'Écris : ton écriture devient du texte toute seule (connexion internet)',
-  hwm:'Écris une formule (3x + 1, x², fractions avec une barre, √…) : elle devient une vraie formule · si ce n’est pas ça, choisis une autre proposition ou ✏️ Corriger',
+  hwm:'Écris une formule (3x + 1, x², fractions avec une barre, √…) : elle devient une vraie formule · si ce n’est pas ça, touche une autre proposition ou corrige juste le caractère faux dans le petit champ',
   hl:'Surligne par-dessus (transparent)',eraser:'Passe sur un tracé pour l’effacer (calque actif seulement)',laser:'Pointe pour montrer : le trait s’efface tout seul',
   line:'Glisse pour tracer un segment · s’accroche aux points (vert) · Maj = pas de 15°',arrow:'Glisse pour tracer une flèche ou un vecteur',
   rect:'Glisse pour un rectangle · Maj = carré',circle:'Compas : pose la pointe (centre) puis glisse pour l’écartement',
