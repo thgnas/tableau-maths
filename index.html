@@ -183,6 +183,20 @@ body.focus #toolbar{display:none}
 .texpal{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
 .texpal button{min-width:38px;height:34px;border:1px solid var(--line);background:#f8fafc;border-radius:7px;cursor:pointer;font:15px "Cambria Math",Georgia,serif;padding:0 7px}
 .texpal button:hover{background:var(--accent-soft)}
+.texpal .tplab{width:100%;font:700 11px system-ui,sans-serif;color:#64748b;text-transform:uppercase;letter-spacing:.04em;margin:4px 0 0}
+.texpal details{width:100%}.texpal summary{cursor:pointer;font:600 12px system-ui,sans-serif;color:#64748b;margin:4px 0}
+.texpal details>div{display:flex;flex-wrap:wrap;gap:4px}
+.texmode{margin-bottom:10px}
+#texForm .chips{margin:0 0 8px}
+#texForm .chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.texfhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.texfhead small{color:#64748b}
+.texcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;max-height:38vh;overflow:auto;padding:2px;margin-bottom:10px}
+.tcard{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;cursor:pointer;color:#0f172a}
+.tcard:hover{border-color:#93c5fd;box-shadow:0 6px 18px -10px rgba(37,99,235,.5)}
+.tcard b{font:600 12px system-ui,sans-serif;color:#475569}
+.tcard .tf{max-width:100%;overflow:hidden;font:14px ui-monospace,Consolas,monospace;color:#334155}
+.tcard .tf svg{max-width:100%;height:auto}
 #texIn{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;font:15px ui-monospace,Consolas,monospace;resize:vertical;color:var(--text)}
 .texprev{min-height:70px;border:1px dashed var(--line);border-radius:10px;display:grid;place-items:center;padding:10px;font-size:22px;overflow:auto}
 #calc{width:260px}
@@ -852,7 +866,13 @@ body.present #coach{top:auto;bottom:90px}
 </form></dialog>
 <dialog id="dlgTex" class="wide"><form method="dialog">
   <h3>Formule</h3>
-  <div id="texPal" class="texpal"></div>
+  <div class="seg texmode" id="texMode"><button type="button" data-tm="sym" class="on">Symboles</button><button type="button" data-tm="form">📘 Formulaire de 3e</button></div>
+  <div id="texSym"><div id="texPal" class="texpal"></div></div>
+  <div id="texForm" hidden>
+    <div class="chips" id="texCh"></div>
+    <div class="texfhead"><small>Clique une formule pour la prendre (tu peux la modifier en dessous). Double-clic : elle va directement au tableau.</small><button type="button" class="link2" id="texSheet">📄 Mettre toute la fiche au tableau</button></div>
+    <div id="texCards" class="texcards"></div>
+  </div>
   <textarea id="texIn" rows="3" spellcheck="false" placeholder="Clique les boutons ou écris, ex : \frac{3}{4} + x^{2}"></textarea>
   <div class="chips" id="texEx"></div>
   <div id="texPrev" class="texprev"></div>
@@ -1153,6 +1173,8 @@ let DARK=false;
 
 let opt={tool:'pen',color:'#1e293b',size:3,dash:false,fill:false,snap:false,autoPts:true,penOnly:false,layersOpen:innerWidth>900,tab:'board',sides:6,students:'',ink:'plume',eraseMode:'objet',showDock:true,penSeen:false,dock:null,lastGrid:'carreaux',gridScale:1,pressure:true,holdShapes:true,showMeasure:true,hwLang:'fr'};
 try{Object.assign(opt,JSON.parse(localStorage.getItem(OKEY))||{});}catch(e){}
+// l'ancien réglage « Collège » (avant le niveau 3e) passe une fois au nouveau niveau conseillé
+if(opt.mathLevel==='college'&&!opt.lvl3){opt.mathLevel='3e';}opt.lvl3=1;
 function saveOpts(){try{localStorage.setItem(OKEY,JSON.stringify(opt));}catch(e){}}
 
 const ser=x=>JSON.stringify(x,(k,v)=>k[0]==='_'?undefined:v);
@@ -1657,12 +1679,16 @@ const M_ALIAS={'<=':'≤','>=':'≥','=<':'≤','=>':'⇒','==>':'⇒','<=>':'�
 const M_ONE=/^[0-9a-zA-Z+\-=()<>,.\/|\[\]{}:!%'×÷≤≥≠±π√∞θαβΔλ≈⇒⇔→]$/;
 function symLab(c){c=c.replace(/\s+/g,'');if(!c)return null;if(M_ALIAS[c])return M_ALIAS[c];return M_ONE.test(c)?c:null;}
 const DIG=/^[0-9]$/,OPS=/^[+\-=<>≤≥≠±×÷≈⇒⇔→:]$/;
-/* niveau « collège » (par défaut) : chiffres, x, opérations, fractions ; le reste devient très peu probable */
-const COLLEGE=()=>typeof opt==='undefined'||opt.mathLevel!=='lycee';
+/* niveau « collège » (6e-4e) : chiffres, x, opérations, fractions ; le reste devient très peu probable */
+const MLVL=()=>typeof opt==='undefined'||!opt.mathLevel?'3e':opt.mathLevel,COLLEGE=()=>MLVL()!=='lycee',T3=()=>MLVL()==='3e';
 function priorC(l){if(DIG.test(l))return 1;if(l==='x')return 1.1;if(/^[+\-=×÷()]$/.test(l))return 1;if(l===','||l==='.')return .8;
   if(l==='/'||l===':')return .5;if(/^[<>≤≥]$/.test(l))return .5;if(/^[abyn]$/.test(l))return .6;if(/^[a-z]$/.test(l))return .12;
   if(l==='π')return .3;if(/^[A-Z]$/.test(l))return .06;return .04;}
-function prior(l){if(COLLEGE())return priorC(l);if(DIG.test(l))return 1;if(l==='x')return 1.05;if(OPS.test(l)||l==='('||l===')')return 1;
+/* niveau « 3e » : le collège, plus les puissances, √, π et les majuscules de la géométrie (AB², ABC) */
+function prior3(l){if(DIG.test(l))return 1;if(l==='x')return 1.1;if(/^[+\-=×÷()]$/.test(l))return 1;if(l===','||l==='.')return .8;
+  if(l==='/'||l===':')return .5;if(/^[<>≤≥]$/.test(l))return .6;if(/^[abyn]$/.test(l))return .7;if(/^[a-z]$/.test(l))return .15;
+  if(l==='π'||l==='√')return .6;if(/^[A-HMN]$/.test(l))return .35;if(/^[A-Z]$/.test(l))return .1;return .05;}
+function prior(l){if(T3())return prior3(l);if(COLLEGE())return priorC(l);if(DIG.test(l))return 1;if(l==='x')return 1.05;if(OPS.test(l)||l==='('||l===')')return 1;
   if(l==='t')return .45;if(/^[abnykmuvczp]$/.test(l))return .8;if(/^[a-z]$/.test(l))return .62;if(/^[A-Z]$/.test(l))return .5;
   if(l===','||l==='.')return .75;if(l==='/')return .55;if(l==='π')return .75;if(l==='['||l===']'||l==='|')return .5;if(l==="'")return .35;
   if(/^[θαβΔλ∞]$/.test(l))return .45;return .4;}
@@ -1722,8 +1748,7 @@ async function segment(strokes){
   // racine en deux traits : le crochet √ et la barre du dessus (dans n'importe quel ordre)
   for(let k=0;k<syms.length-1;k++){for(const [A,Bq] of [[syms[k],syms[k+1]],[syms[k+1],syms[k]]]){const a=A.b,b=Bq.b;
     if(Bq.s.length!==1||!flat(b)||b.w<.4*L||flat(a)||a.h<.5*L||A.s.length>2)continue;
-    const P=A.s.flatMap(s=>s.pts);let it=0;P.forEach((p,i)=>{if(p[1]<P[it][1])it=i;});const top=P[it];
-    if(top[0]<a.x+.45*a.w||Math.abs(b.y+b.h/2-top[1])>.35*L||Math.abs(b.x-top[0])>.35*L||b.x+b.w<a.x+a.w+.3*L)continue;
+    if(!radPair(A.s.flatMap(s=>s.pts),a,b,L))continue;
     syms.splice(k,2,{s:[...A.s,...Bq.s],b:unionB([a,b]),res:[],rad2:true});break;}}
   return {syms,L};}
 
@@ -1733,7 +1758,14 @@ function radShape(P,b,L){if(b.w<.55*L||b.h<.6*L)return false;
   if(ib<2||P[0][1]>P[ib][1]-.05*b.h)return false;                     // il faut d'abord descendre (le petit crochet du √)
   const bar=P.slice(ib).filter(p=>p[1]<b.y+.3*b.h);if(bar.length<3)return false;const bxs=bar.map(p=>p[0]);
   return Math.max(...bxs)-Math.min(...bxs)>.3*b.w;}
-const isRadical=(g,L)=>g.rad2||radShape(g.s.flatMap(s=>s.pts),g.b,L);
+/* crochet + barre : la barre part du haut du crochet et dépasse à droite */
+function radPair(P,a,b,L){let it=0;P.forEach((p,i)=>{if(p[1]<P[it][1])it=i;});const top=P[it];
+  // (un chiffre posé sur une barre de fraction ne descend pas sous la barre : ce n'est pas une racine)
+  return !(a.y+a.h<b.y+b.h/2+.4*L||top[0]<a.x+.45*a.w||Math.abs(b.y+b.h/2-top[1])>.35*L||Math.abs(b.x-top[0])>.35*L||b.x+b.w<a.x+a.w+.3*L);}
+// les deux traits ont pu être lus ensemble comme un seul symbole (barre tracée avant le crochet)
+function radTwo(g,L){if(g.s.length!==2)return false;const fl=b=>b.h<Math.max(.3*b.w,.12*L)&&b.h<.5*L;
+  for(const [h,r] of [g.s,[g.s[1],g.s[0]]]){const hb=rawB(h),rb=rawB(r);if(fl(rb)&&rb.w>=.4*L&&!fl(hb)&&hb.h>=.5*L&&radPair(h.pts,hb,rb,L))return true;}return false;}
+const isRadical=(g,L)=>g.rad2||radShape(g.s.flatMap(s=>s.pts),g.b,L)||radTwo(g,L);
 function build(items,L){
   // items : {k:'sym',g} ; renvoie une liste ordonnée de nœuds
   let list=items.slice();
@@ -1798,8 +1830,8 @@ function rel(base,n){const m=metr(base),b=nb(n),u=(m.bot-mcy(b))/m.H,bu=(m.bot-(
   if(n.k==='sym'&&(n.l===','||n.l==='.'))return 'main';
   if(n.k==='sym'&&u<.38&&b.w<1.8*b.h&&(Math.max(b.w,b.h)<.2*m.H||b.h<.38*m.H&&b.w<.22*m.H)&&!DIG.test(n.l)){n.l=b.h>1.5*b.w&&b.h>.12*m.H?',':'.';return 'main';}
   const dB=base.k==='sym'&&DIG.test(base.l);
-  const C=COLLEGE();
-  if(bu>(C?.4:.28)&&u>(C?.85:.72)&&b.h<(dB||C?.78:1.05)*m.H)return 'sup';
+  const C=COLLEGE(),S=C&&!T3();
+  if(bu>(S?.4:.28)&&u>(S?.85:.72)&&b.h<(dB||S?.78:1.05)*m.H)return 'sup';
   if(!dB&&tu<(C?.4:.62)&&u<(C?-.05:.16)&&b.h<.92*m.H&&!(n.k==='sym'&&OPS.test(n.l)))return 'sub';
   return 'main';}
 function lineOf(list){const out=[];let i=0,depth=0;
@@ -3099,7 +3131,7 @@ function openSettings(){
     {name:'ink',label:'Type de stylo',type:'select',value:opt.ink||'plume',options:[['plume','Plume (trait vivant, effilé)'],['feutre','Feutre (trait régulier)']]},
     {name:'eraseMode',label:'Gomme',type:'select',value:opt.eraseMode||'objet',options:[['objet','Efface le trait entier'],['precis','Efface seulement la partie touchée']]},
     {name:'showDock',label:'Afficher la trousse de stylos à gauche',type:'check',value:opt.showDock!==false},
-    {name:'mathLevel',label:'Écrit → Maths : niveau des formules',type:'select',value:opt.mathLevel||'college',options:[['college','Collège : nombres, x, fractions, équations (le plus fiable)'],['lycee','Lycée : aussi puissances, indices, racines, lettres grecques']]},
+    {name:'mathLevel',label:'Écrit → Maths : niveau des formules',type:'select',value:opt.mathLevel||'3e',options:[['college','6e-4e : nombres, x, fractions, équations'],['3e','Collège jusqu’à la 3e : aussi x², racines, π, AB² (conseillé)'],['lycee','Lycée : aussi puissances, indices, racines, lettres grecques']]},
     {name:'hwLang',label:'Langue de l’écriture manuscrite (stylo → texte)',type:'select',value:opt.hwLang||'fr',options:[['fr','Français'],['en','Anglais'],['es','Espagnol'],['de','Allemand'],['it','Italien']]}],
   v=>{Object.assign(opt,{gridScale:+v.gridScale,pressure:v.pressure,holdShapes:v.holdShapes,showMeasure:v.showMeasure,autoPts:v.autoPts,penOnly:v.penOnly,hwLang:v.hwLang,mathLevel:v.mathLevel,ink:v.ink,eraseMode:v.eraseMode,showDock:v.showDock});
     saveOpts();syncUI();req(3);toast('Réglages enregistrés');});
@@ -3249,7 +3281,7 @@ $('#focusExit').addEventListener('click',toggleFocus);
 /* ---------- Formules (rendu MathJax en SVG, dessiné sur le tableau) ---------- */
 let mjState=0;const texCache=new Map();
 function loadMathJax(){if(mjState)return;mjState=1;
-  window.MathJax={svg:{fontCache:'none'},startup:{typeset:false,ready:()=>{MathJax.startup.defaultReady();mjState=2;texCache.clear();req(3);renderTexPreview();}}};
+  window.MathJax={svg:{fontCache:'none'},startup:{typeset:false,ready:()=>{MathJax.startup.defaultReady();mjState=2;texCache.clear();req(3);renderTexPreview();renderTexCards();}}};
   const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js';s.async=true;
   s.onerror=()=>{mjState=3;req(1);};document.head.appendChild(s);}
 function texSvg(tex,color,fs){
@@ -3265,15 +3297,84 @@ function texImg(o){
 function drawFormula(c,o){const e=texImg(o);
   if(e&&e.ok){c.drawImage(e.img,o.x,o.y,e.w,e.h);return;}
   c.font=`italic ${tfs(o)}px ${FONT}`;c.textBaseline='top';c.textAlign='left';c.globalAlpha*=.6;c.fillText(o.tex,o.x,o.y);}
-const TEX_PAL=[['a/b','\\frac{}{}'],['√','\\sqrt{}'],['ⁿ√','\\sqrt[]{}'],['x²','^{2}'],['xⁿ','^{}'],['xₙ','_{}'],['( )','\\left(  \\right)'],['| |','\\left|  \\right|'],
-  ['×','\\times '],['÷','\\div '],['±','\\pm '],['≤','\\leq '],['≥','\\geq '],['≠','\\neq '],['≈','\\approx '],['π','\\pi '],['∞','\\infty '],['°','^{\\circ}'],
-  ['∈','\\in '],['ℝ','\\mathbb{R}'],['ℕ','\\mathbb{N}'],['ℤ','\\mathbb{Z}'],['ℚ','\\mathbb{Q}'],['∪','\\cup '],['∩','\\cap '],['∅','\\emptyset '],['⇒','\\Rightarrow '],['⇔','\\Leftrightarrow '],
-  ['AB⃗','\\overrightarrow{AB}'],['[AB]','\\left[AB\\right]'],['(AB)','(AB)'],['ABC^','\\widehat{ABC}'],['α','\\alpha '],['β','\\beta '],['θ','\\theta '],['Δ','\\Delta '],
-  ['Σ','\\sum_{k=1}^{n} '],['∫','\\int_{a}^{b} f(x)\\,dx'],['lim','\\lim_{x \\to +\\infty} '],['cos','\\cos '],['sin','\\sin '],['tan','\\tan '],['ln','\\ln '],['eˣ','e^{x}'],
-  ['système','\\begin{cases} x+y=5 \\\\ x-y=1 \\end{cases}'],['matrice','\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}'],['texte','\\text{}']];
-const TEX_EX=['\\frac{3}{4}+\\frac{1}{2}=\\frac{5}{4}','x^{2}-5x+6=0','\\Delta=b^{2}-4ac','x=\\frac{-b\\pm\\sqrt{\\Delta}}{2a}','(a+b)^{2}=a^{2}+2ab+b^{2}','BC^{2}=AB^{2}+AC^{2}','\\cos\\widehat{ABC}=\\frac{AB}{BC}'];
-const dlgTex=$('#dlgTex'),texIn=$('#texIn');let texTarget=null;
-$('#texPal').innerHTML=TEX_PAL.map(([l,t])=>`<button type="button" data-t="${esc(t)}" title="${esc(t)}">${esc(l)}</button>`).join('');
+/* palette par thème : le collège d'abord, le lycée replié */
+const TEX_PAL=[
+  ['Nombres et calcul',[['a/b','\\frac{}{}'],['x²','^{2}'],['x³','^{3}'],['xⁿ','^{}'],['10ⁿ','10^{}'],['√','\\sqrt{}'],['( )','\\left(  \\right)'],['×','\\times '],['÷','\\div '],
+    ['≤','\\leq '],['≥','\\geq '],['<','<'],['>','>'],['≠','\\neq '],['≈','\\approx '],['±','\\pm '],['π','\\pi '],['%','\\,\\%'],['3,5','{,}'],['…','\\ldots ']]],
+  ['Équations et fonctions',[['⇔','\\iff '],['⇒','\\Rightarrow '],['ou','\\ \\text{ou}\\ '],['et','\\ \\text{et}\\ '],['f(x)','f(x)='],['f : x ↦','f : x \\longmapsto '],['x₁','_{1}'],['xₙ','_{}'],['texte','\\text{}']]],
+  ['Géométrie',[['[AB]','\\left[AB\\right]'],['(AB)','(AB)'],['AB²','AB^{2}'],['∥','\\parallel '],['⊥','\\perp '],['ABC^','\\widehat{ABC}'],['°','^{\\circ}'],['cos','\\cos '],['sin','\\sin '],['tan','\\tan '],
+    ['cos⁻¹','\\cos^{-1}'],['𝒜 aire','\\mathcal{A}'],['cm²','\\ \\text{cm}^{2}'],['cm³','\\ \\text{cm}^{3}'],['AB⃗','\\overrightarrow{AB}'],['α','\\alpha '],['θ','\\theta ']]],
+  ['Lycée et plus',[['ⁿ√','\\sqrt[]{}'],['| |','\\left|  \\right|'],['∞','\\infty '],['∈','\\in '],['ℝ','\\mathbb{R}'],['ℕ','\\mathbb{N}'],['ℤ','\\mathbb{Z}'],['ℚ','\\mathbb{Q}'],['∪','\\cup '],['∩','\\cap '],['∅','\\emptyset '],
+    ['⇔','\\Leftrightarrow '],['β','\\beta '],['Δ','\\Delta '],['Σ','\\sum_{k=1}^{n} '],['∫','\\int_{a}^{b} f(x)\\,dx'],['lim','\\lim_{x \\to +\\infty} '],['ln','\\ln '],['eˣ','e^{x}'],
+    ['système','\\begin{cases} x+y=5 \\\\ x-y=1 \\end{cases}'],['matrice','\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}']],1]];
+const TEX_EX=['\\frac{3}{4}+\\frac{1}{2}=\\frac{5}{4}','3x+5=17','(a+b)^{2}=a^{2}+2ab+b^{2}','BC^{2}=AB^{2}+AC^{2}','\\cos\\widehat{ABC}=\\frac{AB}{BC}','2{,}5\\times10^{3}','f(x)=2x-3'];
+/* formulaire de 3e (programme du cycle 4) : [chapitre, [[titre, formule], …]] */
+const R=String.raw;
+const FORMULAIRE=[
+ ['Fractions',[['Additionner (même dénominateur)',R`\frac{a}{c}+\frac{b}{c}=\frac{a+b}{c}`],['Additionner (dénominateurs différents)',R`\frac{a}{b}+\frac{c}{d}=\frac{a\times d}{b\times d}+\frac{c\times b}{d\times b}`],
+   ['Multiplier',R`\frac{a}{b}\times\frac{c}{d}=\frac{a\times c}{b\times d}`],['Diviser',R`\frac{a}{b}\div\frac{c}{d}=\frac{a}{b}\times\frac{d}{c}`],['Simplifier',R`\frac{a\times k}{b\times k}=\frac{a}{b}`],
+   ['Inverse',R`\text{L'inverse de }\frac{a}{b}\text{ est }\frac{b}{a}`],['Fraction d\'une quantité',R`\frac{a}{b}\text{ de }N=\frac{a}{b}\times N`],['Exemple',R`\frac{2}{3}+\frac{1}{4}=\frac{8}{12}+\frac{3}{12}=\frac{11}{12}`]]],
+ ['Nombres',[['Règle des signes',R`(-)\times(-)=(+)\qquad(-)\times(+)=(-)`],['Division euclidienne',R`a=b\times q+r\quad\text{avec }0\leq r<b`],['Facteurs premiers',R`360=2^{3}\times3^{2}\times5`],
+   ['Nombres premiers',R`2,\ 3,\ 5,\ 7,\ 11,\ 13,\ 17,\ 19,\ 23,\ 29\ldots`],['Diviseur',R`a\text{ est un diviseur de }b\iff b=a\times k\ (k\text{ entier})`],['Fraction irréductible',R`\frac{84}{60}=\frac{2^{2}\times3\times7}{2^{2}\times3\times5}=\frac{7}{5}`]]],
+ ['Puissances et racines',[['Définition',R`a^{n}=\underbrace{a\times a\times\cdots\times a}_{n\text{ facteurs}}`],['Cas particuliers',R`a^{0}=1\qquad a^{1}=a`],['Exposant négatif',R`a^{-n}=\frac{1}{a^{n}}`],
+   ['Produit',R`a^{m}\times a^{n}=a^{m+n}`],['Quotient',R`\frac{a^{m}}{a^{n}}=a^{m-n}`],['Puissance de puissance',R`\left(a^{m}\right)^{n}=a^{m\times n}`],['Puissance d\'un produit',R`(a\times b)^{n}=a^{n}\times b^{n}`],
+   ['Puissances de 10',R`10^{3}=1\,000\qquad10^{-3}=0{,}001`],['Notation scientifique',R`a\times10^{n}\quad\text{avec }1\leq a<10`],['Exemple',R`345\,000=3{,}45\times10^{5}`],
+   ['Préfixes',R`\text{kilo}=10^{3}\quad\text{méga}=10^{6}\quad\text{giga}=10^{9}`],['Préfixes',R`\text{milli}=10^{-3}\quad\text{micro}=10^{-6}\quad\text{nano}=10^{-9}`],
+   ['Racine carrée',R`\left(\sqrt{a}\right)^{2}=a\qquad\sqrt{a^{2}}=a\quad(a\geq0)`],['Produit de racines',R`\sqrt{a\times b}=\sqrt{a}\times\sqrt{b}`]]],
+ ['Calcul littéral',[['Simple distributivité',R`k(a+b)=ka+kb`],['Simple distributivité',R`k(a-b)=ka-kb`],['Double distributivité',R`(a+b)(c+d)=ac+ad+bc+bd`],
+   ['Carré d\'une somme',R`(a+b)^{2}=a^{2}+2ab+b^{2}`],['Carré d\'une différence',R`(a-b)^{2}=a^{2}-2ab+b^{2}`],['Produit (a+b)(a−b)',R`(a+b)(a-b)=a^{2}-b^{2}`],
+   ['Factoriser (facteur commun)',R`ka+kb=k(a+b)`],['Factoriser (différence de carrés)',R`a^{2}-b^{2}=(a+b)(a-b)`],['Parenthèses précédées de −',R`-(a+b)=-a-b\qquad-(a-b)=-a+b`],
+   ['Exemple',R`(2x+3)^{2}=4x^{2}+12x+9`]]],
+ ['Équations',[['Premier degré',R`ax+b=0\iff x=-\frac{b}{a}`],['Résolution pas à pas',R`\begin{aligned}3x+5&=17\\3x&=12\\x&=4\end{aligned}`],['Produit nul',R`A\times B=0\iff A=0\ \text{ou}\ B=0`],
+   ['Exemple produit nul',R`(x-2)(3x+1)=0\iff x=2\ \text{ou}\ x=-\frac{1}{3}`],['Équation x² = a (a > 0)',R`x^{2}=a\iff x=\sqrt{a}\ \text{ou}\ x=-\sqrt{a}`],['Équation x² = a (a < 0)',R`x^{2}=a\text{ n'a pas de solution}`],
+   ['Inéquation',R`\text{si }k<0\text{ : }a<b\iff ka>kb`],['Produit en croix',R`\frac{a}{b}=\frac{c}{d}\iff a\times d=b\times c`],['Quatrième proportionnelle',R`\frac{a}{b}=\frac{c}{x}\iff x=\frac{b\times c}{a}`]]],
+ ['Fonctions',[['Notation',R`f : x\longmapsto3x-2`],['Expression',R`f(x)=3x-2`],['Image',R`f(2)=4\ :\ \text{4 est l'image de 2}`],['Antécédent',R`f(2)=4\ :\ \text{2 est un antécédent de 4}`],
+   ['Fonction linéaire',R`f(x)=ax`],['Fonction affine',R`f(x)=ax+b`],['Coefficient directeur',R`a=\frac{f(x_{2})-f(x_{1})}{x_{2}-x_{1}}`],['Ordonnée à l\'origine',R`b=f(0)`],['Proportionnalité',R`y=k\times x`]]],
+ ['Pythagore et Thalès',[['Théorème de Pythagore',R`\text{ABC rectangle en A}\Rightarrow BC^{2}=AB^{2}+AC^{2}`],['Réciproque de Pythagore',R`BC^{2}=AB^{2}+AC^{2}\Rightarrow\text{ABC rectangle en A}`],
+   ['Hypoténuse',R`BC=\sqrt{AB^{2}+AC^{2}}`],['Côté de l\'angle droit',R`AB=\sqrt{BC^{2}-AC^{2}}`],['Exemple',R`BC^{2}=3^{2}+4^{2}=9+16=25\quad BC=\sqrt{25}=5`],
+   ['Théorème de Thalès',R`\frac{AM}{AB}=\frac{AN}{AC}=\frac{MN}{BC}`],['Réciproque de Thalès',R`\frac{AM}{AB}=\frac{AN}{AC}\Rightarrow(MN)\parallel(BC)`],['Parallèles, perpendiculaires',R`(d_{1})\parallel(d_{2})\qquad(d)\perp(d')`],
+   ['Somme des angles',R`\widehat{A}+\widehat{B}+\widehat{C}=180^{\circ}`]]],
+ ['Trigonométrie',[['Cosinus',R`\cos\widehat{B}=\frac{\text{côté adjacent}}{\text{hypoténuse}}`],['Sinus',R`\sin\widehat{B}=\frac{\text{côté opposé}}{\text{hypoténuse}}`],['Tangente',R`\tan\widehat{B}=\frac{\text{côté opposé}}{\text{côté adjacent}}`],
+   ['Moyen mnémotechnique',R`\text{CAH}\quad\text{SOH}\quad\text{TOA}`],['Exemple',R`\cos\widehat{ABC}=\frac{AB}{BC}`],['Trouver l\'angle',R`\widehat{B}=\cos^{-1}\left(\frac{AB}{BC}\right)`],
+   ['Relation',R`\cos^{2}x+\sin^{2}x=1`],['Relation',R`\tan x=\frac{\sin x}{\cos x}`]]],
+ ['Aires et périmètres',[['Cercle',R`P=2\pi r=\pi d`],['Disque',R`\mathcal{A}=\pi r^{2}`],['Rectangle',R`\mathcal{A}=L\times\ell\qquad P=2(L+\ell)`],['Carré',R`\mathcal{A}=c^{2}\qquad P=4c`],
+   ['Triangle',R`\mathcal{A}=\frac{b\times h}{2}`],['Parallélogramme',R`\mathcal{A}=b\times h`],['Trapèze',R`\mathcal{A}=\frac{(B+b)\times h}{2}`],['Losange',R`\mathcal{A}=\frac{D\times d}{2}`],['Sphère',R`\mathcal{A}=4\pi r^{2}`]]],
+ ['Volumes',[['Pavé droit',R`V=L\times\ell\times h`],['Cube',R`V=c^{3}`],['Prisme droit',R`V=\mathcal{B}\times h`],['Cylindre',R`V=\pi r^{2}\times h`],['Pyramide',R`V=\frac{\mathcal{B}\times h}{3}`],
+   ['Cône',R`V=\frac{\pi r^{2}\times h}{3}`],['Boule',R`V=\frac{4}{3}\pi r^{3}`],['Conversions',R`1\ \text{dm}^{3}=1\ \text{L}\qquad1\ \text{m}^{3}=1\,000\ \text{L}\qquad1\ \text{cm}^{3}=1\ \text{mL}`],
+   ['Agrandissement de rapport k',R`\text{longueurs}\times k\qquad\text{aires}\times k^{2}\qquad\text{volumes}\times k^{3}`]]],
+ ['Grandeurs et pourcentages',[['Vitesse',R`v=\frac{d}{t}\qquad d=v\times t\qquad t=\frac{d}{v}`],['Conversion de vitesse',R`1\ \text{m/s}=3{,}6\ \text{km/h}`],['Durées',R`1\ \text{h}=60\ \text{min}=3\,600\ \text{s}`],
+   ['Pourcentage',R`t\,\%\text{ de }N=\frac{t}{100}\times N`],['Augmenter de t %',R`\times\left(1+\frac{t}{100}\right)`],['Diminuer de t %',R`\times\left(1-\frac{t}{100}\right)`],
+   ['Taux d\'évolution',R`\frac{V_{\text{arrivée}}-V_{\text{départ}}}{V_{\text{départ}}}\times100`],['Échelle',R`\text{échelle}=\frac{\text{distance sur le plan}}{\text{distance réelle}}`],['Masse volumique',R`\rho=\frac{m}{V}`]]],
+ ['Statistiques et probabilités',[['Moyenne',R`\bar{x}=\frac{x_{1}+x_{2}+\cdots+x_{n}}{n}`],['Moyenne pondérée',R`\bar{x}=\frac{n_{1}x_{1}+n_{2}x_{2}+\cdots+n_{p}x_{p}}{n_{1}+n_{2}+\cdots+n_{p}}`],
+   ['Étendue',R`\text{étendue}=\text{valeur max}-\text{valeur min}`],['Fréquence',R`f=\frac{\text{effectif}}{\text{effectif total}}`],['Probabilité',R`P(A)=\frac{\text{nombre d'issues favorables}}{\text{nombre d'issues possibles}}`],
+   ['Encadrement',R`0\leq P(A)\leq1`],['Événement contraire',R`P(\overline{A})=1-P(A)`],['Événements incompatibles',R`P(A\text{ ou }B)=P(A)+P(B)`]]]];
+const dlgTex=$('#dlgTex'),texIn=$('#texIn');let texTarget=null,texCh=0;
+$('#texPal').innerHTML=TEX_PAL.map(([g,items,adv])=>{const bs=items.map(([l,t])=>`<button type="button" data-t="${esc(t)}" title="${esc(t)}">${esc(l)}</button>`).join('');
+  return adv?`<details><summary>${esc(g)}</summary><div>${bs}</div></details>`:`<div class="tplab">${esc(g)}</div>${bs}`;}).join('');
+$('#texCh').innerHTML=FORMULAIRE.map(([c],i)=>`<button type="button" data-ch="${i}">${esc(c)}</button>`).join('');
+function renderTexCards(){const box=$('#texCards');if(!box||$('#texForm').hidden)return;
+  document.querySelectorAll('#texCh button').forEach(b=>b.classList.toggle('on',+b.dataset.ch===texCh));
+  if(!box.dataset.ch||+box.dataset.ch!==texCh||box.dataset.mj!==String(mjState)){box.dataset.ch=texCh;box.dataset.mj=mjState;
+    box.innerHTML=FORMULAIRE[texCh][1].map(([t,f],i)=>{let s=esc(f);if(mjState===2)try{const r=texSvg(f,'#0f172a',17);if(r)s=r.svg;}catch(e){}
+      return `<button type="button" class="tcard" data-fi="${i}" title="${esc(f)}"><b>${esc(t)}</b><span class="tf">${s}</span></button>`;}).join('');box.scrollTop=0;}
+  if(mjState!==2)loadMathJax();}
+function setTexMode(m){document.querySelectorAll('#texMode button').forEach(b=>b.classList.toggle('on',b.dataset.tm===m));
+  $('#texSym').hidden=$('#texEx').hidden=m!=='sym';$('#texForm').hidden=m!=='form';opt.texMode=m;renderTexCards();}
+$('#texMode').addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(b)setTexMode(b.dataset.tm);});
+$('#texCh').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(b){texCh=+b.dataset.ch;opt.texCh=texCh;renderTexCards();}});
+$('#texCards').addEventListener('click',e=>{const b=e.target.closest('[data-fi]');if(!b)return;texIn.value=FORMULAIRE[texCh][1][+b.dataset.fi][1];renderTexPreview();});
+$('#texCards').addEventListener('dblclick',e=>{const b=e.target.closest('[data-fi]');if(!b)return;texIn.value=FORMULAIRE[texCh][1][+b.dataset.fi][1];texOk();dlgTex.close('done');});
+/* toute la fiche du chapitre, dans un nouveau calque : titre, puis chaque formule avec son nom, sur deux colonnes */
+$('#texSheet').addEventListener('click',()=>{if(!canEdit())return;const [ch,list]=FORMULAIRE[texCh],p=page();
+  const col=opt.color==='#ffffff'&&!DARK?'#1e293b':opt.color,sz=Math.max(opt.size,4),fs=tfs({size:sz}),o0=toW({x:60,y:70});
+  const l=newLayer('Formulaire – '+ch);checkpoint();p.layers.splice(p.layers.indexOf(layer())+1,0,l);p.active=l.id;
+  l.objects.push({id:uid(),type:'text',x:o0.x,y:o0.y,text:'Formulaire – '+ch,color:'#2563eb',size:sz+3});
+  const half=Math.ceil(list.length/2),size=f=>{try{if(mjState===2){const r=texSvg(f,col,fs);if(r)return r;}}catch(e){}return {w:f.length*fs*.35,h:fs*1.6};};
+  let x=o0.x,y0=o0.y+tfs({size:sz+3})*2.2,y=y0,wmax=0;
+  list.forEach(([t,f],i)=>{if(i===half){x+=wmax+fs*3;y=y0;}
+    const ti={id:uid(),type:'text',x,y,text:t,color:'#64748b',size:Math.max(2,sz-2)};l.objects.push(ti);y+=layoutText(ti).h+fs*.25;
+    const s=size(f);l.objects.push({id:uid(),type:'formula',x,y,tex:f,color:col,size:sz});y+=s.h+fs*1.1;wmax=Math.max(wmax,s.w,layoutText(ti).w);});
+  sels=[];setTool('select');changed();dlgTex.close('done');smoothFit();toast('Fiche « '+ch+' » ajoutée dans le calque « '+l.name+' » ✓');});
 $('#texEx').innerHTML=TEX_EX.map(t=>`<button type="button" data-t="${esc(t)}">${esc(t.length>26?t.slice(0,24)+'…':t)}</button>`).join('');
 function insertTex(t){const s=texIn.selectionStart,e=texIn.selectionEnd,v=texIn.value;texIn.value=v.slice(0,s)+t+v.slice(e);
   const k=t.indexOf('{}'),pos=k>=0?s+k+1:t.indexOf('[]')>=0?s+t.indexOf('[]')+1:s+t.length;texIn.focus();texIn.setSelectionRange(pos,pos);renderTexPreview();}
@@ -3284,7 +3385,8 @@ function renderTexPreview(){const p=$('#texPrev');if(!p||dlgTex&&!dlgTex.open)re
   if(!t){p.innerHTML='<span class="muted">Aperçu de la formule</span>';return;}
   if(mjState!==2){p.textContent=mjState===3?'Aperçu indisponible hors ligne : la formule s’affichera en texte':'Chargement de l’éditeur de formules…';loadMathJax();return;}
   try{const r=texSvg(t,'#0f172a',26);p.innerHTML=r?r.svg:'';if(r&&r.err)p.insertAdjacentHTML('beforeend','<div class="err">Formule incomplète : vérifie les accolades { }</div>');}catch(e){p.textContent='…';}}
-function openTex(o){if(!o&&!canEdit())return;texTarget=o;texIn.value=o?o.tex:'';dlgTex.returnValue='';dlgTex.showModal();loadMathJax();renderTexPreview();setTimeout(()=>texIn.focus(),0);}
+function openTex(o){if(!o&&!canEdit())return;texTarget=o;texIn.value=o?o.tex:'';dlgTex.returnValue='';texCh=clamp(opt.texCh|0,0,FORMULAIRE.length-1);
+  $('#texSheet').hidden=!!o;dlgTex.showModal();setTexMode(o?'sym':opt.texMode||'sym');loadMathJax();renderTexPreview();setTimeout(()=>texIn.focus(),0);}
 dlgTex.querySelector('button[value=ok]').addEventListener('click',e=>{e.preventDefault();texOk();dlgTex.close('done');});
 dlgTex.addEventListener('close',()=>{if(dlgTex.returnValue==='ok')texOk();});
 function texOk(){const t=texIn.value.trim();if(!t)return;checkpoint();
