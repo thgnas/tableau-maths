@@ -458,6 +458,22 @@ body.classmode .savetop span{display:none}body.classmode .savetop{padding:0 9px}
 .vorig p{margin:3px 0 0;font:16px "Cambria Math",Georgia,serif}
 .vlab{font-size:13px;font-weight:700;margin-bottom:6px}.vlab small{font-weight:400;color:var(--muted)}
 .vchips{display:flex;flex-wrap:wrap;gap:6px}
+.gxchips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:600 13px system-ui,sans-serif;cursor:pointer}
+.gxchips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.gxchk{display:flex;gap:8px;align-items:center;font:500 14px system-ui,sans-serif}
+#dlgGx .seg button.on{background:var(--accent);color:#fff}
+#flash{position:fixed;inset:0;z-index:9999;background:#0f172a;color:#f8fafc;display:flex;flex-direction:column;font-family:system-ui,sans-serif}
+.flh{display:flex;gap:16px;align-items:center;padding:14px 22px;font:600 16px system-ui,sans-serif;color:#cbd5e1}
+.flh button{border:0;background:#1e293b;color:#e2e8f0;width:42px;height:42px;border-radius:10px;font-size:22px;cursor:pointer}
+.fltrack{height:6px;background:#1e293b;margin:0 22px;border-radius:3px;overflow:hidden}
+#flBar{display:block;height:100%;background:#38bdf8;transition:width .1s linear}#flBar.fini{background:#f97316;width:100%!important}
+.flmain{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:20px;overflow:auto}
+#flQ svg{max-width:92vw;height:auto}#flR svg{max-width:92vw;height:auto}
+.flqt{font:600 clamp(24px,4vw,46px)/1.3 system-ui,sans-serif;max-width:1100px;text-align:center}
+.flfoot{display:flex;justify-content:center;padding:18px}
+#flBtn{border:0;background:#38bdf8;color:#0f172a;font:700 20px system-ui,sans-serif;padding:14px 34px;border-radius:14px;cursor:pointer}
+.flrecap{display:grid;gap:10px;font:500 18px system-ui,sans-serif;max-width:1100px;width:100%}.flrecap>div{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.flrecap svg{height:auto;max-height:60px}.flrr{margin-left:auto}
 .vchip{display:inline-flex;align-items:baseline;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid #c7d2fe;background:#eef2ff;cursor:pointer;font:13.5px system-ui,sans-serif;color:#3730a3}
 .vchip small{color:#6366f1;font-size:11.5px}.vchip.fixed{background:#f1f5f9;border-color:#cbd5e1;color:#475569}.vchip.fixed small{color:#64748b}
 #varAns{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:15px "Cambria Math",Georgia,serif;width:100%}
@@ -561,6 +577,10 @@ body.present #coach{top:auto;bottom:90px}
   </div>
 
   <div class="panel" data-panel="ins">
+   <div class="group" data-label="Prêt en 1 clic">
+    <button class="btn rb gen" data-cmd="fiche" data-icon="tpl" title="Fiche d’exercices du programme de 3e (fractions, équations, Pythagore, Thalès…) avec la correction dans un calque caché"><span>Fiche d’exercices</span></button>
+    <button class="btn rb" data-cmd="flash" data-icon="spark" title="Questions flash : le rituel de début de cours, en plein écran avec minuteur"><span>Questions flash</span></button>
+   </div>
    <div class="group step" data-label="① Écrire l’énoncé">
     <button class="btn rb" data-tool="text" data-icon="text" title="Écrire l’énoncé au clavier (T)"><span>Texte</span></button>
     <button class="btn rb" id="exBtn" title="Titre « Exercice n »"><i>Ex.</i><span>Titre</span></button>
@@ -1024,6 +1044,21 @@ body.present #coach{top:auto;bottom:90px}
     <button type="button" id="genGo" class="gbtn primary">Créer les exercices</button></span>
   </div>
 </form></dialog>
+<dialog id="dlgGx"><div class="varw">
+  <div class="vh"><h3 id="gxTitre">📝 Fiche d’exercices</h3><button type="button" id="gxClose" class="vx" title="Fermer">×</button></div>
+  <p id="gxIntro" class="muted" style="margin:-4px 0 0"></p>
+  <div class="vlab">Chapitres <small>(programme de 3e, clique pour choisir)</small></div><div id="gxChips" class="vchips gxchips"></div>
+  <div class="vlab">Niveau</div><div class="seg" id="gxNiv"><button type="button" data-v="1">Facile</button><button type="button" data-v="2">Moyen</button><button type="button" data-v="3">Difficile</button><button type="button" data-v="mix">Mélange</button></div>
+  <div class="vlab" id="gxNbLab">Exercices par chapitre</div><div class="seg" id="gxNb"></div>
+  <div id="gxSecRow"><div class="vlab">Temps par question</div><div class="seg" id="gxSec"><button type="button" data-v="15">15 s</button><button type="button" data-v="30">30 s</button><button type="button" data-v="60">1 min</button><button type="button" data-v="0">Sans minuteur</button></div></div>
+  <label id="gxPageRow" class="gxchk"><input type="checkbox" id="gxPage"> Sur une nouvelle page</label>
+  <div class="vfoot"><span class="grow"></span><button type="button" id="gxGo" class="gbtn primary">Créer la fiche</button></div>
+</div></dialog>
+<div id="flash" hidden><div class="flh"><span id="flNum"></span><span id="flCh"></span><span class="grow"></span>
+  <button type="button" id="flAgain" title="D’autres questions">↻</button><button type="button" id="flQuit" title="Quitter (Échap)">×</button></div>
+  <div class="fltrack"><i id="flBar"></i></div>
+  <div class="flmain"><div id="flQ"></div><div id="flR" hidden></div></div>
+  <div class="flfoot"><button type="button" id="flBtn">Réponse (Espace)</button></div></div>
 <dialog id="dlgVar"><div class="varw">
   <div class="vh"><h3>✨ Variantes de l’exercice</h3><button type="button" id="varClose" class="vx" title="Fermer">×</button></div>
   <div class="vorig"><span>Énoncé de départ</span><p id="varOrig"></p></div>
@@ -3340,6 +3375,8 @@ $('#toolbar').addEventListener('click',e=>{
     case 'picker':$('#picker').hidden=false;if(!names().length)$('#pickList').click();break;
     case 'tpl':tplLayers();break;
     case 'addpage':$('#addPage').click();break;
+    case 'fiche':openGx('fiche');break;
+    case 'flash':openGx('flash');break;
     case 'png':openExport('png');break;
     case 'pdf':openExport('pdf');break;
     case 'save':openExport();break;
@@ -4766,6 +4803,179 @@ $('#dlgMine').addEventListener('close',()=>{if($('#dlgMine').returnValue!=='ok')
 $('#homeMine').addEventListener('click',openMine);
 buildMine();
 setTool(document.querySelector(`[data-tool="${opt.tool}"]`)?opt.tool:'pen');onPageChange();initCloud();startApp();
+/* ---------- Exercices prêts à l'emploi (programme de 3e) : fiches avec correction, questions flash ----------
+   Chaque générateur rend {q, r} en LaTeX (q peut être remplacé par qt, un énoncé en texte simple) ; niveau 1, 2 ou 3. */
+const GX=(()=>{
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[ri(0,a.length-1)],nz=(a,b)=>{let x=0;while(!x)x=ri(a,b);return x;};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1;};
+const fr=(n,d)=>{if(d<0){n=-n;d=-d;}const g=gcd(n,d);return [n/g,d/g];};
+const tf=(n,d)=>{[n,d]=fr(n,d);return d===1?String(n):(n<0?'-':'')+`\\frac{${Math.abs(n)}}{${d}}`;};
+const dec=(x,k=2)=>{const s=(Math.round(x*10**k)/10**k).toString();return s.replace('.','{,}');};
+const txt=(x,k=2)=>dec(x,k).replace('{,}',',');
+const eur=x=>{x=Math.round(x*100)/100;return Number.isInteger(x)?String(x):x.toFixed(2).replace('.','{,}');},eurt=x=>eur(x).replace('{,}',',');   // prix : 1,50 € et pas 1,5 €
+const par=x=>x<0?`(${x})`:String(x);
+/* polynôme [a,b,c] = ax²+bx+c, avec la variable v */
+const poly=(cs,v='x')=>{const deg=cs.length-1;let s='';cs.forEach((c,i)=>{if(!c)return;const p=deg-i,m=Math.abs(c),sg=c<0?'-':(s?'+':'');
+  const coef=(m===1&&p>0)?'':String(m);s+=sg+coef+(p===0?'':p===1?v:`${v}^{${p}}`);});return s||'0';};
+const lin=(a,b,v='x')=>poly([a,b],v);
+const T={
+ fractions:{nom:'Fractions',consigne:'Calculer et donner le résultat sous forme de fraction irréductible.',gen(L){
+  if(L===1){const d=ri(3,9),a=ri(1,d),b=ri(1,d);return {q:`\\frac{${a}}{${d}}+\\frac{${b}}{${d}}`,r:tf(a+b,d)};}
+  if(L===2){let b=ri(2,9),d=ri(2,9);while(d===b)d=ri(2,9);const a=ri(1,9),c=ri(1,9),op=pick(['+','-']);
+   return {q:`\\frac{${a}}{${b}}${op}\\frac{${c}}{${d}}`,r:tf(op==='+'?a*d+c*b:a*d-c*b,b*d)};}
+  const a=nz(-9,9),b=ri(2,9),c=ri(1,9),d=ri(2,9),op=pick(['\\times','\\div']);
+  const q=`${a<0?'-':''}\\frac{${Math.abs(a)}}{${b}}${op}\\frac{${c}}{${d}}`;return {q,r:op==='\\times'?tf(a*c,b*d):tf(a*d,b*c)};}},
+ priorites:{nom:'Nombres relatifs et priorités',consigne:'Calculer en respectant les priorités opératoires.',gen(L){
+  if(L===1){const a=ri(-9,9),b=nz(-9,9),c=nz(-9,9);return {q:`${a}+${par(b)}\\times${par(c)}`,r:String(a+b*c)};}
+  if(L===2){const a=ri(-20,20),b=nz(-9,9),c=ri(-9,9),d=ri(-9,9);return {q:`${a}-${par(b)}\\times(${c}-${par(d)})`,r:String(a-b*(c-d))};}
+  const e=nz(-6,6),k=ri(-9,9),d=k*e,a=nz(-5,5),b=ri(-9,9),c=ri(-9,9);
+  return {q:`${par(a)}\\times(${b}-${par(c)})-${par(d)}\\div${par(e)}`,r:String(a*(b-c)-k)};}},
+ puissances:{nom:'Puissances',consigne:'Écrire sous la forme d’une seule puissance (ou en notation scientifique).',gen(L){
+  const a=pick(['2','3','5','7','a','x']);
+  if(L===1){const m=ri(2,9),n=ri(2,9);return {q:`${a}^{${m}}\\times ${a}^{${n}}`,r:`${a}^{${m+n}}`};}
+  if(L===2){if(Math.random()<.5){const m=ri(5,12),n=ri(2,m-1);return {q:`\\frac{${a}^{${m}}}{${a}^{${n}}}`,r:`${a}^{${m-n}}`};}
+   const m=ri(2,6),n=ri(2,5);return {q:`\\left(${a}^{${m}}\\right)^{${n}}`,r:`${a}^{${m*n}}`};}
+  const mant=ri(11,99)/10,e=pick([-5,-4,-3,-2,4,5,6,7]),val=mant*10**e;
+  const ecrit=e>0?Math.round(val).toLocaleString('fr-FR').replace(/\s/g,'\\,'):dec(val,Math.abs(e)+1);
+  return {q:`${ecrit}`,r:`${dec(mant,1)}\\times10^{${e}}`,consigne:'Écrire en notation scientifique.'};}},
+ developper:{nom:'Développer',consigne:'Développer et réduire.',gen(L){
+  if(L===1){const k=nz(-9,9),a=nz(-5,5),b=nz(-9,9);return {q:`${k}(${lin(a,b)})`,r:lin(k*a,k*b)};}
+  if(L===2){const a=nz(-5,5),b=nz(-9,9),c=nz(-5,5),d=nz(-9,9);return {q:`(${lin(a,b)})(${lin(c,d)})`,r:poly([a*c,a*d+b*c,b*d])};}
+  const a=ri(1,4),b=ri(1,9),t=pick(['+','-','±']);
+  if(t==='±')return {q:`(${lin(a,b)})(${lin(a,-b)})`,r:poly([a*a,0,-b*b])};
+  const s=t==='+'?b:-b;return {q:`(${lin(a,s)})^{2}`,r:poly([a*a,2*a*s,b*b])};}},
+ factoriser:{nom:'Factoriser',consigne:'Factoriser.',gen(L){
+  if(L===1){const k=ri(2,9),b=nz(-9,9);return {q:lin(k,k*b),r:`${k}(${lin(1,b)})`};}
+  if(L===2){if(Math.random()<.5){const a=ri(1,9);return {q:poly([1,0,-a*a]),r:`(x-${a})(x+${a})`};}
+   const a=nz(-9,9),b=nz(-9,9);return {q:poly([a,b,0]),r:`x(${lin(a,b)})`};}
+  const k=pick(['carre+','carre-','diff']);
+  if(k==='diff'){const a=ri(2,5),b=ri(1,9);return {q:poly([a*a,0,-b*b]),r:`(${lin(a,-b)})(${lin(a,b)})`};}
+  const a=ri(1,9),s=k==='carre+'?a:-a;return {q:poly([1,2*s,a*a]),r:`(${lin(1,s)})^{2}`};}},
+ equations:{nom:'Équations',consigne:'Résoudre l’équation.',gen(L){
+  if(L===1){const x=ri(-9,9),a=nz(-9,9),b=ri(-15,15);return {q:`${lin(a,b)}=${a*x+b}`,r:`x=${x}`};}
+  if(L===2){const x=ri(-9,9);let a=nz(-9,9),c=nz(-9,9);while(c===a)c=nz(-9,9);const b=ri(-15,15),d=a*x+b-c*x;
+   return {q:`${lin(a,b)}=${lin(c,d)}`,r:`x=${x}`};}
+  const a=ri(1,6),b=nz(-9,9),c=ri(1,6),d=nz(-9,9);
+  return {q:`(${lin(a,b)})(${lin(c,d)})=0`,r:`x=${tf(-b,a)}\\ \\text{ou}\\ x=${tf(-d,c)}`,consigne:'Résoudre l’équation produit nul.'};}},
+ pythagore:{nom:'Théorème de Pythagore',consigne:'Le triangle ABC est rectangle en A. Calculer la longueur demandée (au dixième près si besoin).',gen(L){
+  const tri=pick([[3,4,5],[6,8,10],[5,12,13],[9,12,15],[8,15,17],[12,16,20],[7,24,25]]);
+  if(L===1)return {qt:`AB = ${tri[0]} cm et AC = ${tri[1]} cm. Calculer BC.`,r:`BC^{2}=${tri[0]}^{2}+${tri[1]}^{2}=${tri[2]*tri[2]}\\ \\text{donc}\\ BC=${tri[2]}\\text{ cm}`};
+  if(L===2)return {qt:`AB = ${tri[0]} cm et BC = ${tri[2]} cm. Calculer AC.`,r:`AC^{2}=${tri[2]}^{2}-${tri[0]}^{2}=${tri[1]*tri[1]}\\ \\text{donc}\\ AC=${tri[1]}\\text{ cm}`};
+  const a=ri(3,12),b=ri(3,12),c2=a*a+b*b,c=Math.sqrt(c2);
+  return {qt:`AB = ${a} cm et AC = ${b} cm. Calculer BC au dixième près.`,r:Number.isInteger(c)?`BC^{2}=${c2}\\ \\text{donc}\\ BC=${c}\\text{ cm}`:`BC^{2}=${a}^{2}+${b}^{2}=${c2}\\ \\text{donc}\\ BC=\\sqrt{${c2}}\\approx${dec(c,1)}\\text{ cm}`};}},
+ thales:{nom:'Théorème de Thalès',consigne:'Les points A, B, D et A, C, E sont alignés et les droites (BC) et (DE) sont parallèles.',gen(L){
+  const ab=ri(2,8),k=pick(L===1?[2,3]:[1.5,2.5,3,4]),ad=ab*k,ac=ri(2,9),ae=ac*k,bc=ri(2,9),de=bc*k;
+  if(L<3)return {qt:`AB = ${txt(ab)} cm, AD = ${txt(ad)} cm, AC = ${txt(ac)} cm. Calculer AE.`,r:`\\frac{AB}{AD}=\\frac{AC}{AE}\\ \\text{donc}\\ AE=\\frac{${dec(ac)}\\times${dec(ad)}}{${dec(ab)}}=${dec(ae)}\\text{ cm}`};
+  return {qt:`AB = ${txt(ab)} cm, AD = ${txt(ad)} cm, DE = ${txt(de)} cm. Calculer BC.`,r:`\\frac{AB}{AD}=\\frac{BC}{DE}\\ \\text{donc}\\ BC=\\frac{${dec(ab)}\\times${dec(de)}}{${dec(ad)}}=${dec(bc)}\\text{ cm}`};}},
+ trigo:{nom:'Trigonométrie',consigne:'Le triangle ABC est rectangle en B. Arrondir au dixième.',gen(L){
+  const ang=ri(20,70),rad=ang*Math.PI/180,AB=ri(4,12);
+  if(L===1){const AC=ri(6,15);return {qt:`AC = ${AC} cm et l’angle BÂC = ${ang}°. Calculer AB.`,r:`\\cos\\widehat{BAC}=\\frac{AB}{AC}\\ \\text{donc}\\ AB=${AC}\\times\\cos ${ang}^{\\circ}\\approx${dec(AC*Math.cos(rad),1)}\\text{ cm}`};}
+  if(L===2)return {qt:`AB = ${AB} cm et l’angle BÂC = ${ang}°. Calculer BC.`,r:`\\tan\\widehat{BAC}=\\frac{BC}{AB}\\ \\text{donc}\\ BC=${AB}\\times\\tan ${ang}^{\\circ}\\approx${dec(AB*Math.tan(rad),1)}\\text{ cm}`};
+  const BC=ri(3,11);return {qt:`AB = ${AB} cm et BC = ${BC} cm. Calculer l’angle BÂC.`,r:`\\tan\\widehat{BAC}=\\frac{${BC}}{${AB}}\\ \\text{donc}\\ \\widehat{BAC}\\approx${dec(Math.atan(BC/AB)*180/Math.PI,1)}^{\\circ}`};}},
+ pourcentages:{nom:'Pourcentages',consigne:'Répondre en détaillant le calcul.',gen(L){
+  if(L===1){const t=pick([10,20,25,30,40,50,75]),n=ri(2,20)*20;return {qt:`Calculer ${t} % de ${n}.`,r:`\\frac{${t}}{100}\\times${n}=${dec(t*n/100)}`};}
+  if(L===2){const p=ri(4,30)*5,t=pick([5,10,15,20,25,30]),up=Math.random()<.5;
+   return {qt:`Un article coûte ${p} €. Son prix ${up?'augmente':'baisse'} de ${t} %. Quel est son nouveau prix ?`,r:`${p}\\times${dec(up?1+t/100:1-t/100)}=${eur(p*(up?1+t/100:1-t/100))}\\text{ €}`};}
+  const a=ri(4,20)*10,t=pick([5,10,12,15,20,25,30,40]),b=a*(1-t/100);
+  return {qt:`Un prix passe de ${a} € à ${eurt(b)} €. Quel est le pourcentage de baisse ?`,r:`\\frac{${dec(a)}-${dec(b)}}{${dec(a)}}\\times100=${t}\\ \\%`};}},
+ stats:{nom:'Statistiques',consigne:'Voici des notes sur 20.',gen(L){
+  const n=L===1?5:7,v=Array.from({length:n},()=>ri(4,19));
+  if(L===1){const s=v.reduce((a,b)=>a+b,0);return {qt:`Notes : ${v.join(' ; ')}. Calculer la moyenne.`,r:`\\frac{${v.join('+')}}{${n}}=${dec(s/n,2)}`};}
+  const tri=[...v].sort((a,b)=>a-b),med=tri[(n-1)/2];
+  if(L===2)return {qt:`Notes : ${v.join(' ; ')}. Déterminer la médiane.`,r:`\\text{Rangées : }${tri.join(';')}\\ \\text{donc médiane}=${med}`};
+  return {qt:`Notes : ${v.join(' ; ')}. Calculer l’étendue et la médiane.`,r:`\\text{étendue}=${tri[n-1]}-${tri[0]}=${tri[n-1]-tri[0]}\\ ;\\ \\text{médiane}=${med}`};}},
+ grandeurs:{nom:'Proportionnalité et vitesses',consigne:'Répondre en détaillant le calcul.',gen(L){
+  if(L===1){const q=ri(2,6),pu=pick([0.5,0.8,1.2,1.5,2.5,3]),n=ri(7,12);return {qt:`${q} cahiers coûtent ${eurt(q*pu)} €. Combien coûtent ${n} cahiers ?`,r:`\\frac{${eur(q*pu)}}{${q}}\\times${n}=${eur(pu*n)}\\text{ €}`};}
+  if(L===2){const v=pick([60,80,90,100,120]),h=pick([1.5,2,2.5,3,0.5]),d=v*h,hh=Math.floor(h),mm=Math.round((h-hh)*60);
+   return {qt:`Une voiture parcourt ${d} km en ${hh?hh+' h':''}${mm?' '+mm+' min':''}. Quelle est sa vitesse moyenne ?`,r:`v=\\frac{d}{t}=\\frac{${d}}{${dec(h)}}=${v}\\text{ km/h}`};}
+  const v=pick([36,54,72,90,108,126]);return {qt:`Convertir ${v} km/h en m/s.`,r:`${v}\\text{ km/h}=\\frac{${v}\\,000\\text{ m}}{3\\,600\\text{ s}}=${v/3.6}\\text{ m/s}`};}},
+};
+function serie(id,L,n){const t=T[id],out=[],vus=new Set();for(let i=0;out.length<n&&i<n*40;i++){const lv=L==='mix'?ri(1,3):L,x=t.gen(lv),k=(x.q||x.qt)+x.r;if(vus.has(k))continue;vus.add(k);out.push({...x,niveau:lv});}return out;}
+return {T,serie};
+})();
+
+/* fenêtre « Prêt en 1 clic » : fiche d'exercices (au tableau, correction dans un calque caché) ou questions flash */
+let gxMode='fiche';
+const gxOpt=()=>Object.assign({ids:['fractions','equations'],niv:'mix',n:4,nf:10,sec:30,page:true},opt.gx||{});
+function openGx(mode){if(edState)commitText();if(!canEdit())return;gxMode=mode;loadMathJax();const o=gxOpt();
+  $('#gxTitre').textContent=mode==='fiche'?'📝 Fiche d’exercices':'⚡ Questions flash';
+  $('#gxIntro').textContent=mode==='fiche'?'Choisis les chapitres : les exercices arrivent au tableau, la correction dans un calque « Correction » caché, à révéler en classe d’un toucher.'
+    :'Le rituel de début de cours : une question en grand, un minuteur, puis la réponse. Espace pour avancer.';
+  $('#gxChips').innerHTML=Object.entries(GX.T).map(([id,t])=>`<button type="button" data-gx="${id}" class="${o.ids.includes(id)?'on':''}">${esc(t.nom)}</button>`).join('');
+  document.querySelectorAll('#gxNiv button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(o.niv)));
+  $('#gxNbLab').textContent=mode==='fiche'?'Exercices par chapitre':'Nombre de questions';
+  $('#gxNb').innerHTML=(mode==='fiche'?[2,4,6,8]:[5,10,15,20]).map(n=>`<button type="button" data-v="${n}" class="${n===(mode==='fiche'?o.n:o.nf)?'on':''}">${n}</button>`).join('');
+  $('#gxSecRow').hidden=mode!=='flash';$('#gxPageRow').hidden=mode!=='fiche';
+  document.querySelectorAll('#gxSec button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(o.sec)));
+  $('#gxPage').checked=o.page;$('#gxGo').textContent=mode==='fiche'?'Créer la fiche':'Lancer';$('#dlgGx').showModal();}
+function gxLire(){const ids=[...document.querySelectorAll('#gxChips .on')].map(b=>b.dataset.gx);
+  const g=s=>document.querySelector(s+' .on')?.dataset.v,niv=g('#gxNiv');
+  const o={...gxOpt(),ids,niv:niv==='mix'?'mix':+niv,page:$('#gxPage').checked};
+  if(gxMode==='fiche')o.n=+g('#gxNb');else{o.nf=+g('#gxNb');o.sec=+g('#gxSec');}
+  opt.gx=o;saveOpts();return o;}
+$('#dlgGx').addEventListener('click',e=>{const c=e.target.closest('[data-gx]');if(c){c.classList.toggle('on');return;}
+  const s=e.target.closest('.seg button');if(s&&s.closest('#dlgGx')){s.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===s));}});
+$('#gxClose').addEventListener('click',()=>$('#dlgGx').close());
+$('#gxGo').addEventListener('click',async()=>{const o=gxLire();if(!o.ids.length){toast('Choisis au moins un chapitre');return;}
+  $('#dlgGx').close();if(gxMode==='fiche')await creerFiche(o);else lancerFlash(o);});
+const attendreMJ=async()=>{loadMathJax();for(let i=0;i<40&&mjState===1;i++)await new Promise(r=>setTimeout(r,150));};
+
+// la fiche : un calque « Exercices » et un calque « Correction » (caché), sur une nouvelle page si demandé
+async function creerFiche(o,items){await attendreMJ();
+  if(o.page)$('#addPage').click();
+  const p=page(),col=opt.color==='#ffffff'&&!DARK?'#1e293b':opt.color,sz=Math.max(opt.size,5),fs=tfs({size:sz}),o0=toW({x:70,y:60});
+  const lE=newLayer('Exercices'),lC=newLayer('Correction');lC.visible=false;
+  checkpoint();const at=p.layers.indexOf(layer())+1;p.layers.splice(at,0,lE,lC);p.active=lE.id;
+  const mesure=f=>{try{if(mjState===2){const r=texSvg(f,col,fs);if(r)return r;}}catch(e){}return {w:f.length*fs*.4,h:fs*1.8};};
+  const blocs=items||o.ids.map(id=>({id,liste:GX.serie(id,o.niv,o.n)}));
+  const noms=blocs.map(b=>GX.T[b.id].nom);
+  let y=o0.y;const x0=o0.x;
+  const texte=(l,t,x,c,s)=>{const ti={id:uid(),type:'text',x,y,text:t,color:c,size:s};l.objects.push(ti);return layoutText(ti).h;};
+  y+=texte(lE,items?'Questions flash : la correction':'Exercices · '+noms.join(', '),x0,'#2563eb',sz+3)+fs*1.2;
+  let nb=0;
+  blocs.forEach((b,i)=>{const t=GX.T[b.id];
+    y+=texte(lE,`Exercice ${i+1} · ${t.nom}`,x0,'#1d4ed8',sz+1)+fs*.25;
+    const cons=b.liste.find(x=>x.consigne)?.consigne||t.consigne;
+    y+=texte(lE,cons,x0,'#64748b',Math.max(2,sz-2))+fs*.6;
+    b.liste.forEach((it,k)=>{const lab=String.fromCharCode(97+k)+')';
+      texte(lE,lab,x0,'#334155',sz);const xq=x0+fs*1.8;
+      let h;
+      if(it.qt)h=texte(lE,it.qt,xq,col,sz);
+      else{const m=mesure(it.q);lE.objects.push({id:uid(),type:'formula',x:xq,y:y-fs*.15,tex:it.q,color:col,size:sz});h=Math.max(m.h,fs*1.3);}
+      y+=h+fs*.35;
+      const rTex=(it.r.includes('=')?'':'=')+it.r,mr=mesure(rTex);
+      lC.objects.push({id:uid(),type:'formula',x:xq+fs,y,tex:rTex,color:'#15803d',size:Math.max(3,sz-1)});
+      y+=Math.max(mr.h*.85,fs*1.2)+fs*.7;nb++;});
+    y+=fs*.9;});
+  sels=[];setTool('select');changed();smoothFit();
+  toast(`${nb} exercices créés. La correction est dans le calque « Correction » (caché) : affiche-le pour corriger.`);}
+
+/* questions flash : plein écran, minuteur, réponse, récapitulatif */
+let FL=null;
+function lancerFlash(o){const liste=[];const n=o.nf,ids=o.ids;
+  for(let i=0;liste.length<n&&i<n*10;i++){const id=ids[i%ids.length],x=GX.serie(id,o.niv,1)[0];if(x&&!liste.some(y=>(y.q||y.qt)===(x.q||x.qt)))liste.push({...x,id});}
+  FL={liste,i:0,sec:o.sec,vu:false,t0:0,timer:null,o};$('#flash').hidden=false;document.body.classList.add('flashing');flAfficher();}
+const flRendu=(tex,c,fs)=>{try{if(mjState===2){const r=texSvg(tex,c,fs);if(r)return r.svg;}}catch(e){}return `<span>${esc(tex)}</span>`;};
+function flAfficher(){const F=FL,it=F.liste[F.i];clearInterval(F.timer);F.vu=false;
+  $('#flNum').textContent=`Question ${F.i+1} / ${F.liste.length}`;$('#flCh').textContent=GX.T[it.id].nom;
+  $('#flQ').innerHTML=it.qt?`<div class="flqt">${esc(it.qt)}</div>`:flRendu(it.q,'#f8fafc',72);
+  $('#flR').innerHTML='';$('#flR').hidden=true;$('#flBtn').textContent='Réponse (Espace)';$('#flBar').style.width='100%';$('#flBar').classList.remove('fini');
+  if(F.sec){F.t0=performance.now();F.timer=setInterval(()=>{const r=1-(performance.now()-F.t0)/(F.sec*1000);$('#flBar').style.width=Math.max(0,r*100)+'%';
+    if(r<=0){clearInterval(F.timer);$('#flBar').classList.add('fini');}},100);}}
+function flAvancer(){const F=FL;if(!F)return;const it=F.liste[F.i];
+  if(!F.vu){F.vu=true;clearInterval(F.timer);$('#flR').innerHTML=flRendu((it.r.includes('=')?'':'=')+it.r,'#86efac',it.qt?44:60);$('#flR').hidden=false;
+    $('#flBtn').textContent=F.i+1<F.liste.length?'Suivante (Espace)':'Récapitulatif';return;}
+  if(F.i+1<F.liste.length){F.i++;flAfficher();return;}
+  clearInterval(F.timer);$('#flQ').innerHTML=`<div class="flrecap">${F.liste.map((x,k)=>`<div><b>${k+1}.</b> ${x.qt?esc(x.qt):flRendu(x.q,'#f8fafc',30)} <span class="flrr">${flRendu((x.r.includes('=')?'':'=')+x.r,'#86efac',26)}</span></div>`).join('')}</div>`;
+  $('#flR').hidden=true;$('#flNum').textContent='Récapitulatif';$('#flCh').textContent='';$('#flBtn').textContent='Mettre au tableau';F.fin=true;}
+function flFermer(){if(!FL)return;clearInterval(FL.timer);FL=null;$('#flash').hidden=true;document.body.classList.remove('flashing');}
+$('#flBtn').addEventListener('click',async()=>{if(FL&&FL.fin){const F=FL,par={};F.liste.forEach(x=>(par[x.id]||=[]).push(x));flFermer();
+  await creerFiche({...F.o,page:true},Object.entries(par).map(([id,liste])=>({id,liste})));return;}flAvancer();});
+$('#flQuit').addEventListener('click',flFermer);
+$('#flAgain').addEventListener('click',()=>{if(FL){const o=FL.o;flFermer();lancerFlash(o);}});
+document.addEventListener('keydown',e=>{if(!FL)return;e.stopPropagation();
+  if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();if(FL.fin)$('#flBtn').click();else flAvancer();}
+  else if(e.key==='Escape'){e.preventDefault();flFermer();}},true);
 </script>
 </body>
 </html>
