@@ -291,6 +291,9 @@ body.focus #toolbar{display:none}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
 .hcard{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid #e6e9f0;border-radius:16px;overflow:hidden;transition:transform .15s,box-shadow .15s,border-color .15s}
 .hcard:hover{transform:translateY(-2px);border-color:#d7ddea;box-shadow:0 12px 30px -12px rgba(30,41,59,.25)}
+.hfav{position:absolute;top:8px;left:8px;z-index:2;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#94a3b8;font-size:18px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.15);opacity:0;transition:opacity .15s}
+.hcard:hover .hfav,.hcard.fav .hfav{opacity:1}.hcard.fav .hfav{color:#eab308}.hcard.fav{border-color:#fde68a}
+#homeList.list .hfav{position:static;opacity:1;box-shadow:none;background:none;align-self:center}
 .hthumb{display:block;width:100%;height:158px;overflow:hidden;border:0;border-bottom:1px solid #eef0f5;padding:10px;background:#fbfcfe;cursor:pointer}
 .hthumb img{width:100%;height:100%;object-fit:contain;display:block}
 .hthumb .ph{display:grid;place-items:center;width:100%;height:100%;color:#cbd5e1}
@@ -580,6 +583,7 @@ body.present #coach{top:auto;bottom:90px}
    <div class="group" data-label="Prêt en 1 clic">
     <button class="btn rb gen" data-cmd="fiche" data-icon="tpl" title="Fiche d’exercices du programme de 3e (fractions, équations, Pythagore, Thalès…) avec la correction dans un calque caché"><span>Fiche d’exercices</span></button>
     <button class="btn rb" data-cmd="flash" data-icon="spark" title="Questions flash : le rituel de début de cours, en plein écran avec minuteur"><span>Questions flash</span></button>
+    <button class="btn rb" data-cmd="gxfav" data-icon="star" title="Mes fiches et questions flash favorites, en un clic"><span>Favoris</span></button>
    </div>
    <div class="group step" data-label="① Écrire l’énoncé">
     <button class="btn rb" data-tool="text" data-icon="text" title="Écrire l’énoncé au clavier (T)"><span>Texte</span></button>
@@ -892,6 +896,7 @@ body.present #coach{top:auto;bottom:90px}
  </main>
  <div id="cardMenu" class="hmenu" hidden>
   <button data-m2="open"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Ouvrir</button>
+  <button data-m2="fav"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>Favori (en tête de l’accueil)</button>
   <button data-m2="ren"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.8L16 4.4l3.6 3.6L8.8 18.8z"/></svg>Renommer</button>
   <button data-m2="dup"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg>Dupliquer</button>
   <button data-m2="dl"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Télécharger (PDF, Canva…)</button>
@@ -1052,8 +1057,9 @@ body.present #coach{top:auto;bottom:90px}
   <div class="vlab" id="gxNbLab">Exercices par chapitre</div><div class="seg" id="gxNb"></div>
   <div id="gxSecRow"><div class="vlab">Temps par question</div><div class="seg" id="gxSec"><button type="button" data-v="15">15 s</button><button type="button" data-v="30">30 s</button><button type="button" data-v="60">1 min</button><button type="button" data-v="0">Sans minuteur</button></div></div>
   <label id="gxPageRow" class="gxchk"><input type="checkbox" id="gxPage"> Sur une nouvelle page</label>
-  <div class="vfoot"><span class="grow"></span><button type="button" id="gxGo" class="gbtn primary">Créer la fiche</button></div>
+  <div class="vfoot"><button type="button" id="gxFavSave" class="gbtn" title="Retrouver ce réglage en un clic (bouton Favoris de l’onglet Exercice)">⭐ Garder ce réglage</button><span class="grow"></span><button type="button" id="gxGo" class="gbtn primary">Créer la fiche</button></div>
 </div></dialog>
+<div id="gxFavPop" class="card pop" hidden><div class="poptitle">Mes favoris</div><div id="gxFavList" class="libl"></div></div>
 <div id="flash" hidden><div class="flh"><span id="flNum"></span><span id="flCh"></span><span class="grow"></span>
   <button type="button" id="flAgain" title="D’autres questions">↻</button><button type="button" id="flQuit" title="Quitter (Échap)">×</button></div>
   <div class="fltrack"><i id="flBar"></i></div>
@@ -1181,6 +1187,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const ICONS={
   stamp:'<path d="M9.5 3h5v5.5l-1 2.5H19a1 1 0 011 1v3.5H4V12a1 1 0 011-1h5.5l-1-2.5z"/><path d="M5 20h14"/>',
   lib:'<path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="M15.6 5.2l3.4-.9 3.3 15-3.4.9z"/>',
+  star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
   brush:'<path d="M18.5 3.5l2 2-8.5 8.5-2-2z"/><path d="M10 12c-3 0-4 2-4.5 4.5S4 20 3 20.5c3 .5 7-.5 8-3.5"/>',
   align:'<path d="M4 3v18"/><rect x="7" y="6" width="12" height="4" rx="1"/><rect x="7" y="14" width="7" height="4" rx="1"/>',
   select:'<path d="M6 3l13 8-6 1.5L10 19z"/>',
@@ -3042,13 +3049,13 @@ $('#autoPtsBtn').addEventListener('click',()=>{opt.autoPts=!opt.autoPts;syncUI()
 $('#undoBtn').addEventListener('click',undo);
 $('#redoBtn').addEventListener('click',redo);
 $('#layersBtn').addEventListener('click',()=>{opt.layersOpen=!opt.layersOpen;syncUI();saveOpts();});
-function closePops(){for(const id of ['#menu','#bgPop','#xfPop','#stampPop','#libPop','#alignPop'])$(id).hidden=true;}
+function closePops(){for(const id of ['#menu','#bgPop','#xfPop','#stampPop','#libPop','#alignPop','#gxFavPop'])$(id).hidden=true;}
 function togglePop(id,btn){const p=$(id),was=p.hidden;closePops();if(!was)return;p.hidden=false;
   let el=typeof btn==='string'?$(btn):btn;if(!el.offsetWidth&&mineVia)el=mineVia; // ouvert depuis Mon onglet : sous le bouton copié
   const r=el.getBoundingClientRect();p.style.top=(r.bottom+6)+'px';p.style.left=clamp(r.right-p.offsetWidth,8,innerWidth-p.offsetWidth-8)+'px';}
 $('#menuBtn').addEventListener('click',e=>{e.stopPropagation();togglePop('#menu','#menuBtn');});
 $('#bgBtn').addEventListener('click',e=>{e.stopPropagation();renderBgTiles();togglePop('#bgPop','#bgBtn');});
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('.pop,#menuBtn,#bgBtn,[data-cmd="xf"],[data-a="xf"],[data-cmd="bgpop"],[data-cmd="stamps"],[data-cmd="lib"],[data-a="align"]'))closePops();});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.pop,#menuBtn,#bgBtn,[data-cmd="xf"],[data-a="xf"],[data-cmd="bgpop"],[data-cmd="stamps"],[data-cmd="lib"],[data-cmd="gxfav"],[data-a="align"]'))closePops();});
 $('#fnBtn').addEventListener('click',()=>openFnDialog());
 $('#imgBtn').addEventListener('click',()=>$('#fileImg').click());
 $('#tableBtn').addEventListener('click',()=>openTableDialog(null));
@@ -3377,6 +3384,7 @@ $('#toolbar').addEventListener('click',e=>{
     case 'addpage':$('#addPage').click();break;
     case 'fiche':openGx('fiche');break;
     case 'flash':openGx('flash');break;
+    case 'gxfav':renderGxFav();togglePop('#gxFavPop',b);break;
     case 'png':openExport('png');break;
     case 'pdf':openExport('pdf');break;
     case 'save':openExport();break;
@@ -4117,8 +4125,10 @@ async function renderHome(){
   const q=$('#homeSearch').value.trim().toLowerCase(),total=metas.length;
   metas=metas.filter(m=>!q||(m.title||'').toLowerCase().includes(q));
   metas.sort(opt.homeSort==='name'?(a,b)=>(a.title||'').localeCompare(b.title||'','fr',{sensitivity:'base'}):(a,b)=>b.updated-a.updated);
+  const favs=new Set(opt.favBoards||[]);metas.sort((a,b)=>favs.has(b.id)-favs.has(a.id));   // les favoris d'abord
   $('#homeCount').textContent=total||'';
-  $('#homeList').innerHTML=metas.length?metas.map(m=>`<article class="hcard" data-id="${esc(m.id)}">
+  $('#homeList').innerHTML=metas.length?metas.map(m=>`<article class="hcard${favs.has(m.id)?' fav':''}" data-id="${esc(m.id)}">
+      <button class="hfav" data-h="fav" title="${favs.has(m.id)?'Retirer des favoris':'Mettre en favori : il restera en tête'}" aria-label="Favori">${favs.has(m.id)?'★':'☆'}</button>
       <button class="hthumb" data-h="open" aria-label="Ouvrir ${esc(m.title||'Sans titre')}">${m.thumb?`<img src="${m.thumb}" alt="" loading="lazy">`:`<span class="ph">${HSVG.doc}</span>`}</button>
       <div class="hinfo" data-h="open"><div class="htitle">${esc(m.title||'Sans titre')}</div><div class="hmeta">Modifié ${relDate(m.updated)} · ${m.pages||1} page${(m.pages||1)>1?'s':''}</div></div>
       <button class="hmore" data-h="menu" aria-label="Plus d’actions" title="Plus d’actions">${HSVG.more}</button></article>`).join('')
@@ -4183,9 +4193,11 @@ $('#home').addEventListener('click',e=>{const d=e.target.closest('[data-deltpl]'
 $('#homeSort').addEventListener('click',e=>{const b=e.target.closest('[data-sort]');if(!b)return;opt.homeSort=b.dataset.sort;saveOpts();renderHome();});
 $('#homeView').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;opt.homeView=b.dataset.view;saveOpts();syncHomeCtl();});
 $('#homeList').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const id=b.closest('.hcard').dataset.id;
-  if(b.dataset.h==='menu'){e.stopPropagation();showCardMenu(b,id);}else cardAction('open',id);});
+  if(b.dataset.h==='menu'){e.stopPropagation();showCardMenu(b,id);}else if(b.dataset.h==='fav'){e.stopPropagation();basculerFav(id);}else cardAction('open',id);});
+function basculerFav(id){const f=new Set(opt.favBoards||[]);f.has(id)?f.delete(id):f.add(id);opt.favBoards=[...f];saveOpts();renderHome();
+  toast(f.has(id)?'⭐ En favori : ce tableau reste en tête de l’accueil':'Retiré des favoris');}
 $('#homeList').addEventListener('contextmenu',e=>{const c=e.target.closest('.hcard');if(!c)return;e.preventDefault();showCardMenu(c.querySelector('.hmore'),c.dataset.id);});
-$('#cardMenu').addEventListener('click',e=>{const b=e.target.closest('[data-m2]');if(!b||!menuFor)return;const id=menuFor;hideCardMenu();cardAction(b.dataset.m2,id);});
+$('#cardMenu').addEventListener('click',e=>{const b=e.target.closest('[data-m2]');if(!b||!menuFor)return;const id=menuFor;hideCardMenu();if(b.dataset.m2==='fav')return basculerFav(id);cardAction(b.dataset.m2,id);});
 document.addEventListener('pointerdown',e=>{if(!$('#cardMenu').hidden&&!e.target.closest('#cardMenu,.hmore'))hideCardMenu();});
 $('#home').addEventListener('scroll',hideCardMenu);
 $('#homeCloudList').addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b||!sb)return;const id=b.closest('.hcard').dataset.cloud;
@@ -4918,6 +4930,19 @@ $('#dlgGx').addEventListener('click',e=>{const c=e.target.closest('[data-gx]');i
 $('#gxClose').addEventListener('click',()=>$('#dlgGx').close());
 $('#gxGo').addEventListener('click',async()=>{const o=gxLire();if(!o.ids.length){toast('Choisis au moins un chapitre');return;}
   $('#dlgGx').close();if(gxMode==='fiche')await creerFiche(o);else lancerFlash(o);});
+// favoris : un réglage nommé (chapitres, niveau, nombre, minuteur) relancé en un clic
+const descGx=f=>`${f.mode==='flash'?'⚡':'📝'} ${f.ids.map(id=>GX.T[id]?.nom).filter(Boolean).join(', ')} · ${f.niv==='mix'?'mélange':['','facile','moyen','difficile'][f.niv]}${f.mode==='flash'?` · ${f.nf} questions${f.sec?` · ${f.sec} s`:''}`:` · ${f.n} par chapitre`}`;
+$('#gxFavSave').addEventListener('click',()=>{const o=gxLire();if(!o.ids.length){toast('Choisis au moins un chapitre');return;}
+  const nom=prompt('Nom de ce favori (ex. « Rituel 3e B ») :',o.ids.length===1?GX.T[o.ids[0]].nom:'');if(nom===null)return;
+  (opt.gxFav||=[]).unshift({id:uid(),nom:nom.trim()||descGx({...o,mode:gxMode}),mode:gxMode,ids:o.ids,niv:o.niv,n:o.n,nf:o.nf,sec:o.sec,page:o.page});saveOpts();
+  toast('⭐ Gardé : onglet Exercice → Favoris pour le relancer en un clic');});
+function renderGxFav(){const L=opt.gxFav||[];
+  $('#gxFavList').innerHTML=L.length?L.map(f=>`<div class="li" data-gf="${esc(f.id)}" title="${esc(descGx(f))}"><span><b>${esc(f.nom)}</b><br><small class="muted">${esc(descGx(f))}</small></span><i data-gfdel="${esc(f.id)}" title="Retirer">×</i></div>`).join('')
+    :'<div class="empty">Pas encore de favori. Ouvre <b>Fiche d’exercices</b> ou <b>Questions flash</b>, règle-les, puis <b>⭐ Garder ce réglage</b>.</div>';}
+$('#gxFavList').addEventListener('click',async e=>{const d=e.target.closest('[data-gfdel]');
+  if(d){opt.gxFav=(opt.gxFav||[]).filter(f=>f.id!==d.dataset.gfdel);saveOpts();renderGxFav();return;}
+  const b=e.target.closest('[data-gf]');if(!b||!canEdit())return;const f=(opt.gxFav||[]).find(x=>x.id===b.dataset.gf);if(!f)return;closePops();
+  if(f.mode==='flash'){loadMathJax();await attendreMJ();lancerFlash({...gxOpt(),...f});}else await creerFiche({...gxOpt(),...f});});
 const attendreMJ=async()=>{loadMathJax();for(let i=0;i<40&&mjState===1;i++)await new Promise(r=>setTimeout(r,150));};
 
 // la fiche : un calque « Exercices » et un calque « Correction » (caché), sur une nouvelle page si demandé
