@@ -230,6 +230,9 @@ body.focus #toolbar{display:none}
 .tcard b{font:600 12px system-ui,sans-serif;color:#475569}
 .tcard .tf{max-width:100%;overflow:hidden;font:14px ui-monospace,Consolas,monospace;color:#334155}
 .tcard .tf svg{max-width:100%;height:auto}
+.tcard{position:relative}.tcard i{position:absolute;top:4px;right:6px;font-style:normal;color:#94a3b8;padding:0 4px;border-radius:6px}.tcard i:hover{color:#dc2626;background:#fee2e2}
+.texempty{grid-column:1/-1;color:#64748b;font:13px system-ui,sans-serif;padding:14px;border:1px dashed var(--line);border-radius:10px}
+.texkeep{text-align:right;margin:-4px 0 6px}
 #texIn{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;font:15px ui-monospace,Consolas,monospace;resize:vertical;color:var(--text)}
 .texprev{min-height:70px;border:1px dashed var(--line);border-radius:10px;display:grid;place-items:center;padding:10px;font-size:22px;overflow:auto}
 #calc{width:260px}
@@ -941,17 +944,18 @@ body.present #coach{top:auto;bottom:90px}
 </form></dialog>
 <dialog id="dlgTex" class="wide"><form method="dialog">
   <h3>Formule</h3>
-  <div class="seg texmode" id="texMode"><button type="button" data-tm="sym" class="on">Symboles</button><button type="button" data-tm="form">📘 Formulaire de 3e</button></div>
+  <div class="seg texmode" id="texMode"><button type="button" data-tm="sym" class="on">Symboles</button><button type="button" data-tm="form">📘 Formulaire de 3e</button><button type="button" data-tm="mine">⭐ Mes formules</button></div>
   <div id="texSym"><div id="texPal" class="texpal"></div></div>
   <div id="texForm" hidden>
     <div class="chips" id="texCh"></div>
-    <div class="texfhead"><small>Clique une formule pour la prendre (tu peux la modifier en dessous). Double-clic : elle va directement au tableau.</small><button type="button" class="link2" id="texSheet">📄 Mettre toute la fiche au tableau</button></div>
+    <div class="texfhead"><small id="texHint">Clique une formule pour la prendre (tu peux la modifier en dessous). Double-clic : elle va directement au tableau.</small><button type="button" class="link2" id="texSheet">📄 Mettre toute la fiche au tableau</button></div>
     <div id="texCards" class="texcards"></div>
   </div>
   <div class="texcol" id="texCol"><small>Colorier la partie sélectionnée :</small></div>
   <textarea id="texIn" rows="3" spellcheck="false" placeholder="Clique les boutons ou écris, ex : \frac{3}{4} + x^{2}"></textarea>
   <div class="chips" id="texEx"></div>
   <div id="texPrev" class="texprev"></div>
+  <div class="texkeep"><button type="button" class="link2" id="texKeep" title="La garder pour la retrouver en un clic dans l’onglet ⭐ Mes formules">⭐ Garder cette formule dans Mes formules</button></div>
   <menu class="rev"><button value="ok" class="primary">OK</button><button value="cancel">Annuler</button></menu>
 </form></dialog>
 <dialog id="welcome"><form method="dialog">
@@ -2444,7 +2448,7 @@ function ctxButtons(){
     case 'text':b.push(['var','✨ Variantes','star'],['edit','Modifier'],['totex','→ Formule']);break;
     case 'point':b.push(['edit','Renommer']);break;
     case 'repere':b.push(['fn','+ Fonction'],['pt','Point (x ; y)'],['vals','Tableau de valeurs'],['edit','Régler']);break;
-    case 'formula':b.push(['qfix','⌨️ Corriger vite','star'],['edit','Modifier']);break;
+    case 'formula':b.push(['qfix','⌨️ Corriger vite','star'],['edit','Modifier'],['keepf','⭐ Mes formules']);break;
     case 'table':case 'numline':case 'chart':b.push(['edit','Modifier']);break;
     case 'frac':b.push(['edit','Parts…']);break;
     case 'line':b.push(['mid','Milieu'],['medi','Médiatrice'],['par','Parallèle'],['perp','Perpendiculaire'],['inf',o.inf?'→ Demi-droite':o.ray?'→ Segment':'→ Droite'],['code','Codage'],['len',o.showLen?'Cacher longueur':'Longueur']);break;
@@ -2488,6 +2492,7 @@ ctxBar.addEventListener('click',e=>{
     case 'vals':valuesTable(o);break;
     case 'edit':editSel();break;
     case 'qfix':{const s=one();if(s&&s.o.type==='formula')showMathCands(s.o,[s.o.tex],true);break;}
+    case 'keepf':{const s=one();if(s&&s.o.type==='formula')keepFormula(s.o.tex);break;}
     case 'var':openVar(s);break;
     case 'ocr':convertStrokes(sels.map(q=>q.o));break;
     case 'ocrm':convertStrokes(sels.map(q=>q.o),true);break;
@@ -3853,15 +3858,26 @@ const FORMULAIRE=[
  ['Statistiques et probabilités',[['Moyenne',R`\bar{x}=\frac{x_{1}+x_{2}+\cdots+x_{n}}{n}`],['Moyenne pondérée',R`\bar{x}=\frac{n_{1}x_{1}+n_{2}x_{2}+\cdots+n_{p}x_{p}}{n_{1}+n_{2}+\cdots+n_{p}}`],
    ['Étendue',R`\text{étendue}=\text{valeur max}-\text{valeur min}`],['Fréquence',R`f=\frac{\text{effectif}}{\text{effectif total}}`],['Probabilité',R`P(A)=\frac{\text{nombre d'issues favorables}}{\text{nombre d'issues possibles}}`],
    ['Encadrement',R`0\leq P(A)\leq1`],['Événement contraire',R`P(\overline{A})=1-P(A)`],['Événements incompatibles',R`P(A\text{ ou }B)=P(A)+P(B)`]]]];
-const dlgTex=$('#dlgTex'),texIn=$('#texIn');let texTarget=null,texCh=0;
+const dlgTex=$('#dlgTex'),texIn=$('#texIn');let texTarget=null,texCh=0,texMine=false,myfV=0;
+/* mes formules : celles que la prof garde elle-même (sur cet appareil) */
+const MYFK='jomath-myf';
+const myF=()=>lsGet(MYFK);
+const cardList=()=>texMine?myF().map(x=>[x.name,x.tex]):FORMULAIRE[texCh][1];
+function keepFormula(tex,def){tex=(tex||'').trim();if(!tex){toast('Écris d’abord une formule');return;}
+  const L=myF(),old=L.find(x=>x.tex===tex);if(old){toast('Elle est déjà dans Mes formules ⭐ (« '+old.name+' »)');return;}
+  const name=prompt('Nom de la formule (pour la retrouver) :',def||'');if(name===null)return;
+  L.unshift({id:uid(),name:name.trim()||'Ma formule',tex});if(lsSet(MYFK,L)){myfV++;renderTexCards();toast('Gardée dans Mes formules ⭐ — Formule → ⭐ Mes formules');}}
 $('#texPal').innerHTML=TEX_PAL.map(([g,items,adv])=>{const bs=items.map(([l,t])=>`<button type="button" data-t="${esc(t)}" title="${esc(t)}">${esc(l)}</button>`).join('');
   return adv?`<details><summary>${esc(g)}</summary><div>${bs}</div></details>`:`<div class="tplab">${esc(g)}</div>${bs}`;}).join('');
 $('#texCh').innerHTML=FORMULAIRE.map(([c],i)=>`<button type="button" data-ch="${i}">${esc(c)}</button>`).join('');
 function renderTexCards(){const box=$('#texCards');if(!box||$('#texForm').hidden)return;
   document.querySelectorAll('#texCh button').forEach(b=>b.classList.toggle('on',+b.dataset.ch===texCh));
-  if(!box.dataset.ch||+box.dataset.ch!==texCh||box.dataset.mj!==String(mjState)){box.dataset.ch=texCh;box.dataset.mj=mjState;
-    box.innerHTML=FORMULAIRE[texCh][1].map(([t,f],i)=>{let s=esc(f);if(mjState===2)try{const r=texSvg(f,'#0f172a',17);if(r)s=r.svg;}catch(e){}
-      return `<button type="button" class="tcard" data-fi="${i}" title="${esc(f)}"><b>${esc(t)}</b><span class="tf">${s}</span></button>`;}).join('');box.scrollTop=0;}
+  const key=texMine?'m'+myfV:String(texCh),list=cardList();
+  if(box.dataset.ch!==key||box.dataset.mj!==String(mjState)){box.dataset.ch=key;box.dataset.mj=mjState;
+    box.innerHTML=list.map(([t,f],i)=>{let s=esc(f);if(mjState===2)try{const r=texSvg(f,'#0f172a',17);if(r)s=r.svg;}catch(e){}
+      return `<button type="button" class="tcard" data-fi="${i}" title="${esc(f)}"><b>${esc(t)}</b><span class="tf">${s}</span>${texMine?'<i data-fdel="'+i+'" title="Retirer de Mes formules">×</i>':''}</button>`;}).join('')
+      ||'<div class="texempty">Pas encore de formule à toi. Écris une formule dans la case en dessous (ou prends-en une du formulaire), puis clique <b>⭐ Garder cette formule dans Mes formules</b>. Elle sera ici, prête à être posée en un clic.</div>';
+    box.scrollTop=0;}
   if(mjState!==2)loadMathJax();}
 $('#texCol').insertAdjacentHTML('beforeend',COLORS.filter(c=>c!=='#ffffff').map(c=>`<button type="button" data-tc="${c}" style="background:${c}" title="Colorier la sélection"></button>`).join(''));
 $('#texCol').addEventListener('click',e=>{const b=e.target.closest('[data-tc]');if(!b)return;const a=texIn.selectionStart,z=texIn.selectionEnd;
@@ -3881,13 +3897,18 @@ function texToks(t){const out=[];let i=0;
 const rgb=h=>[1,3,5].map(n=>parseInt(h.slice(n,n+2),16)).join(',');
 function texJoin(T){let s='',i=0;while(i<T.length){const k=T[i];if(k.pick&&k.col){let j=i,run='';while(j<T.length&&T[j].pick&&T[j].col===k.col)run+=T[j++].s;s+=`{\\textcolor[RGB]{${rgb(k.col)}}{${run}}}`;i=j;}else{s+=k.s;i++;}}return s;}
 function setTexMode(m){document.querySelectorAll('#texMode button').forEach(b=>b.classList.toggle('on',b.dataset.tm===m));
-  $('#texSym').hidden=$('#texEx').hidden=m!=='sym';$('#texForm').hidden=m!=='form';opt.texMode=m;renderTexCards();}
+  texMine=m==='mine';$('#texSym').hidden=$('#texEx').hidden=m!=='sym';$('#texForm').hidden=m==='sym';$('#texCh').hidden=texMine;
+  $('#texHint').textContent=texMine?'Clique une de tes formules pour la prendre, double-clic pour la poser directement. × pour la retirer.':'Clique une formule pour la prendre (tu peux la modifier en dessous). Double-clic : elle va directement au tableau.';
+  $('#texSheet').hidden=!!texTarget||texMine&&!myF().length;opt.texMode=m;renderTexCards();}
 $('#texMode').addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(b)setTexMode(b.dataset.tm);});
 $('#texCh').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(b){texCh=+b.dataset.ch;opt.texCh=texCh;renderTexCards();}});
-$('#texCards').addEventListener('click',e=>{const b=e.target.closest('[data-fi]');if(!b)return;texIn.value=FORMULAIRE[texCh][1][+b.dataset.fi][1];renderTexPreview();});
-$('#texCards').addEventListener('dblclick',e=>{const b=e.target.closest('[data-fi]');if(!b)return;texIn.value=FORMULAIRE[texCh][1][+b.dataset.fi][1];texOk();dlgTex.close('done');});
+$('#texCards').addEventListener('click',e=>{const d=e.target.closest('[data-fdel]');
+  if(d){e.stopPropagation();const L=myF(),it=L[+d.dataset.fdel];if(it&&confirm('Retirer « '+it.name+' » de Mes formules ?')){L.splice(+d.dataset.fdel,1);lsSet(MYFK,L);myfV++;setTexMode('mine');}return;}
+  const b=e.target.closest('[data-fi]');if(!b)return;texIn.value=cardList()[+b.dataset.fi][1];renderTexPreview();});
+$('#texCards').addEventListener('dblclick',e=>{if(e.target.closest('[data-fdel]'))return;const b=e.target.closest('[data-fi]');if(!b)return;texIn.value=cardList()[+b.dataset.fi][1];texOk();dlgTex.close('done');});
+$('#texKeep').addEventListener('click',()=>keepFormula(texIn.value));
 /* toute la fiche du chapitre, dans un nouveau calque : titre, puis chaque formule avec son nom, sur deux colonnes */
-$('#texSheet').addEventListener('click',()=>{if(!canEdit())return;const [ch,list]=FORMULAIRE[texCh],p=page();
+$('#texSheet').addEventListener('click',()=>{if(!canEdit())return;const [ch,list]=texMine?['Mes formules',cardList()]:FORMULAIRE[texCh],p=page();if(!list.length)return;
   const col=opt.color==='#ffffff'&&!DARK?'#1e293b':opt.color,sz=Math.max(opt.size,4),fs=tfs({size:sz}),o0=toW({x:60,y:70});
   const l=newLayer('Formulaire – '+ch);checkpoint();p.layers.splice(p.layers.indexOf(layer())+1,0,l);p.active=l.id;
   l.objects.push({id:uid(),type:'text',x:o0.x,y:o0.y,text:'Formulaire – '+ch,color:'#2563eb',size:sz+3});
@@ -3908,7 +3929,7 @@ function renderTexPreview(){const p=$('#texPrev');if(!p||dlgTex&&!dlgTex.open)re
   if(mjState!==2){p.textContent=mjState===3?'Aperçu indisponible hors ligne : la formule s’affichera en texte':'Chargement de l’éditeur de formules…';loadMathJax();return;}
   try{const r=texSvg(t,'#0f172a',26);p.innerHTML=r?r.svg:'';if(r&&r.err)p.insertAdjacentHTML('beforeend','<div class="err">Formule incomplète : vérifie les accolades { }</div>');}catch(e){p.textContent='…';}}
 function openTex(o){if(!o&&!canEdit())return;texTarget=o;texIn.value=o?o.tex:'';dlgTex.returnValue='';texCh=clamp(opt.texCh|0,0,FORMULAIRE.length-1);
-  $('#texSheet').hidden=!!o;dlgTex.showModal();setTexMode(o?'sym':opt.texMode||'sym');loadMathJax();renderTexPreview();setTimeout(()=>texIn.focus(),0);}
+  dlgTex.showModal();setTexMode(o?'sym':opt.texMode||'sym');loadMathJax();renderTexPreview();setTimeout(()=>texIn.focus(),0);}
 dlgTex.querySelector('button[value=ok]').addEventListener('click',e=>{e.preventDefault();texOk();dlgTex.close('done');});
 dlgTex.addEventListener('close',()=>{if(dlgTex.returnValue==='ok')texOk();});
 function texOk(){const t=texIn.value.trim();if(!t)return;checkpoint();
