@@ -8,6 +8,10 @@ Tableau blanc pour professeurs de mathématiques : écriture au stylet, géomét
 
 Tout tient dans `index.html` (+ `sw.js` pour le hors ligne et `manifest.webmanifest` pour l’installation).
 
+## Tests
+
+`node --test tests/*.test.mjs` (Node 22 et Chrome, rien à installer ; Internet nécessaire pour les bibliothèques de formules et d’export). Ils vérifient la sauvegarde, les calques, les formules et les exports, et GitHub les relance à chaque envoi (`.github/workflows/tests.yml`).
+
 ## Lecture des formules manuscrites
 
 « Écrit → Maths » combine deux lectures :
